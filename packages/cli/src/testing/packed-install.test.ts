@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { access, readFile, readdir, writeFile } from 'node:fs/promises';
-import { join, relative, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -73,12 +73,19 @@ async function prepareInstall(): Promise<string> {
    return directory;
 }
 
+/** The Claude Code plugin manifest installs from the repo, so the build leaves it out. */
+const UNPACKED_DIRECTORY = '.claude-plugin';
+
 async function assertPackedDirectory(source: string, installed: string): Promise<void> {
    const entries = await readdir(source, { recursive: true, withFileTypes: true });
 
    await Promise.all(
       entries
-         .filter((item) => item.isFile())
+         .filter(
+            (item) =>
+               item.isFile() &&
+               !relative(source, item.parentPath).split(sep).includes(UNPACKED_DIRECTORY),
+         )
          .map(async (entry) => {
             const sourceFile = join(entry.parentPath, entry.name);
             const installedFile = join(installed, relative(source, sourceFile));

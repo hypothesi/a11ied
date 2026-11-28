@@ -1,0 +1,21 @@
+{
+   "name": "a11ied",
+   "displayName": "a11ied",
+   "version": "0.3.0",
+   "description": "Accessibility checks while you build and agent-driven WCAG audits: axe scans, WCAG and ARIA lookups, and VoiceOver, NVDA, TalkBack, or simulated screen reader sessions.",
+   "author": {
+      "name": "hypothesi",
+      "url": "https://github.com/hypothesi"
+   },
+   "homepage": "https://hypothesi.github.io/a11ied/",
+   "repository": "https://github.com/hypothesi/a11ied",
+   "license": "MIT",
+   "keywords": ["accessibility", "a11y", "wcag", "screen-reader", "axe", "audit"],
+   "skills": "./",
+   "mcpServers": {
+      "a11ied": {
+         "command": "npx",
+         "args": ["-y", "a11ied", "mcp"]
+      }
+   }
+}

@@ -67,7 +67,9 @@ the environment name, and `repository.url` in its `package.json`.
 
 After publishing, publish the docs from `packages/docs/dist/`, and ship
 `packages/skills/a11ied/` and `packages/skills/a11ied-audit/` only after the skill text
-matches the released CLI and MCP behavior.
+matches the released CLI and MCP behavior. The Claude Code plugin installs those skills
+from `master` through `.claude-plugin/marketplace.json`, and its pinned `version` tells
+Claude Code when to update them.
 
 ## Setting up npm publishing
 

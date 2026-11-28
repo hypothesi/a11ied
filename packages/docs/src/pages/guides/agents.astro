@@ -7,6 +7,7 @@ import mcpConfig from '../../samples/mcp-config.json.txt?raw';
 const toc = [
    { id: 'what', label: 'What an agent needs' },
    { id: 'setup', label: 'Set up everything at once' },
+   { id: 'plugin', label: 'Install the Claude Code plugin' },
    { id: 'skills', label: 'Install the skills' },
    { id: 'connect', label: 'Install the CLI or connect the MCP server' },
    { id: 'first', label: 'Make the first request' },
@@ -46,6 +47,17 @@ const toc = [
          your machine. Check the skills, the MCP server, or both, and the agents that get
          them. They are installed for every project. Restart the agent so it loads them.
          The sections below do the same steps one at a time.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="plugin">Install the Claude Code plugin</h2>
+      <pre><code>claude plugin marketplace add hypothesi/a11ied
+claude plugin install a11ied@a11ied</code></pre>
+      <p>
+         The plugin installs both skills and the MCP server in one step. Claude Code
+         updates them when the plugin changes. Run <code>/reload-plugins</code> or restart
+         Claude Code so it loads them.
       </p>
    </section>
 

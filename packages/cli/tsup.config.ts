@@ -1,6 +1,6 @@
 import { defineConfig } from 'tsup';
 import { cp } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 
 /** Left to the installed packages: native drivers, browsers, and everything they load. */
 const nodeExternals = [
@@ -34,10 +34,14 @@ export default defineConfig([
       dts: true,
       external: nodeExternals,
       onSuccess: async (): Promise<void> => {
+         // The Claude Code plugin manifest installs from the repo, not from npm.
          await cp(
             resolve(import.meta.dirname, '../skills'),
             resolve(import.meta.dirname, 'dist/skills'),
-            { recursive: true },
+            {
+               recursive: true,
+               filter: (source) => basename(source) !== '.claude-plugin',
+            },
          );
       },
    },

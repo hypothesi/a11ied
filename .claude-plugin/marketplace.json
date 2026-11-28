@@ -1,0 +1,15 @@
+{
+   "name": "a11ied",
+   "description": "The a11ied accessibility skills and MCP server",
+   "owner": {
+      "name": "hypothesi",
+      "url": "https://github.com/hypothesi"
+   },
+   "plugins": [
+      {
+         "name": "a11ied",
+         "source": "./packages/skills",
+         "description": "Accessibility checks while you build and agent-driven WCAG audits, with the a11ied MCP server"
+      }
+   ]
+}
