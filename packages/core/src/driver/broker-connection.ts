@@ -19,6 +19,7 @@ interface PendingReply {
    resolve: (response: BrokerResponse) => void;
    reject: (error: Error) => void;
    timer: NodeJS.Timeout;
+   isAbandoned: boolean;
 }
 
 function isBrokerResponse(value: unknown): value is BrokerResponse {
@@ -54,7 +55,7 @@ function openSocketConnection(session: AccessibilityDriverSession): BrokerConnec
       buffered = lines.pop() ?? '';
       for (const line of lines.filter((candidate) => candidate.trim())) {
          const reply = pending.shift();
-         if (!reply) {
+         if (!reply || reply.isAbandoned) {
             continue;
          }
          clearTimeout(reply.timer);
@@ -70,17 +71,23 @@ function openSocketConnection(session: AccessibilityDriverSession): BrokerConnec
    return {
       send: (request) =>
          new Promise<BrokerResponse>((resolvePromise, rejectPromise) => {
-            const timer = setTimeout(
-               () => {
-                  const position = pending.findIndex((reply) => reply.timer === timer);
-                  if (position !== -1) {
-                     pending.splice(position, 1);
-                  }
-                  rejectPromise(new Error('Broker connection timed out.'));
-               },
-               resolveBrokerSocketTimeoutMs(request, session.target),
-            );
-            pending.push({ resolve: resolvePromise, reject: rejectPromise, timer });
+            const reply: PendingReply = {
+               resolve: resolvePromise,
+               reject: rejectPromise,
+               timer: setTimeout(
+                  () => {
+                     /*
+                      * The broker still answers this request in its turn, so the slot stays
+                      * to absorb that late reply instead of handing it to the next request.
+                      */
+                     reply.isAbandoned = true;
+                     rejectPromise(new Error('Broker connection timed out.'));
+                  },
+                  resolveBrokerSocketTimeoutMs(request, session.target),
+               ),
+               isAbandoned: false,
+            };
+            pending.push(reply);
             socket.write(`${JSON.stringify(request)}\n`);
          }).catch((error: unknown) => {
             throw normalizeBrokerTransportError({ error, action: request.action });
