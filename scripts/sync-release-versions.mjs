@@ -1,6 +1,6 @@
 /**
  * Copies the `a11ied` version into the files that name it outside npm: the MCP Registry
- * entry, the Claude Code plugin manifest, and the Docker image. `npm run
+ * entry, the agent plugin and extension manifests, and the Docker image. `npm run
  * version-packages` runs it, so the version pull request updates them together with the
  * changelogs.
  *
@@ -16,6 +16,11 @@ const TARGETS = [
    { path: 'server.json', pattern: /("version": ")[^"]+(")/gu, expected: 2 },
    {
       path: 'packages/skills/.claude-plugin/plugin.json',
+      pattern: /("version": ")[^"]+(")/gu,
+      expected: 1,
+   },
+   {
+      path: 'packages/skills/.antigravity-plugin/plugin.json',
       pattern: /("version": ")[^"]+(")/gu,
       expected: 1,
    },
