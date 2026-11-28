@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { access, readFile, readdir, writeFile } from 'node:fs/promises';
-import { join, relative, resolve, sep } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -73,19 +73,12 @@ async function prepareInstall(): Promise<string> {
    return directory;
 }
 
-/** The Claude Code plugin manifest installs from the repo, so the build leaves it out. */
-const UNPACKED_DIRECTORY = '.claude-plugin';
-
 async function assertPackedDirectory(source: string, installed: string): Promise<void> {
    const entries = await readdir(source, { recursive: true, withFileTypes: true });
 
    await Promise.all(
       entries
-         .filter(
-            (item) =>
-               item.isFile() &&
-               !relative(source, item.parentPath).split(sep).includes(UNPACKED_DIRECTORY),
-         )
+         .filter((item) => item.isFile())
          .map(async (entry) => {
             const sourceFile = join(entry.parentPath, entry.name);
             const installedFile = join(installed, relative(source, sourceFile));
@@ -143,9 +136,18 @@ describe('packed installation outside the workspace', () => {
             cliOutputEnvelopeSchema.parse(JSON.parse(result.stdout)).result,
          ).criterion.id,
       ).toStrictEqual('2.4.1');
-      await assertPackedDirectory(
-         join(repoRoot, 'packages/skills'),
-         join(installRoot, 'node_modules/a11ied/dist/skills'),
+      await Promise.all(
+         ['a11ied', 'a11ied-audit'].map((skill) =>
+            assertPackedDirectory(
+               join(repoRoot, 'packages/skills', skill),
+               join(installRoot, 'node_modules/a11ied/dist/skills', skill),
+            ),
+         ),
+      );
+      await expect(
+         readFile(join(installRoot, 'node_modules/a11ied/dist/skills/ai.json'), 'utf8'),
+      ).resolves.toStrictEqual(
+         await readFile(join(repoRoot, 'packages/skills/ai.json'), 'utf8'),
       );
       await Promise.all(
          ['core', 'guidepup'].map((workspace) =>

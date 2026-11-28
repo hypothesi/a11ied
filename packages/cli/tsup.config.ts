@@ -1,6 +1,20 @@
 import { defineConfig } from 'tsup';
 import { cp } from 'node:fs/promises';
-import { basename, resolve } from 'node:path';
+import { resolve } from 'node:path';
+
+import skillsManifest from '../skills/ai.json' with { type: 'json' };
+
+const SKILLS_SOURCE = resolve(import.meta.dirname, '../skills');
+const SKILLS_OUT = resolve(import.meta.dirname, 'dist/skills');
+
+/**
+ * The skills and the ai.json that lists them. The agent plugin manifests next to them in
+ * packages/skills install from the repo, so they stay out of the npm package.
+ */
+const PACKED_SKILL_PATHS = [
+   'ai.json',
+   ...Object.values(skillsManifest.skills).map((skill) => skill.path),
+];
 
 /** Left to the installed packages: native drivers, browsers, and everything they load. */
 const nodeExternals = [
@@ -34,14 +48,12 @@ export default defineConfig([
       dts: true,
       external: nodeExternals,
       onSuccess: async (): Promise<void> => {
-         // The Claude Code plugin manifest installs from the repo, not from npm.
-         await cp(
-            resolve(import.meta.dirname, '../skills'),
-            resolve(import.meta.dirname, 'dist/skills'),
-            {
-               recursive: true,
-               filter: (source) => basename(source) !== '.claude-plugin',
-            },
+         await Promise.all(
+            PACKED_SKILL_PATHS.map((path) =>
+               cp(resolve(SKILLS_SOURCE, path), resolve(SKILLS_OUT, path), {
+                  recursive: true,
+               }),
+            ),
          );
       },
    },
