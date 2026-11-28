@@ -6,6 +6,7 @@
  */
 const MS_PER_SECOND = 1000;
 const DISMISSED_UPDATE_KEY = 'a11ied-dashboard-dismissed-update';
+const FOCUSABLE = 'a[href], button, [tabindex]';
 const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
 const calendar = new Intl.DateTimeFormat(undefined, {
    dateStyle: 'medium',
@@ -95,6 +96,45 @@ function showState(controls, kind, text) {
    controls.state.textContent = text;
 }
 
+/**
+ * Describes the focused element when it is inside one of the parts about to be replaced.
+ * Links have no id, so they are matched by their target, and anything else by its
+ * position among the part's controls.
+ */
+function readFocus(parts) {
+   const focused = document.activeElement;
+   const part = parts.find((each) => each.contains(focused));
+   if (!part) {
+      return;
+   }
+   return {
+      key: part.dataset.live,
+      id: focused.id,
+      href: focused.getAttribute('href'),
+      index: [...part.querySelectorAll(FOCUSABLE)].indexOf(focused),
+   };
+}
+
+/**
+ * Finds what takes focus in a new part. When the focused element is gone, such as a
+ * finding that was dismissed, its section heading takes focus instead of the page body,
+ * so keyboard and screen reader users keep their place.
+ */
+function findFocusTarget(part, focus) {
+   const controls = [...part.querySelectorAll(FOCUSABLE)];
+   let match = controls[focus.index];
+   if (focus.id !== '') {
+      match = part.querySelector(`#${CSS.escape(focus.id)}`);
+   } else if (focus.href !== null) {
+      match = controls.find((control) => control.getAttribute('href') === focus.href);
+   }
+   const target = match ?? part.querySelector('h2') ?? document.querySelector('h1');
+   if (!target.matches(FOCUSABLE)) {
+      target.tabIndex = -1;
+   }
+   return target;
+}
+
 /** The sideways scroll positions of the tables inside the given parts. */
 function readScrollPositions(parts) {
    return parts
@@ -116,17 +156,21 @@ function showPage(next, served) {
    if (changed.length === 0) {
       return;
    }
-   const focused = document.activeElement?.id ?? '';
-   const scrolled = readScrollPositions(changed.map(([key]) => current.get(key)));
-   const replacements = changed.map(([key, part]) => {
-      served.set(key, part.outerHTML);
-      const replacement = document.importNode(part, true);
-      hideDismissedUpdate(replacement);
-      showLocalTimes(replacement);
-      return [current.get(key), replacement];
-   });
-   for (const [old, replacement] of replacements) {
-      old.replaceWith(replacement);
+   const replaced = changed.map(([key]) => current.get(key));
+   const focus = readFocus(replaced);
+   const scrolled = readScrollPositions(replaced);
+   const replacements = new Map(
+      changed.map(([key, part]) => {
+         served.set(key, part.outerHTML);
+         const replacement = document.importNode(part, true);
+         hideDismissedUpdate(replacement);
+         showLocalTimes(replacement);
+         return [key, replacement];
+      }),
+   );
+   const focusTarget = focus && findFocusTarget(replacements.get(focus.key), focus);
+   for (const [key, replacement] of replacements) {
+      current.get(key).replaceWith(replacement);
    }
    for (const { id, left } of scrolled) {
       const region = document.querySelector(`#${CSS.escape(id)}`);
@@ -134,9 +178,7 @@ function showPage(next, served) {
          region.scrollLeft = left;
       }
    }
-   if (focused !== '' && document.activeElement === document.body) {
-      document.querySelector(`#${CSS.escape(focused)}`)?.focus({ preventScroll: true });
-   }
+   focusTarget?.focus({ preventScroll: true });
 }
 
 /** Tells screen reader users when the audit changes phase or a unit needs a person. */
