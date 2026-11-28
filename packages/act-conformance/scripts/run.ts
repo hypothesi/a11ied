@@ -1,6 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import a11iedPackage from '../../cli/package.json' with { type: 'json' };
 import {
    diffBaseline,
    listContradictions,
@@ -13,7 +14,6 @@ import { ACT_RULES_WITHOUT_TEST_CASES, listAxeActPairs } from '../src/mapping.js
 import { buildConformanceEarlReport, scoreByRule } from '../src/report.js';
 import { runConformance, type CaseOutcome } from '../src/run.js';
 
-const A11IED_VERSION = '0.1.0';
 const DEFAULT_CONCURRENCY = 6;
 const CONCURRENCY_FLAG = '--concurrency=';
 const LIMIT_FLAG = '--limit=';
@@ -148,7 +148,7 @@ await writeFile(
       buildConformanceEarlReport({
          outcomes: run.outcomes,
          testCases: selected,
-         version: A11IED_VERSION,
+         version: a11iedPackage.version,
       }),
       undefined,
       JSON_INDENT,
