@@ -59,6 +59,14 @@ export function escapeHtml(text: string): string {
       .replaceAll('"', '&quot;');
 }
 
+/**
+ * A table that may be wider than the screen scrolls inside a region that takes keyboard
+ * focus, so keyboard users can scroll it too.
+ */
+function scrollingTable(label: string, table: string): string {
+   return `<div class="report-tableWrap" role="region" tabindex="0" aria-label="${escapeHtml(label)}">${table}</div>`;
+}
+
 function badge(kind: string, label: string): string {
    return `<span class="report-badge report-badge--${kind}">${escapeHtml(label)}</span>`;
 }
@@ -117,7 +125,8 @@ function renderPriorities(findings: readonly ReportFinding[]): string {
             `<tr><td><a href="#${finding.id}">${finding.id}</a></td><td>${escapeHtml(finding.title)}</td><td>${badge(finding.severity, SEVERITY_LABELS[finding.severity])}</td><td>${escapeHtml(describeCriteria(finding))}</td><td>${String(finding.pageCount)}</td></tr>`,
       )
       .join('');
-   return `<section aria-labelledby="priorities"><h2 id="priorities">What to fix first</h2><div class="report-tableWrap"><table><caption>Findings in priority order: most severe first, then most widespread.</caption><thead><tr><th scope="col">ID</th><th scope="col">Issue</th><th scope="col">Severity</th><th scope="col">WCAG criterion</th><th scope="col">Pages affected</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+   const table = `<table><caption>Findings in priority order: most severe first, then most widespread.</caption><thead><tr><th scope="col">ID</th><th scope="col">Issue</th><th scope="col">Severity</th><th scope="col">WCAG criterion</th><th scope="col">Pages affected</th></tr></thead><tbody>${rows}</tbody></table>`;
+   return `<section aria-labelledby="priorities"><h2 id="priorities">What to fix first</h2>${scrollingTable('Findings in priority order', table)}</section>`;
 }
 
 function renderEvidence(
@@ -195,9 +204,10 @@ function renderCriterionRow(criterion: ReportCriterion): string {
 }
 
 function renderCriteria(report: AuditReport): string {
-   return `<section aria-labelledby="criteria"><h2 id="criteria">Results by success criterion</h2><div class="report-tableWrap"><table><caption>A criterion fails when at least one audited page or screen fails it.</caption><thead><tr><th scope="col">Success criterion</th><th scope="col">Level</th><th scope="col">Result</th><th scope="col">Findings</th></tr></thead><tbody>${report.criteria
+   const table = `<table><caption>A criterion fails when at least one audited page or screen fails it.</caption><thead><tr><th scope="col">Success criterion</th><th scope="col">Level</th><th scope="col">Result</th><th scope="col">Findings</th></tr></thead><tbody>${report.criteria
       .map(renderCriterionRow)
-      .join('')}</tbody></table></div></section>`;
+      .join('')}</tbody></table>`;
+   return `<section aria-labelledby="criteria"><h2 id="criteria">Results by success criterion</h2>${scrollingTable('Result for each success criterion', table)}</section>`;
 }
 
 function renderGaps(report: AuditReport): string {
@@ -246,7 +256,10 @@ function renderCheckNotes(report: AuditReport): string {
             .join('');
          return rows === ''
             ? ''
-            : `<details><summary>${escapeHtml(`${page.id} ${page.name}`)}</summary><div class="report-tableWrap"><table><thead><tr><th scope="col">Success criterion</th><th scope="col">Result</th><th scope="col">Reason</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+            : `<details><summary>${escapeHtml(`${page.id} ${page.name}`)}</summary>${scrollingTable(
+                 `Check notes for ${page.id} ${page.name}`,
+                 `<table><thead><tr><th scope="col">Success criterion</th><th scope="col">Result</th><th scope="col">Reason</th></tr></thead><tbody>${rows}</tbody></table>`,
+              )}</details>`;
       })
       .join('');
    return blocks === ''
@@ -258,7 +271,7 @@ function renderScope(report: AuditReport): string {
    const rows = report.pages
       .map(
          (page) =>
-            `<tr><td>${page.id}</td><th scope="row">${escapeHtml(page.name)}</th><td>${escapeHtml(page.locator)}</td><td>${escapeHtml(page.statesTested.join(', ') || 'As loaded')}</td><td>${String(page.unitsDone)} of ${String(page.unitsTotal)}</td><td>${String(page.findingCount)}</td></tr>`,
+            `<tr><td class="report-id">${page.id}</td><th scope="row">${escapeHtml(page.name)}</th><td class="report-locator">${escapeHtml(page.locator)}</td><td>${escapeHtml(page.statesTested.join(', ') || 'As loaded')}</td><td>${String(page.unitsDone)} of ${String(page.unitsTotal)}</td><td>${String(page.findingCount)}</td></tr>`,
       )
       .join('');
    const excluded =
@@ -278,7 +291,10 @@ function renderScope(report: AuditReport): string {
    ).join('');
    return [
       '<section aria-labelledby="scope"><h2 id="scope">Scope and method</h2>',
-      `<div class="report-tableWrap"><table><caption>Pages, screens, and states audited.</caption><thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Location</th><th scope="col">States tested</th><th scope="col">Test passes done</th><th scope="col">Findings</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+      scrollingTable(
+         'Pages, screens, and states audited',
+         `<table><caption>Pages, screens, and states audited.</caption><thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Location</th><th scope="col">States tested</th><th scope="col">Test passes done</th><th scope="col">Findings</th></tr></thead><tbody>${rows}</tbody></table>`,
+      ),
       excluded,
       '<h3>Method</h3>',
       ...METHOD_PARAGRAPHS.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`),

@@ -77,9 +77,16 @@ h3 {
 
 p,
 li,
-td,
 dd {
    overflow-wrap: anywhere;
+}
+
+/*
+ * Breaking only long words keeps each column at least one word wide. A narrow screen then
+ * scrolls the table instead of splitting every word in the issue column.
+ */
+td {
+   overflow-wrap: break-word;
 }
 
 p {
@@ -201,6 +208,11 @@ p {
    overflow-x: auto;
 }
 
+.report-tableWrap:focus-visible {
+   outline: 3px solid var(--a1-report-link-color);
+   outline-offset: 2px;
+}
+
 table {
    inline-size: 100%;
    border-collapse: collapse;
@@ -224,7 +236,16 @@ td {
 thead th {
    border-block-end-width: 2px;
    font-size: 0.85rem;
+}
+
+.report-id {
    white-space: nowrap;
+}
+
+/* A URL has no spaces, so it may break anywhere, but not narrower than a short path. */
+.report-locator {
+   min-inline-size: 12rem;
+   overflow-wrap: anywhere;
 }
 
 /* A finding ID such as F10 stays on one line in a narrow column. */
