@@ -20,6 +20,21 @@ npx tsx scripts/run.ts --video                       # include the 84 MB of vide
 npx tsx scripts/run.ts --update-baseline             # record the current contradictions
 ```
 
+To pass a flag from the repository root, call the workspace script. npm reads a flag after
+`npm run act:conformance --` as one of its own settings.
+
+```sh
+npm run conformance --workspace @a11ied/act-conformance -- --video
+```
+
+## The published report
+
+The `act-conformance` workflow runs every Monday on `master` with `--video` and uploads the
+EARL report. The `deploy-docs` workflow then publishes the newest report from `master` at
+<https://hypothesi.github.io/a11ied/act/a11ied-earl-report.json>. Give that address to the
+W3C when requesting a listing on the ACT implementations page. The report gives the
+a11ied version from `packages/cli/package.json`.
+
 ## What counts as passing
 
 ACT Rules Format 1.1 section 4.14.1 defines the comparison. A contradiction is a test case

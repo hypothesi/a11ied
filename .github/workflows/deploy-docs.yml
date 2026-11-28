@@ -7,9 +7,18 @@ on:
       paths:
          - 'packages/docs/**'
          - '.github/workflows/deploy-docs.yml'
+   # Republishes the site with the EARL report from each ACT conformance run on master.
+   workflow_run:
+      workflows:
+         - act-conformance
+      types:
+         - completed
+      branches:
+         - master
    workflow_dispatch:
 
 permissions:
+   actions: read
    contents: read
    pages: write
    id-token: write
@@ -37,6 +46,24 @@ jobs:
          # Through turbo, so the workspace packages the docs import are built first.
          - name: Build docs
            run: npm run build -- --filter=@a11ied/docs
+
+         # The W3C ACT implementations page downloads this report every day, so it needs an
+         # address that does not change. A run that fails on new contradictions still
+         # writes a complete report, so the newest one from master is used either way.
+         - name: Add the ACT conformance EARL report
+           env:
+              GH_TOKEN: ${{ github.token }}
+           run: |
+              set -euo pipefail
+              run_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=a11ied-earl-report&per_page=50" \
+                --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "master")][0].workflow_run.id // empty')"
+              if [ -z "$run_id" ]; then
+                echo "::warning::No EARL report from master yet. Run the act-conformance workflow on master."
+                exit 0
+              fi
+              gh run download "$run_id" --name a11ied-earl-report --dir "$RUNNER_TEMP/earl"
+              mkdir -p packages/docs/dist/act
+              cp "$RUNNER_TEMP/earl/a11ied-earl-report.json" packages/docs/dist/act/
 
          - name: Upload Pages artifact
            uses: actions/upload-pages-artifact@v5

@@ -45,9 +45,15 @@ jobs:
               path: packages/act-conformance/.cache
               key: act-corpus-${{ hashFiles('packages/act-conformance/src/corpus.ts') }}
 
+         # --video adds the test cases for the media rules, so the published report covers
+         # every rule a11ied implements. The root act:conformance script cannot forward a
+         # flag, because npm reads it as one of its own settings.
          - name: Conformance
-           run: npm run act:conformance
+           run: npm run conformance --workspace @a11ied/act-conformance -- --video
 
+         # deploy-docs publishes the report from the latest passing run on master at
+         # https://hypothesi.github.io/a11ied/act/a11ied-earl-report.json, the address the
+         # W3C ACT implementations page reads.
          - name: Upload the EARL report
            if: always()
            uses: actions/upload-artifact@v7

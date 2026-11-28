@@ -14,6 +14,7 @@ const toc = [
    { id: 'impact', label: 'Decide what to fix first' },
    { id: 'verify', label: 'Confirm the fix' },
    { id: 'unmapped', label: 'Rules with no criterion' },
+   { id: 'act', label: 'How the scan is tested' },
 ];
 ---
 
@@ -132,5 +133,17 @@ a1 sr stop</code></pre>
          <code>--rule</code>.
       </p>
       <pre><code>a1 axe {practiceURL} --rule heading-order</code></pre>
+   </section>
+
+   <section>
+      <h2 id="act">How the scan is tested</h2>
+      <p>
+         The W3C publishes test cases for its
+         <a href="https://www.w3.org/WAI/standards-guidelines/act/rules/">ACT rules</a>:
+         small pages with a known result. Every week, a11ied scans all of them and compares
+         its results with the expected ones. The results are published as an
+         <a href="/act/a11ied-earl-report.json">EARL report</a>, the format the W3C reads to
+         list ACT implementations.
+      </p>
    </section>
 </DocShell>
