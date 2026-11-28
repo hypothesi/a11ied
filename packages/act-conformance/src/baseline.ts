@@ -16,6 +16,12 @@ export interface BaselineEntry {
    testcaseId: string;
    expected: string;
    actual: string;
+   /**
+    * The platforms, as `process.platform` names them, where this contradiction happens.
+    * Omitted, it happens everywhere. A test case that uses the browser's default font can
+    * lay out differently on each OS, and axe's answer can follow the layout.
+    */
+   platforms?: NodeJS.Platform[];
 }
 
 export interface Baseline {
@@ -56,19 +62,53 @@ export function listContradictions(outcomes: CaseOutcome[]): BaselineEntry[] {
       .toSorted((left, right) => toKey(left).localeCompare(toKey(right)));
 }
 
+function appliesTo(entry: BaselineEntry, platform: NodeJS.Platform): boolean {
+   return entry.platforms?.includes(platform) ?? true;
+}
+
 /**
  * Compares a run against the baseline in both directions. A new contradiction is a
  * regression. A contradiction that disappeared means the baseline is stale, and leaving
- * it in place would hide the next regression on that rule.
+ * it in place would hide the next regression on that rule. Entries recorded for other
+ * platforms are left out of both directions.
  */
-export function diffBaseline(baseline: Baseline, current: BaselineEntry[]): BaselineDiff {
-   const baselineKeys = new Set(baseline.contradictions.map((entry) => toKey(entry)));
+export function diffBaseline(
+   baseline: Baseline,
+   current: BaselineEntry[],
+   platform: NodeJS.Platform = process.platform,
+): BaselineDiff {
+   const expected = baseline.contradictions.filter((entry) => appliesTo(entry, platform));
+   const baselineKeys = new Set(expected.map((entry) => toKey(entry)));
    const currentKeys = new Set(current.map((entry) => toKey(entry)));
 
    return {
       added: current.filter((entry) => !baselineKeys.has(toKey(entry))),
-      removed: baseline.contradictions.filter((entry) => !currentKeys.has(toKey(entry))),
+      removed: expected.filter((entry) => !currentKeys.has(toKey(entry))),
    };
+}
+
+/**
+ * The baseline after recording a run on one platform. Entries for other platforms are
+ * kept, and an entry that already names its platforms keeps them, so updating the
+ * baseline on a Mac does not make the Linux run expect a Mac-only contradiction.
+ */
+export function mergeBaseline(
+   baseline: Baseline,
+   current: BaselineEntry[],
+   platform: NodeJS.Platform = process.platform,
+): BaselineEntry[] {
+   const recorded = new Map(
+      baseline.contradictions.map((entry) => [toKey(entry), entry]),
+   );
+   const otherPlatforms = baseline.contradictions.filter(
+      (entry) => !appliesTo(entry, platform),
+   );
+   const currentKeys = new Set(current.map((entry) => toKey(entry)));
+
+   return [
+      ...current.map((entry) => recorded.get(toKey(entry)) ?? entry),
+      ...otherPlatforms.filter((entry) => !currentKeys.has(toKey(entry))),
+   ].toSorted((left, right) => toKey(left).localeCompare(toKey(right)));
 }
 
 /** Reads the committed baseline, treating a missing file as an empty one. */

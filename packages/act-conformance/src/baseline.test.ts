@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { diffBaseline, listContradictions, type BaselineEntry } from './baseline.js';
+import {
+   diffBaseline,
+   listContradictions,
+   mergeBaseline,
+   type BaselineEntry,
+} from './baseline.js';
 import type { CaseOutcome } from './run.js';
 
 function buildEntry(overrides: Partial<BaselineEntry> = {}): BaselineEntry {
@@ -79,6 +84,35 @@ function assertOutcomeChangeIsANewEntry(): void {
    expect(diff.removed).toHaveLength(1);
 }
 
+function assertPlatformEntryAppliesOnlyThere(): void {
+   const macOnly = buildEntry({ platforms: ['darwin'] });
+
+   const onLinux = diffBaseline({ contradictions: [macOnly] }, [], 'linux');
+   const onMac = diffBaseline({ contradictions: [macOnly] }, [buildEntry()], 'darwin');
+
+   expect(onLinux).toStrictEqual({ added: [], removed: [] });
+   expect(onMac).toStrictEqual({ added: [], removed: [] });
+}
+
+function assertUpdateKeepsPlatformEntries(): void {
+   const macOnly = buildEntry({ platforms: ['darwin'] });
+   const shared = buildEntry({ testcaseId: 'bbb222' });
+
+   const fromMac = mergeBaseline(
+      { contradictions: [macOnly, shared] },
+      [buildEntry()],
+      'darwin',
+   );
+   const fromLinux = mergeBaseline(
+      { contradictions: [macOnly, shared] },
+      [shared],
+      'linux',
+   );
+
+   expect(fromMac).toStrictEqual([macOnly]);
+   expect(fromLinux).toStrictEqual([macOnly, shared]);
+}
+
 describe('listContradictions', () => {
    it(
       'keeps only the outcomes flagged as contradictions',
@@ -97,5 +131,16 @@ describe('diffBaseline', () => {
    it(
       'treats a changed outcome as both added and removed',
       assertOutcomeChangeIsANewEntry,
+   );
+   it(
+      'expects a platform-scoped contradiction only on that platform',
+      assertPlatformEntryAppliesOnlyThere,
+   );
+});
+
+describe('mergeBaseline', () => {
+   it(
+      'keeps platform-scoped entries when recording a run',
+      assertUpdateKeepsPlatformEntries,
    );
 });

@@ -58,6 +58,16 @@ inapplicable. Chrome shows an XML file it cannot style in its built-in XML viewe
 is an HTML page with no `lang`, and axe reports that page as failing `html-has-lang`.
 Chrome 158 does this; earlier versions in this run did not.
 
+An entry with `platforms` applies only on those operating systems, by their
+`process.platform` names. Test case `67159173` for rule `78fd32` sets
+`line-height: 20px !important` on 20px text in the browser's default font. axe checks
+line height only on text that wraps, and it treats line boxes that overlap by more than
+2px as one line. On macOS the default font, Times, draws 23px line boxes 20px apart, so
+axe sees one line and reports passed. On Linux the line boxes do not overlap, and axe
+reports failed, as expected. The entry is limited to `darwin`, so CI on Linux still fails
+if the case regresses. `--update-baseline` keeps an entry's `platforms` and leaves entries
+for other platforms in place.
+
 ## The corpus
 
 `src/corpus.ts` pins `w3c/wcag-act-rules` to a commit and fetches it with a blobless

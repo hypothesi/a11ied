@@ -5,6 +5,7 @@ import a11iedPackage from '../../cli/package.json' with { type: 'json' };
 import {
    diffBaseline,
    listContradictions,
+   mergeBaseline,
    readBaseline,
    writeBaseline,
    type BaselineEntry,
@@ -161,7 +162,7 @@ write(`EARL report written to ${earlPath}`);
 const current = listContradictions(run.outcomes);
 
 if (shouldUpdateBaseline) {
-   await writeBaseline(current);
+   await writeBaseline(mergeBaseline(await readBaseline(), current));
    write(`baseline updated with ${String(current.length)} contradictions.`);
 } else {
    const { added, removed } = diffBaseline(await readBaseline(), current);
