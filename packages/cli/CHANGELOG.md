@@ -1,5 +1,13 @@
 # a11ied
 
+## 0.3.1
+
+### Patch Changes
+
+- [`70ab99a`](https://github.com/hypothesi/a11ied/commit/70ab99ae2de3d4969ed584c880e07d67a6096ecd) - Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, and Antigravity can install the a11ied skills and MCP server together as a plugin. In Claude Code, run `claude plugin marketplace add hypothesi/a11ied`, then `claude plugin install a11ied@a11ied`; the [agent setup guide](https://hypothesi.github.io/a11ied/guides/agents/#plugin) has the commands for the others. The MCP server is also listed in the MCP Registry as `io.github.hypothesi/a11ied`.
+
+- [`4759c10`](https://github.com/hypothesi/a11ied/commit/4759c10985bbaea03d7ed8abc4b61409cd589a29) - EARL reports from `a1 axe --format earl` and `a1 check` now name the a11ied release that made them with a working link, such as `https://github.com/hypothesi/a11ied/releases/tag/v0.3.0`. The `assertedBy` link used to point to a page that does not exist.
+
 ## 0.3.0
 
 ### Minor Changes

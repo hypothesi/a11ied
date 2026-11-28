@@ -3,7 +3,7 @@
 # use it for WCAG lookups; scans and screen reader sessions need a local install.
 FROM node:24-slim
 
-ARG A11IED_VERSION=0.3.0
+ARG A11IED_VERSION=0.3.1
 
 RUN npm install --global --ignore-scripts a11ied@${A11IED_VERSION}
 
