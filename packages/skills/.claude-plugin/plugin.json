@@ -11,7 +11,7 @@
    "repository": "https://github.com/hypothesi/a11ied",
    "license": "MIT",
    "keywords": ["accessibility", "a11y", "wcag", "screen-reader", "axe", "audit"],
-   "skills": "./",
+   "skills": ["./a11ied/", "./a11ied-audit/"],
    "mcpServers": {
       "a11ied": {
          "command": "npx",
