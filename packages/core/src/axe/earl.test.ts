@@ -102,7 +102,7 @@ function assertAssertorNamesTheRelease(): void {
    });
 
    expect(report['@graph'][0]?.assertedBy).toStrictEqual(
-      'https://github.com/silvermine/a11ied/releases/tag/0.1.0',
+      'https://github.com/hypothesi/a11ied/releases/tag/v0.1.0',
    );
 }
 

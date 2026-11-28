@@ -13,7 +13,7 @@ import { buildEarlReport as buildDocument } from '@a11ied/earl';
 import { listCriterionSlugs } from './earl-criteria.js';
 
 /** The release page the report names as `assertedBy` on every assertion. */
-const A11IED_RELEASE_URL = 'https://github.com/silvermine/a11ied/releases/tag';
+const A11IED_RELEASE_URL = 'https://github.com/hypothesi/a11ied/releases/tag';
 
 interface AxeBucket {
    rules: AxeRuleResult[];
@@ -116,7 +116,7 @@ export interface AxeEarlReportOptions {
 export function buildA11iedAssertor(version: string): EarlAssertor {
    return {
       name: 'a11ied',
-      url: `${A11IED_RELEASE_URL}/${version}`,
+      url: `${A11IED_RELEASE_URL}/v${version}`,
       revision: version,
    };
 }

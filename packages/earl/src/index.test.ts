@@ -6,7 +6,7 @@ import { ACT_EARL_CONTEXT_URL, buildEarlReport } from './index.js';
 
 const assertor: EarlAssertor = {
    name: 'a11ied',
-   url: 'https://github.com/silvermine/a11ied/releases/tag/0.1.0',
+   url: 'https://github.com/hypothesi/a11ied/releases/tag/v0.1.0',
    revision: '0.1.0',
 };
 
