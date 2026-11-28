@@ -55,6 +55,11 @@ The `release` workflow (`.github/workflows/release.yml`) runs on every push to `
 4. A failed publish can be rerun. Packages already on npm are skipped, a version the MCP
    Registry already has is skipped, and the GitHub release is created only once.
 
+`npm run version-packages` also runs `scripts/sync-release-versions.mjs`. It copies the
+`a11ied` version into `server.json`, the Claude Code plugin manifest
+(`packages/skills/.claude-plugin/plugin.json`), and the `Dockerfile` that MCP directories
+build. The version pull request shows those changes next to the changelogs.
+
 The `publish` job holds no npm token. It uses
 [npm trusted publishing](https://docs.npmjs.com/trusted-publishers): npm checks that the
 publish comes from `release.yml` in `hypothesi/a11ied`, running in the `npm` GitHub
