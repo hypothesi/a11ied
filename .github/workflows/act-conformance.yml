@@ -54,4 +54,7 @@ jobs:
            with:
               name: a11ied-earl-report
               path: packages/act-conformance/.cache/*/a11ied-earl-report.json
-              if-no-files-found: warn
+              # The report is under .cache/, and upload-artifact skips hidden folders unless
+              # told otherwise.
+              include-hidden-files: true
+              if-no-files-found: error
