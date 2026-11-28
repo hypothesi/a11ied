@@ -302,19 +302,11 @@ async function crawlQueue(state: CrawlState): Promise<void> {
    await crawlQueue(state);
 }
 
-/** Visits same-origin pages, follows rendered links, and returns each page's signals. */
-export async function crawlSameOrigin(
-   startUrl: string,
-   options: CrawlOptions = {},
+async function crawlInContext(
+   context: BrowserContext,
+   input: { initialUrls: string[]; options: CrawlOptions; startUrl: string },
 ): Promise<CrawlResult> {
-   const initialUrls = [
-      ...new Set((options.seedUrls ?? [startUrl]).map((url) => normalizeUrl(url))),
-   ].filter((url) => matchesBoundary(url, startUrl, options));
-   if (initialUrls.length === 0) {
-      return { visits: [], failures: [], truncated: false, pendingUrls: [] };
-   }
-   const launch = await launchAutomationBrowser();
-   const context = await createContext(launch.browser, options);
+   const { initialUrls, options, startUrl } = input;
    try {
       const isAllowed = await readRobots(context, startUrl);
       const state: CrawlState = {
@@ -339,6 +331,28 @@ export async function crawlSameOrigin(
       };
    } finally {
       await context.close();
+   }
+}
+
+/** Visits same-origin pages, follows rendered links, and returns each page's signals. */
+export async function crawlSameOrigin(
+   startUrl: string,
+   options: CrawlOptions = {},
+): Promise<CrawlResult> {
+   const initialUrls = [
+      ...new Set((options.seedUrls ?? [startUrl]).map((url) => normalizeUrl(url))),
+   ].filter((url) => matchesBoundary(url, startUrl, options));
+   if (initialUrls.length === 0) {
+      return { visits: [], failures: [], truncated: false, pendingUrls: [] };
+   }
+   const launch = await launchAutomationBrowser();
+   try {
+      return await crawlInContext(await createContext(launch.browser, options), {
+         initialUrls,
+         options,
+         startUrl,
+      });
+   } finally {
       await launch.browser.close();
    }
 }
