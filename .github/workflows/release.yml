@@ -144,3 +144,14 @@ jobs:
               fi
               node scripts/release-notes.mjs "${version}" > "$RUNNER_TEMP/release-notes.md"
               gh release create "v${version}" --target "${GITHUB_SHA}" --title "v${version}" --notes-file "$RUNNER_TEMP/release-notes.md"
+
+         # `gemini extensions install hypothesi/a11ied` installs from the latest release's
+         # only asset, so the release must not get a second one. The repository itself
+         # has no root skills/ folder, so an install from source gets the MCP server only.
+         - name: Attach the Gemini CLI extension
+           env:
+              GH_TOKEN: ${{ github.token }}
+           run: |
+              version="$(node -p "require('./packages/cli/package.json').version")"
+              node scripts/pack-gemini-extension.mjs "$RUNNER_TEMP/a11ied-gemini-extension.tar.gz"
+              gh release upload "v${version}" "$RUNNER_TEMP/a11ied-gemini-extension.tar.gz" --clobber

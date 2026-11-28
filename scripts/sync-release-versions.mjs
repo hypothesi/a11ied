@@ -24,6 +24,7 @@ const TARGETS = [
       pattern: /("version": ")[^"]+(")/gu,
       expected: 1,
    },
+   { path: 'gemini-extension.json', pattern: /("version": ")[^"]+(")/gu, expected: 1 },
    { path: 'Dockerfile', pattern: /(ARG A11IED_VERSION=)\S+()/gu, expected: 1 },
 ];
 
