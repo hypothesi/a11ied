@@ -62,8 +62,10 @@ jobs:
                 exit 0
               fi
               gh run download "$run_id" --name a11ied-earl-report --dir "$RUNNER_TEMP/earl"
+              # The artifact keeps the corpus commit folder the report was written in.
+              report="$(find "$RUNNER_TEMP/earl" -name a11ied-earl-report.json -print -quit)"
               mkdir -p packages/docs/dist/act
-              cp "$RUNNER_TEMP/earl/a11ied-earl-report.json" packages/docs/dist/act/
+              cp "$report" packages/docs/dist/act/
 
          - name: Upload Pages artifact
            uses: actions/upload-pages-artifact@v5
