@@ -1,0 +1,2 @@
+# The Dockerfile installs a11ied from npm, so the build needs nothing from the repo.
+*
