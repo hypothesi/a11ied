@@ -56,9 +56,10 @@ The `release` workflow (`.github/workflows/release.yml`) runs on every push to `
    Registry already has is skipped, and the GitHub release is created only once.
 
 `npm run version-packages` also runs `scripts/sync-release-versions.mjs`. It copies the
-`a11ied` version into `server.json`, the Claude Code plugin manifest
-(`packages/skills/.claude-plugin/plugin.json`), and the `Dockerfile` that MCP directories
-build. The version pull request shows those changes next to the changelogs.
+`a11ied` version into `server.json`, the agent plugin manifests
+(`packages/skills/.claude-plugin/plugin.json` and
+`packages/skills/.antigravity-plugin/plugin.json`), `gemini-extension.json`, and the
+`Dockerfile` that MCP directories build. The version pull request shows those changes next to the changelogs.
 
 The `publish` job holds no npm token. It uses
 [npm trusted publishing](https://docs.npmjs.com/trusted-publishers): npm checks that the
@@ -72,9 +73,12 @@ the environment name, and `repository.url` in its `package.json`.
 
 After publishing, publish the docs from `packages/docs/dist/`, and ship
 `packages/skills/a11ied/` and `packages/skills/a11ied-audit/` only after the skill text
-matches the released CLI and MCP behavior. The Claude Code plugin installs those skills
-from `master` through `.claude-plugin/marketplace.json`, and its pinned `version` tells
-Claude Code when to update them.
+matches the released CLI and MCP behavior. The agent plugins install those skills from
+`master`: Claude Code, Codex, and Copilot CLI through `.claude-plugin/marketplace.json`, and
+Antigravity from `packages/skills`. Their pinned `version` tells the agent when to update.
+Gemini CLI installs from the newest GitHub release instead. The `publish` job attaches
+`a11ied-gemini-extension.tar.gz` (`scripts/pack-gemini-extension.mjs`) to the release, and
+it must stay the release's only asset.
 
 ## Setting up npm publishing
 

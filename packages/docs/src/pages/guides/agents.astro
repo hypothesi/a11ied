@@ -7,7 +7,7 @@ import mcpConfig from '../../samples/mcp-config.json.txt?raw';
 const toc = [
    { id: 'what', label: 'What an agent needs' },
    { id: 'setup', label: 'Set up everything at once' },
-   { id: 'plugin', label: 'Install the Claude Code plugin' },
+   { id: 'plugin', label: 'Install as a plugin' },
    { id: 'skills', label: 'Install the skills' },
    { id: 'connect', label: 'Install the CLI or connect the MCP server' },
    { id: 'first', label: 'Make the first request' },
@@ -51,13 +51,27 @@ const toc = [
    </section>
 
    <section>
-      <h2 id="plugin">Install the Claude Code plugin</h2>
+      <h2 id="plugin">Install as a plugin</h2>
+      <p>
+         These agents install both skills and the MCP server in one step. Start a new
+         session after installing so the agent loads them.
+      </p>
+      <h3>Claude Code</h3>
       <pre><code>claude plugin marketplace add hypothesi/a11ied
 claude plugin install a11ied@a11ied</code></pre>
+      <h3>Codex</h3>
+      <pre><code>codex plugin marketplace add hypothesi/a11ied
+codex plugin add a11ied@a11ied</code></pre>
+      <h3>GitHub Copilot CLI</h3>
+      <pre><code>copilot plugin marketplace add hypothesi/a11ied
+copilot plugin install a11ied@a11ied</code></pre>
+      <h3>Gemini CLI</h3>
+      <pre><code>gemini extensions install https://github.com/hypothesi/a11ied</code></pre>
+      <h3>Antigravity</h3>
+      <pre><code>agy plugin install https://github.com/hypothesi/a11ied/tree/master/packages/skills</code></pre>
       <p>
-         The plugin installs both skills and the MCP server in one step. Claude Code
-         updates them when the plugin changes. Run <code>/reload-plugins</code> or restart
-         Claude Code so it loads them.
+         For any other agent, install the skills and connect the MCP server as the next
+         two sections describe.
       </p>
    </section>
 

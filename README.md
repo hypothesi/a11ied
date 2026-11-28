@@ -19,12 +19,16 @@ npx a11ied setup
 
 Setup offers to install the `a1` command globally (it is also available as `a11ied`), to add the a11ied skills and MCP server to your AI coding agents, and to set up VoiceOver or NVDA. To use a11ied as a library or in tests, run `npm install a11ied` in your project.
 
-In Claude Code, the plugin installs the skills and the MCP server together:
+The a11ied plugin installs the skills and the MCP server together in Claude Code, Codex,
+GitHub Copilot CLI, Gemini CLI, and Antigravity. In Claude Code:
 
 ```sh
 claude plugin marketplace add hypothesi/a11ied
 claude plugin install a11ied@a11ied
 ```
+
+[Set up an AI agent](https://hypothesi.github.io/a11ied/guides/agents/#plugin) has the
+commands for the other agents.
 
 ```sh
 a1 doctor                    # check this machine and list the setup steps still needed
