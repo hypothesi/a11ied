@@ -27,13 +27,13 @@ function findControls() {
    };
 }
 
-/** Rewrites the page's UTC times in the viewer's time zone. */
-function showLocalTimes() {
-   for (const time of document.querySelectorAll('time[data-dash-time]')) {
+/** Rewrites the UTC times under `root` in the viewer's time zone. */
+function showLocalTimes(root) {
+   for (const time of root.querySelectorAll('time[data-dash-time]')) {
       const format = time.dataset.dashTime === 'time' ? clock : calendar;
       time.textContent = format.format(new Date(time.dateTime));
    }
-   for (const zone of document.querySelectorAll('[data-dash-zone]')) {
+   for (const zone of root.querySelectorAll('[data-dash-zone]')) {
       zone.textContent = 'your local time';
    }
 }
@@ -56,8 +56,8 @@ function saveDismissedUpdate(version) {
 }
 
 /** Hides the update notice the reader dismissed. A newer version shows it again. */
-function hideDismissedUpdate() {
-   const notice = document.querySelector('[data-dash-update]');
+function hideDismissedUpdate(root) {
+   const notice = root.querySelector('[data-dash-update]');
    if (
       notice instanceof HTMLElement &&
       notice.dataset.dashUpdate === readDismissedUpdate()
@@ -95,25 +95,38 @@ function showState(controls, kind, text) {
    controls.state.textContent = text;
 }
 
+/** The sideways scroll positions of the tables inside the given parts. */
+function readScrollPositions(parts) {
+   return parts
+      .flatMap((part) => [...part.querySelectorAll('.dash-tableWrap')])
+      .filter((region) => region.scrollLeft > 0)
+      .map((region) => ({ id: region.id, left: region.scrollLeft }));
+}
+
 /**
- * Replaces each part whose markup differs from what the server sent last time. Focus and
- * sideways scroll positions inside a replaced part are read first and restored after.
+ * Replaces each part whose markup differs from what the server sent last time. The new
+ * parts are finished before they are inserted, and scroll positions are read before any
+ * write, so an update costs one layout instead of one per part.
  */
 function showPage(next, served) {
    const current = readParts(document);
    const changed = [...readParts(next)].filter(
       ([key, part]) => current.has(key) && served.get(key) !== part.outerHTML,
    );
-   const focused = document.activeElement?.id ?? '';
-   const scrolled = [...document.querySelectorAll('.dash-tableWrap')]
-      .filter((region) => region.scrollLeft > 0)
-      .map((region) => ({ id: region.id, left: region.scrollLeft }));
-   for (const [key, part] of changed) {
-      served.set(key, part.outerHTML);
-      current.get(key).replaceWith(document.importNode(part, true));
-   }
    if (changed.length === 0) {
       return;
+   }
+   const focused = document.activeElement?.id ?? '';
+   const scrolled = readScrollPositions(changed.map(([key]) => current.get(key)));
+   const replacements = changed.map(([key, part]) => {
+      served.set(key, part.outerHTML);
+      const replacement = document.importNode(part, true);
+      hideDismissedUpdate(replacement);
+      showLocalTimes(replacement);
+      return [current.get(key), replacement];
+   });
+   for (const [old, replacement] of replacements) {
+      old.replaceWith(replacement);
    }
    for (const { id, left } of scrolled) {
       const region = document.querySelector(`#${CSS.escape(id)}`);
@@ -124,8 +137,6 @@ function showPage(next, served) {
    if (focused !== '' && document.activeElement === document.body) {
       document.querySelector(`#${CSS.escape(focused)}`)?.focus({ preventScroll: true });
    }
-   hideDismissedUpdate();
-   showLocalTimes();
 }
 
 /** Tells screen reader users when the audit changes phase or a unit needs a person. */
@@ -198,8 +209,8 @@ function start(controls) {
    });
    controls.button.hidden = false;
    document.addEventListener('click', dismissUpdate);
-   hideDismissedUpdate();
-   showLocalTimes();
+   hideDismissedUpdate(document);
+   showLocalTimes(document);
    showState(controls, 'on', `Live. Updated ${clock.format(new Date())}`);
    timer = setTimeout(update, controls.seconds * MS_PER_SECOND);
 }
