@@ -47,8 +47,13 @@ The `release` workflow (`.github/workflows/release.yml`) runs on every push to `
    publishes every package with provenance in dependency order, and creates one GitHub
    release, `v<version>`, from the `a11ied`, `@a11ied/compat`, and `@a11ied/support-data`
    changelogs (`scripts/release-notes.mjs`).
-3. A failed publish can be rerun. Packages already on npm are skipped, and the GitHub
-   release is created only once.
+3. After npm, the `publish` job lists the new version in the
+   [MCP Registry](https://registry.modelcontextprotocol.io) as
+   `io.github.hypothesi/a11ied`, from `server.json` at the repository root. It signs in
+   with the job's GitHub OIDC token, so it needs no secret. The registry checks that the
+   `mcpName` in the `a11ied` package on npm matches the name in `server.json`.
+4. A failed publish can be rerun. Packages already on npm are skipped, a version the MCP
+   Registry already has is skipped, and the GitHub release is created only once.
 
 The `publish` job holds no npm token. It uses
 [npm trusted publishing](https://docs.npmjs.com/trusted-publishers): npm checks that the
