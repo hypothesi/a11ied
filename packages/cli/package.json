@@ -5,13 +5,23 @@
    "keywords": [
       "a11y",
       "accessibility",
+      "accessibility-testing",
+      "act-rules",
+      "agent-skills",
+      "aria",
       "axe",
       "cli",
+      "earl",
+      "guidepup",
       "mcp",
+      "mcp-server",
       "nvda",
       "screen-reader",
+      "talkback",
+      "vitest",
       "voiceover",
-      "wcag"
+      "wcag",
+      "wcag-audit"
    ],
    "homepage": "https://hypothesi.github.io/a11ied/",
    "bugs": {
