@@ -13,7 +13,7 @@ import type {
    UnitStatus,
 } from './schema.js';
 import { listActivePages, listPages } from './pages.js';
-import { listUnits } from './units.js';
+import { isLeaseExpired, listUnits } from './units.js';
 
 const DEFAULT_EVENT_LIMIT = 15;
 const MS_PER_MINUTE = 60_000;
@@ -48,6 +48,8 @@ export interface WorkerActivity {
    unitId: string;
    minutesActive: number;
    leaseMinutesLeft: number;
+   /** The lease ran out, so the worker is presumed gone. See `isLeaseExpired`. */
+   isLeaseExpired: boolean;
 }
 
 export interface PassProgress {
@@ -65,7 +67,16 @@ export interface AuditStatus {
    dir: string;
    phase: 'setup' | 'in-progress' | 'needs-attention' | 'complete';
    pages: { active: number; excluded: number };
-   units: Record<UnitStatus, number> & { total: number; percentDone: number };
+   /**
+    * Units by status. `expired` counts the claimed units whose lease ran out; they are
+    * included in `claimed` too, because nothing returns them to the queue until a worker
+    * next asks for work.
+    */
+   units: Record<UnitStatus, number> & {
+      total: number;
+      percentDone: number;
+      expired: number;
+   };
    passes: PassProgress[];
    workers: WorkerActivity[];
    blocked: Unit[];
@@ -164,7 +175,7 @@ export function listCriterionRollups(audit: Audit): CriterionRollup[] {
    });
 }
 
-function countUnits(units: readonly Unit[]): AuditStatus['units'] {
+function countUnits(units: readonly Unit[], now: Date): AuditStatus['units'] {
    const count = (status: UnitStatus): number =>
       units.filter((unit) => unit.status === status).length;
    const done = count('done');
@@ -175,6 +186,7 @@ function countUnits(units: readonly Unit[]): AuditStatus['units'] {
       done,
       blocked: count('blocked'),
       percentDone: units.length === 0 ? 0 : Math.round((done / units.length) * PERCENT),
+      expired: units.filter((unit) => isLeaseExpired(unit, now)).length,
    };
 }
 
@@ -204,10 +216,10 @@ function countCriteria(rollups: readonly CriterionRollup[]): AuditStatus['criter
    };
 }
 
-function listPassProgress(units: readonly Unit[]): PassProgress[] {
+function listPassProgress(units: readonly Unit[], now: Date): PassProgress[] {
    return TEST_PASSES.map((pass) => {
       const own = units.filter((unit) => unit.pass === pass.id);
-      const counts = countUnits(own);
+      const counts = countUnits(own, now);
       return {
          pass: pass.id,
          title: pass.title,
@@ -234,13 +246,15 @@ function listWorkers(units: readonly Unit[], now: Date): WorkerActivity[] {
          unitId: unit.id,
          minutesActive: minutesBetween(unit.startedAt, now),
          leaseMinutesLeft: -minutesBetween(unit.leaseExpiresAt, now),
+         isLeaseExpired: isLeaseExpired(unit, now),
       }));
 }
 
 /**
  * Estimates the minutes left from the median time a finished unit took and the number of
- * workers active now. The median ignores a unit that sat claimed across a long pause.
- * With too few finished units there is no estimate.
+ * workers active now. The median ignores a unit that sat claimed across a long pause. A
+ * worker whose lease expired is not counted as active, but its unit still counts as work
+ * left. With too few finished units there is no estimate.
  */
 function estimateEta(units: readonly Unit[], now: Date): number | undefined {
    const durations = units
@@ -259,7 +273,11 @@ function estimateEta(units: readonly Unit[], now: Date): number | undefined {
    if (median === undefined || durations.length < MIN_UNITS_FOR_ETA) {
       return undefined;
    }
-   const workers = Math.max(units.filter((unit) => unit.status === 'claimed').length, 1);
+   const workers = Math.max(
+      units.filter((unit) => unit.status === 'claimed' && !isLeaseExpired(unit, now))
+         .length,
+      1,
+   );
    return Math.round((median * remaining) / workers);
 }
 
@@ -281,7 +299,7 @@ export function getAuditStatus(audit: Audit, eventLimit?: number): AuditStatus {
    const now = audit.now();
    const units = listUnits(audit);
    const active = listActivePages(audit);
-   const unitCounts = countUnits(units);
+   const unitCounts = countUnits(units, now);
    return {
       config: getConfig(audit),
       dir: audit.dir,
@@ -291,7 +309,7 @@ export function getAuditStatus(audit: Audit, eventLimit?: number): AuditStatus {
          excluded: listPages(audit).filter((page) => page.status === 'excluded').length,
       },
       units: unitCounts,
-      passes: listPassProgress(units),
+      passes: listPassProgress(units, now),
       workers: listWorkers(units, now),
       blocked: units.filter((unit) => unit.status === 'blocked'),
       findings: countFindings(listFindings(audit)),

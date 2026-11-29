@@ -23,7 +23,9 @@ const CONTRAST_FINDING = {
    detail: 'Contrast 3.1:1',
 } as const;
 let root = '';
-let clock = new Date('2026-01-05T10:00:00Z');
+const START_TIME = '2026-01-05T10:00:00Z';
+const SECOND_CLAIM_DELAY_MINUTES = 10;
+let clock = new Date(START_TIME);
 const opened: Audit[] = [];
 
 function start(criteria: string[]): Audit {
@@ -48,6 +50,7 @@ function advanceMinutes(minutes: number): void {
 
 beforeEach(() => {
    root = mkdtempSync(join(tmpdir(), 'a11ied-dashboard-'));
+   clock = new Date(START_TIME);
 });
 
 afterEach(() => {
@@ -82,15 +85,22 @@ describe('audit dashboard findings', () => {
 });
 
 describe('audit dashboard progress', () => {
-   it('marks a unit whose claim expired instead of showing it as being worked on', () => {
+   it('counts a worker whose claim expired apart from the active workers', () => {
       const audit = start(['2.4.7']);
+      addPage(audit, { locator: 'https://example.test/cart', name: 'Cart' });
       claimNext(audit, { worker: 'w1' });
-      advanceMinutes(DEFAULT_LEASE_MINUTES + 1);
+      advanceMinutes(SECOND_CLAIM_DELAY_MINUTES);
+      claimNext(audit, { worker: 'w2' });
+      advanceMinutes(DEFAULT_LEASE_MINUTES - SECOND_CLAIM_DELAY_MINUTES + 1);
 
       const html = renderDashboardHtml(audit, { refreshSeconds: 5 });
 
       expect(html).toContain('Claim expired (w1)');
-      expect(html).not.toContain('Working (w1)');
+      expect(html).toContain('Working (w2)');
+      expect(html).toContain('<strong>1</strong> working</li>');
+      expect(html).toContain('<strong>1</strong> claim expired</li>');
+      expect(html).toContain('Active workers (1)');
+      expect(html).toContain('Expired claims (1)');
       expect(html).toContain('goes back to the queue the next time a worker asks');
    });
 });

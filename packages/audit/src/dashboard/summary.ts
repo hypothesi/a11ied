@@ -13,6 +13,9 @@ const OTHER_STANDINGS: readonly CriterionStanding[] = [
    'not-evaluated',
 ];
 
+/** Expired claims are drawn right after the work under way, which they are a part of. */
+const EXPIRED_POSITION = UNIT_STATUS_ORDER.indexOf('claimed') + 1;
+
 interface BreakdownRow {
    kind: string;
    label: string;
@@ -41,16 +44,31 @@ function describeEta(status: AuditStatus): string {
  * it states every count in text, so the bar itself is hidden from assistive technology.
  */
 function renderUnitBar(units: AuditStatus['units']): string {
-   const segments = UNIT_STATUS_ORDER.filter((state) => units[state] > 0)
+   const counts = { ...units, claimed: units.claimed - units.expired };
+   const buckets = UNIT_STATUS_ORDER.map((state): BreakdownRow => ({
+      kind: state,
+      count: counts[state],
+      label: UNIT_LABELS[state].toLowerCase(),
+   })).toSpliced(EXPIRED_POSITION, 0, {
+      kind: 'expired',
+      count: units.expired,
+      label: units.expired === 1 ? 'claim expired' : 'claims expired',
+   });
+   const segments = buckets
+      .filter((bucket) => bucket.count > 0)
       .map(
-         (state) =>
-            `<span class="dash-bar-segment dash-fill--${state}" style="flex-grow:${String(units[state])}"></span>`,
+         (bucket) =>
+            `<span class="dash-bar-segment dash-fill--${bucket.kind}" style="flex-grow:${String(bucket.count)}"></span>`,
       )
       .join('');
-   const legend = UNIT_STATUS_ORDER.map((state) => {
-      const zero = units[state] === 0 ? ' class="dash-legend--zero"' : '';
-      return `<li${zero}><span class="dash-swatch dash-fill--${state}"></span><strong>${String(units[state])}</strong> ${UNIT_LABELS[state].toLowerCase()}</li>`;
-   }).join('');
+   // An expired claim is rare, so its entry is left out until there is one.
+   const legend = buckets
+      .filter((bucket) => bucket.kind !== 'expired' || bucket.count > 0)
+      .map((bucket) => {
+         const zero = bucket.count === 0 ? ' class="dash-legend--zero"' : '';
+         return `<li${zero}><span class="dash-swatch dash-fill--${bucket.kind}"></span><strong>${String(bucket.count)}</strong> ${bucket.label}</li>`;
+      })
+      .join('');
    return `<div class="dash-bar" aria-hidden="true">${segments}</div><ul class="dash-legend">${legend}</ul>`;
 }
 

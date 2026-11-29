@@ -455,6 +455,16 @@ code {
    background: var(--a1-dash-claimed-fillColor);
 }
 
+/* Upright stripes in the working color: claimed, but nobody is working on it. */
+.dash-fill--expired {
+   background: repeating-linear-gradient(
+      90deg,
+      var(--a1-dash-claimed-fillColor) 0 2px,
+      color-mix(in srgb, var(--a1-dash-claimed-fillColor) 35%, var(--a1-dash-bgColor)) 2px
+         4px
+   );
+}
+
 /* Stripes mark blocked work without relying on its color. */
 .dash-fill--blocked {
    background: repeating-linear-gradient(
@@ -575,7 +585,31 @@ code {
    overflow-x: auto;
 }
 
-.dash-tableWrap + p {
+.dash-subheading {
+   display: flex;
+   gap: 0.4rem;
+   align-items: center;
+   margin-block: 1.25rem 0.4rem;
+   color: var(--a1-dash-blocked-color);
+   font-size: 0.95rem;
+}
+
+.dash-expired {
+   padding: 0;
+   margin: 0;
+   list-style: none;
+}
+
+.dash-expired li {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0 1rem;
+   padding: 0.3rem 0.6rem;
+   border-block-end: 1px solid var(--a1-dash-borderColor);
+   overflow-wrap: anywhere;
+}
+
+.dash-expired + p {
    margin-block-start: 0.5rem;
 }
 
@@ -760,6 +794,10 @@ tfoot td {
 
    .dash-fill--claimed {
       background: Highlight;
+   }
+
+   .dash-fill--expired {
+      background: repeating-linear-gradient(90deg, Highlight 0 2px, Canvas 2px 4px);
    }
 
    .dash-fill--blocked {

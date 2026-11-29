@@ -46,6 +46,7 @@ export {
    claimNext,
    DEFAULT_LEASE_MINUTES,
    getUnit,
+   isLeaseExpired,
    listUnits,
    MAX_ATTEMPTS,
    recoverExpiredLeases,

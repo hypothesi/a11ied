@@ -64,17 +64,24 @@ function leaseEnd(audit: Audit, minutes: number): string {
 }
 
 /**
+ * Whether a unit is still marked as claimed although its lease ran out. The unit returns
+ * to the queue the next time a worker asks for work.
+ */
+export function isLeaseExpired(unit: Unit, now: Date): boolean {
+   return (
+      unit.status === 'claimed' &&
+      unit.leaseExpiresAt !== null &&
+      unit.leaseExpiresAt < now.toISOString()
+   );
+}
+
+/**
  * Returns units whose worker went quiet to the queue. A unit that has been abandoned
  * `MAX_ATTEMPTS` times is blocked instead, because something about it defeats workers.
  */
 export function recoverExpiredLeases(audit: Audit): Unit[] {
-   const nowIso = audit.now().toISOString();
-   const expired = listUnits(audit).filter(
-      (unit) =>
-         unit.status === 'claimed' &&
-         unit.leaseExpiresAt !== null &&
-         unit.leaseExpiresAt < nowIso,
-   );
+   const now = audit.now();
+   const expired = listUnits(audit).filter((unit) => isLeaseExpired(unit, now));
    for (const unit of expired) {
       const exhausted = unit.attempts >= MAX_ATTEMPTS;
       const reason = exhausted

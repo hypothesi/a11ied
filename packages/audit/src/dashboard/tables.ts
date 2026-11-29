@@ -4,7 +4,7 @@ import { escapeHtml } from '../report/html.js';
 import { SEVERITY_LABELS } from '../report/wording.js';
 import { SITE_PAGE_ID } from '../pages.js';
 import type { AuditPage, Finding, Unit } from '../schema.js';
-import type { AuditStatus } from '../status.js';
+import type { AuditStatus, WorkerActivity } from '../status.js';
 import {
    formatMinutes,
    icon,
@@ -65,51 +65,81 @@ function describeLease(minutesLeft: number): string {
    if (minutesLeft > 0) {
       return formatMinutes(minutesLeft);
    }
-   const text =
-      minutesLeft === 0
-         ? 'Less than 1 min'
-         : `Expired ${formatMinutes(-minutesLeft)} ago`;
-   return `<span class="dash-state dash-state--blocked">${icon('blocked')}${text}</span>`;
+   return `<span class="dash-state dash-state--blocked">${icon('blocked')}Less than 1 min</span>`;
 }
 
 /** Units still marked as claimed whose worker stopped extending the claim. */
 function listExpiredClaims(status: AuditStatus): ReadonlySet<string> {
    return new Set(
       status.workers
-         .filter((worker) => worker.leaseMinutesLeft < 0)
+         .filter((worker) => worker.isLeaseExpired)
          .map((worker) => worker.unitId),
    );
 }
 
-export function renderWorkers({ status, pages, units }: DashboardData): string {
-   if (status.workers.length === 0) {
-      const body =
-         status.phase === 'complete'
-            ? ''
-            : '<p class="dash-sub">No worker holds a unit right now.</p>';
-      return section({ key: 'workers', heading: 'Active workers', body });
+function renderUnitName(
+   unitId: string,
+   units: readonly Unit[],
+   pages: readonly AuditPage[],
+): string {
+   const unit = units.find((each) => each.id === unitId);
+   const name = unit ? escapeHtml(describeUnit(unit, pages)) : '';
+   return `<span class="dash-page"><span class="dash-id">${escapeHtml(unitId)}</span><span>${name}</span></span>`;
+}
+
+/**
+ * Lists claims whose worker went quiet. They are kept apart from the active workers, so
+ * neither the heading's count nor the table counts a worker that is presumed gone.
+ */
+function renderExpiredClaims(
+   workers: readonly WorkerActivity[],
+   { units, pages }: DashboardData,
+): string {
+   if (workers.length === 0) {
+      return '';
    }
-   const rows = status.workers
+   const items = workers
       .map((worker) => {
-         const unit = units.find((each) => each.id === worker.unitId);
-         const name = unit ? escapeHtml(describeUnit(unit, pages)) : '';
-         return `<tr><th scope="row">${escapeHtml(worker.worker)}</th><td><span class="dash-page"><span class="dash-id">${escapeHtml(worker.unitId)}</span><span>${name}</span></span></td><td>${formatMinutes(worker.minutesActive)}</td><td>${describeLease(worker.leaseMinutesLeft)}</td></tr>`;
+         const ago =
+            worker.leaseMinutesLeft < 0
+               ? formatMinutes(-worker.leaseMinutesLeft)
+               : 'less than 1 min';
+         return `<li>${renderUnitName(worker.unitId, units, pages)}<span class="dash-sub">Held by ${escapeHtml(worker.worker)}. Expired ${ago} ago.</span></li>`;
       })
       .join('');
-   const expiredNote =
-      listExpiredClaims(status).size === 0
-         ? ''
-         : '<p class="dash-sub">A unit with an expired claim goes back to the queue the next time a worker asks for work.</p>';
+   return `<h3 class="dash-subheading">${icon('blocked')}Expired claims (${String(workers.length)})</h3><ul class="dash-expired">${items}</ul><p class="dash-sub">Each of these units goes back to the queue the next time a worker asks for work.</p>`;
+}
+
+export function renderWorkers(data: DashboardData): string {
+   const { status, pages, units } = data;
+   const active = status.workers.filter((worker) => !worker.isLeaseExpired);
+   const expired = renderExpiredClaims(
+      status.workers.filter((worker) => worker.isLeaseExpired),
+      data,
+   );
+   if (active.length === 0) {
+      const none =
+         status.phase === 'complete'
+            ? ''
+            : '<p class="dash-sub">No worker is active right now.</p>';
+      return section({ key: 'workers', heading: 'Active workers', body: none + expired });
+   }
+   const rows = active
+      .map(
+         (worker) =>
+            `<tr><th scope="row">${escapeHtml(worker.worker)}</th><td>${renderUnitName(worker.unitId, units, pages)}</td><td>${formatMinutes(worker.minutesActive)}</td><td>${describeLease(worker.leaseMinutesLeft)}</td></tr>`,
+      )
+      .join('');
    return section({
       key: 'workers',
-      heading: `Active workers (${String(status.workers.length)})`,
+      heading: `Active workers (${String(active.length)})`,
       body:
          table({
             labelledBy: 'workers',
             className: 'dash-table--workers',
             head: ['Worker', 'Unit', 'Working for', 'Claim expires in'],
             rows,
-         }) + expiredNote,
+         }) + expired,
    });
 }
 
