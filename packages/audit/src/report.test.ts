@@ -86,7 +86,9 @@ describe('audit report', () => {
       expect(report.findings).toHaveLength(1);
       expect(report.findings[0]?.pageCount).toBe(PAGE_COUNT);
       expect(markdown).toContain('does not meet WCAG 2.2 Level AA');
-      expect(markdown).toContain('| F1 | Menu button has no focus indicator | Serious |');
+      expect(markdown).toContain(
+         '| [F1](#F1) | Menu button has no focus indicator | Serious |',
+      );
       expect(markdown).toContain(
          '* 2.4.7 Focus Visible: 2.4.7 requires a visible focus indicator. The button shows none.',
       );
@@ -114,6 +116,21 @@ describe('audit report', () => {
       expect(unfinished).toContain('1 test pass has not been completed: keyboard.');
       expect(markdown.slice(markdown.indexOf('### Criteria no page covers'))).toContain(
          '3.2.3, All pages and screens: Needs at least two pages or screens',
+      );
+   });
+
+   it('writes Markdown whose finding and evidence links work from the report folder', () => {
+      const audit = start(['2.4.7']);
+      addPage(audit, { locator: 'https://example.test/', name: 'Home' });
+      failFocus(audit, 'w1');
+
+      const { files } = writeAuditReport(audit, { formats: ['md'] });
+      const markdown = readFileSync(files[0] ?? '', 'utf8');
+
+      expect(markdown).toContain('<a id="F1"></a>');
+      expect(markdown).toContain(String.raw`**Problem:** The \<Menu\> button`);
+      expect(markdown).toContain(
+         '* Home: `Header > Menu (button.nav)` Evidence: [P1.keyboard.png](<../evidence/P1.keyboard.png>)',
       );
    });
 

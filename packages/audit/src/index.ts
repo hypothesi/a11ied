@@ -95,7 +95,7 @@ export {
 } from './workspace.js';
 export { buildAuditReport, type AuditReport } from './report/model.js';
 export { renderHtmlReport } from './report/html.js';
-export { renderMarkdownReport } from './report/markdown.js';
+export { renderMarkdownReport, type MarkdownReportOptions } from './report/markdown.js';
 export {
    REPORT_FORMATS,
    writeAuditReport,

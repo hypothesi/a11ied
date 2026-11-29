@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import type { AuditReport, ReportFinding } from './model.js';
 import {
    describeScope,
@@ -17,8 +18,38 @@ import {
    type GapGroup,
 } from './wording.js';
 
-function cell(text: string): string {
-   return text.replaceAll('|', String.raw`\|`).replaceAll(/\s+/gu, ' ');
+export interface MarkdownReportOptions {
+   /**
+    * Turns a stored evidence path into a link target that works from where the Markdown
+    * file is saved. Without it, paths are shown as stored, relative to the audit
+    * directory.
+    */
+   linkEvidence?: ((path: string) => string) | undefined;
+}
+
+/**
+ * Auditors write markup such as `<label>` in plain text. Escaping the angle brackets
+ * keeps a Markdown viewer from treating it as HTML and hiding it.
+ */
+function text(value: string): string {
+   return value.replaceAll('<', String.raw`\<`).replaceAll('>', String.raw`\>`);
+}
+
+/** A selector or location as a code span, as the HTML report shows it. */
+function code(value: string): string {
+   const longestRun = Math.max(
+      0,
+      ...[...value.matchAll(/`+/gu)].map((run) => run[0].length),
+   );
+   const fence = '`'.repeat(longestRun + 1);
+   const padding = value.startsWith('`') || value.endsWith('`') ? ' ' : '';
+   return `${fence}${padding}${value}${padding}${fence}`;
+}
+
+function cell(value: string): string {
+   return text(value)
+      .replaceAll('|', String.raw`\|`)
+      .replaceAll(/\s+/gu, ' ');
 }
 
 function renderSummaryTable(report: AuditReport): string[] {
@@ -44,39 +75,55 @@ function renderPriorityTable(findings: readonly ReportFinding[]): string[] {
       '| --- | --- | --- | --- | --- |',
       ...findings.map(
          (finding) =>
-            `| ${finding.id} | ${cell(finding.title)} | ${SEVERITY_LABELS[finding.severity]} | ${cell(describeCriteria(finding))} | ${String(finding.pageCount)} |`,
+            `| [${finding.id}](#${finding.id}) | ${cell(finding.title)} | ${SEVERITY_LABELS[finding.severity]} | ${cell(describeCriteria(finding))} | ${String(finding.pageCount)} |`,
       ),
    ];
 }
 
-function renderFinding(finding: ReportFinding): string[] {
+/** Angle brackets let a link target contain spaces and parentheses. */
+function renderEvidenceLink(
+   path: string,
+   linkEvidence: (path: string) => string,
+): string {
+   return `[${basename(path)}](<${linkEvidence(path)}>)`;
+}
+
+function renderFinding(
+   finding: ReportFinding,
+   linkEvidence: (path: string) => string,
+): string[] {
    return [
-      `### ${finding.id}: ${finding.title}`,
+      // A fixed anchor keeps links from the tables working when a title changes.
+      `<a id="${finding.id}"></a>`,
+      '',
+      `### ${finding.id}: ${text(finding.title)}`,
       '',
       `${SEVERITY_LABELS[finding.severity]} | [${finding.criterion.id} ${finding.criterion.title}](${finding.criterion.url}) (Level ${finding.criterion.level}) | ${describeSource(finding.source)}`,
       '',
-      `**Problem:** ${finding.description}`,
+      `**Problem:** ${text(finding.description)}`,
       '',
       '**Why it fails:**',
       '',
       ...finding.failures.map(
          ({ criterion, reason }) =>
-            `* ${criterion.id} ${criterion.title}${reason === '' ? '' : `: ${reason}`}`,
+            `* ${criterion.id} ${criterion.title}${reason === '' ? '' : `: ${text(reason)}`}`,
       ),
       '',
-      `**Impact:** ${finding.impact}`,
+      `**Impact:** ${text(finding.impact)}`,
       '',
-      `**Fix:** ${finding.recommendation}`,
+      `**Fix:** ${text(finding.recommendation)}`,
       '',
       '**Where:**',
       '',
       ...finding.occurrences.map((occurrence) => {
-         const detail = occurrence.detail === '' ? '' : ` (${occurrence.detail})`;
+         const detail = occurrence.detail === '' ? '' : ` (${text(occurrence.detail)})`;
          const evidence =
             occurrence.evidence.length === 0
                ? ''
-               : ` Evidence: ${occurrence.evidence.join(', ')}`;
-         return `* ${occurrence.pageName}: ${occurrence.location}${detail}${evidence}`;
+               : ` Evidence: ${occurrence.evidence
+                    .map((path) => renderEvidenceLink(path, linkEvidence))
+                    .join(', ')}`;
+         return `* ${text(occurrence.pageName)}: ${code(occurrence.location)}${detail}${evidence}`;
       }),
       '',
    ];
@@ -88,13 +135,15 @@ function renderCriteria(report: AuditReport): string[] {
       '| --- | --- | --- | --- |',
       ...report.criteria.map(
          (criterion) =>
-            `| ${criterion.info.id} ${cell(criterion.info.title)} | ${criterion.info.level} | ${REPORT_STANDING_LABELS[criterion.standing]} | ${criterion.findingIds.join(', ')} |`,
+            `| ${criterion.info.id} ${cell(criterion.info.title)} | ${criterion.info.level} | ${REPORT_STANDING_LABELS[criterion.standing]} | ${criterion.findingIds.map((id) => `[${id}](#${id})`).join(', ')} |`,
       ),
    ];
 }
 
 function renderGapGroup(group: GapGroup): string[] {
-   const items = group.gaps.map((gap) => `* ${describeGapPlace(gap)}: ${gap.reason}`);
+   const items = group.gaps.map(
+      (gap) => `* ${text(describeGapPlace(gap))}: ${text(gap.reason)}`,
+   );
    return [`### ${group.title}`, '', group.intro, '', ...items, ''];
 }
 
@@ -113,8 +162,8 @@ function renderGaps(report: AuditReport): string[] {
 }
 
 function renderExclusionGroup(group: ExclusionGroup): string[] {
-   const names = group.names.map((name) => `* ${name}`);
-   return [`Excluded (${String(names.length)}): ${group.reason}`, '', ...names, ''];
+   const names = group.names.map((name) => `* ${text(name)}`);
+   return [`Excluded (${String(names.length)}): ${text(group.reason)}`, '', ...names, ''];
 }
 
 function renderScope(report: AuditReport): string[] {
@@ -134,9 +183,13 @@ function renderScope(report: AuditReport): string[] {
 }
 
 /** Renders the audit report as Markdown. */
-export function renderMarkdownReport(report: AuditReport): string {
+export function renderMarkdownReport(
+   report: AuditReport,
+   options: MarkdownReportOptions = {},
+): string {
+   const linkEvidence = options.linkEvidence ?? ((path: string): string => path);
    return `${[
-      `# Accessibility audit: ${report.config.name}`,
+      `# Accessibility audit: ${text(report.config.name)}`,
       '',
       `* Target: ${report.config.target}`,
       `* Standard: ${describeStandard(report)}`,
@@ -146,7 +199,7 @@ export function renderMarkdownReport(report: AuditReport): string {
       '',
       '## Summary',
       '',
-      describeVerdict(report),
+      text(describeVerdict(report)),
       '',
       ...renderSummaryTable(report),
       '',
@@ -156,7 +209,7 @@ export function renderMarkdownReport(report: AuditReport): string {
       '',
       '## Findings',
       '',
-      ...report.findings.flatMap(renderFinding),
+      ...report.findings.flatMap((finding) => renderFinding(finding, linkEvidence)),
       '## Results by success criterion',
       '',
       ...renderCriteria(report),

@@ -72,7 +72,10 @@ export function writeAuditReport(
                options.embedEvidence ?? true,
             ),
          }),
-      md: () => renderMarkdownReport(report),
+      md: () =>
+         renderMarkdownReport(report, {
+            linkEvidence: (path) => relative(outDir, resolve(audit.dir, path)),
+         }),
       json: () => `${JSON.stringify(report, undefined, JSON_INDENT)}\n`,
    };
    mkdirSync(outDir, { recursive: true });
