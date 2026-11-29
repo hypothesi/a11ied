@@ -360,7 +360,6 @@ td a[href^='#'] {
    border: 1px solid var(--a1-report-borderColor);
    border-radius: 0.5rem;
    margin-block-end: 1.25rem;
-   break-inside: avoid;
 }
 
 .report-finding-meta {
@@ -642,11 +641,36 @@ summary {
       padding: 0;
    }
 
-   h2 {
+   /* A heading, a finding's labels, and a term stay on the page with what follows them. */
+   h2,
+   h3,
+   .report-finding-meta,
+   .report-finding dt {
       break-after: avoid;
+   }
+
+   .report-shot,
+   .report-tiles li,
+   tr {
+      break-inside: avoid;
    }
 
    a {
       color: inherit;
+   }
+
+   .report-tableWrap {
+      overflow: visible;
+   }
+
+   .report-shot-more,
+   .report-viewer {
+      display: none;
+   }
+
+   /* Paper cannot be expanded, so the content of closed details prints too. */
+   details::details-content {
+      display: block;
+      content-visibility: visible;
    }
 }

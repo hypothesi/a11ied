@@ -1,6 +1,7 @@
 /*
- * Screenshot viewer for the audit report. The report is one file, so this module is
- * inlined into it. Without the script each thumbnail is still a plain link to its image.
+ * Screenshot viewer and print support for the audit report. The report is one file, so
+ * this module is inlined into it. Without the script each thumbnail is still a plain link
+ * to its image.
  */
 const PERCENT = 100;
 /** A picture is shown whole when that fills at least this much of the viewer's width. */
@@ -167,6 +168,30 @@ function connectViewer(viewer) {
    });
 }
 
+/**
+ * The stylesheet prints the content of closed details where the browser supports
+ * ::details-content. Elsewhere they are opened for printing and closed again afterward.
+ */
+function connectPrinting() {
+   if (CSS.supports('selector(::details-content)')) {
+      return;
+   }
+   let opened = [];
+   globalThis.addEventListener('beforeprint', () => {
+      opened = [...document.querySelectorAll('details:not([open])')];
+      for (const details of opened) {
+         details.open = true;
+      }
+   });
+   globalThis.addEventListener('afterprint', () => {
+      for (const details of opened) {
+         details.open = false;
+      }
+      opened = [];
+   });
+}
+
+connectPrinting();
 const viewer = findViewer();
 if (viewer) {
    connectViewer(viewer);
