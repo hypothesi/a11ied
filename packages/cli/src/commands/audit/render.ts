@@ -1,9 +1,10 @@
-import type {
-   AuditEvent,
-   AuditStatus,
-   FindingRecord,
-   AuditPage,
-   Unit,
+import {
+   plural,
+   type AuditEvent,
+   type AuditStatus,
+   type FindingRecord,
+   type AuditPage,
+   type Unit,
 } from '@a11ied/audit';
 import { dim, fields, heading, listItems, section, table } from '../../lib/format.js';
 
@@ -31,6 +32,52 @@ function renderEta(status: AuditStatus): string {
    return `, about ${String(status.etaMinutes)} min left`;
 }
 
+function renderExpired(expired: number): string {
+   return expired > 0 ? `${plural(expired, 'claim', 'claims')} expired, ` : '';
+}
+
+function renderActiveWorkers(workers: AuditStatus['workers']): string[] {
+   if (workers.length === 0) {
+      return [];
+   }
+   return section(
+      'Active workers',
+      table(
+         ['Worker', 'Unit', 'Working for', 'Claim expires in'],
+         workers.map((worker) => [
+            worker.worker,
+            worker.unitId,
+            `${String(worker.minutesActive)} min`,
+            `${String(worker.leaseMinutesLeft)} min`,
+         ]),
+      ),
+   );
+}
+
+function renderExpiredClaims(workers: AuditStatus['workers']): string[] {
+   if (workers.length === 0) {
+      return [];
+   }
+   return section(
+      'Expired claims: the next a1 audit next frees these units',
+      table(
+         ['Worker', 'Unit', 'Expired'],
+         workers.map((worker) => [
+            worker.worker,
+            worker.unitId,
+            `${String(-worker.leaseMinutesLeft)} min ago`,
+         ]),
+      ),
+   );
+}
+
+function renderWorkers(workers: AuditStatus['workers']): string[] {
+   return [
+      ...renderActiveWorkers(workers.filter((worker) => !worker.isLeaseExpired)),
+      ...renderExpiredClaims(workers.filter((worker) => worker.isLeaseExpired)),
+   ];
+}
+
 export function renderEvents(events: readonly AuditEvent[]): string[] {
    return events.map(
       (event) =>
@@ -52,7 +99,7 @@ export function renderStatus(status: AuditStatus): string {
          ['Phase', PHASE_TEXT[status.phase]],
          [
             'Units',
-            `${bar(units.percentDone)}  ${String(units.done)}/${String(units.total)} done, ${String(units.claimed)} in progress, ${String(units.pending)} queued, ${String(units.blocked)} blocked${renderEta(status)}`,
+            `${bar(units.percentDone)}  ${String(units.done)}/${String(units.total)} done, ${String(units.claimed - units.expired)} in progress, ${renderExpired(units.expired)}${String(units.pending)} queued, ${String(units.blocked)} blocked${renderEta(status)}`,
          ],
          [
             'Criteria',
@@ -76,23 +123,8 @@ export function renderStatus(status: AuditStatus): string {
             ]),
          ),
       ),
+      ...renderWorkers(status.workers),
    ];
-   if (status.workers.length > 0) {
-      lines.push(
-         ...section(
-            'Active workers',
-            table(
-               ['Worker', 'Unit', 'Working for', 'Claim expires in'],
-               status.workers.map((worker) => [
-                  worker.worker,
-                  worker.unitId,
-                  `${String(worker.minutesActive)} min`,
-                  `${String(worker.leaseMinutesLeft)} min`,
-               ]),
-            ),
-         ),
-      );
-   }
    if (status.blocked.length > 0) {
       lines.push(
          ...section(
