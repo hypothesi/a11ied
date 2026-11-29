@@ -1,8 +1,6 @@
-import type { DriverFocusTarget } from '@a11ied/contracts';
 import type { Browser, Page } from 'playwright';
 
 import type { DocumentLoad } from '../targets/parse.js';
-import { deriveFocusTarget } from './helper.js';
 import { loadDocumentIntoPage } from './load.js';
 import {
    applyPageSetup,
@@ -21,7 +19,6 @@ let sharedBrowser: Browser | undefined = globalThis.undefined;
 let sharedBrowserPromise: Promise<Browser> | undefined = globalThis.undefined;
 let sharedBrowserUsers = 0;
 let sharedBrowserCloseTimer: NodeJS.Timeout | undefined = globalThis.undefined;
-let sharedBrowserFocusTarget: DriverFocusTarget | undefined = globalThis.undefined;
 let sharedCleanUserAgent: string | undefined = globalThis.undefined;
 
 export function sanitizeHeadlessUserAgent(userAgent: string): string {
@@ -49,7 +46,6 @@ async function closeSharedBrowser(): Promise<void> {
    const browser = sharedBrowser;
    sharedBrowser = globalThis.undefined;
    sharedCleanUserAgent = globalThis.undefined;
-   sharedBrowserFocusTarget = globalThis.undefined;
    await browser.close();
 }
 
@@ -77,7 +73,6 @@ async function resolveSharedBrowserPromise(): Promise<Browser> {
    if (!sharedBrowserPromise) {
       sharedBrowserPromise = launchAutomationBrowser().then((result) => {
          sharedBrowser = result.browser;
-         sharedBrowserFocusTarget = deriveFocusTarget(result.candidate);
          sharedBrowserPromise = globalThis.undefined;
          return result.browser;
       });
@@ -254,7 +249,6 @@ export async function withInteractiveBrowserPage<TResult>(
       });
    }
    const launch = await launchAutomationBrowser(undefined, { headless: false });
-   sharedBrowserFocusTarget = deriveFocusTarget(launch.candidate);
    try {
       return await withPreparedBrowserPage({
          browser: launch.browser,
@@ -268,10 +262,5 @@ export async function withInteractiveBrowserPage<TResult>(
       });
    } finally {
       await launch.browser.close();
-      sharedBrowserFocusTarget = globalThis.undefined;
    }
-}
-
-export function getActiveBrowserFocusTarget(): DriverFocusTarget | undefined {
-   return sharedBrowserFocusTarget;
 }

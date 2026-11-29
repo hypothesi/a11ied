@@ -157,22 +157,3 @@ export async function writeInventoryAtomic(
       await writeAtomic(canonicalPath, validated);
    });
 }
-
-/** Apply an inventory mutation to the current locked snapshot instead of an earlier copy. */
-export async function updateInventoryAtomic(input: {
-   path: string;
-   change: (inventory: SiteInventory) => SiteInventory | Promise<SiteInventory>;
-}): Promise<SiteInventory> {
-   const path = await getCanonicalPath(input.path);
-   return withPathLock(path, async () => {
-      const current = await readInventory(path),
-         next = siteInventorySchema.parse(await input.change(current));
-      if (current.run.runId !== next.run.runId || current.startUrl !== next.startUrl) {
-         throw new Error(
-            'An inventory mutation cannot replace the run identity or target.',
-         );
-      }
-      await writeAtomic(path, next);
-      return next;
-   });
-}

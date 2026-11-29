@@ -64,22 +64,8 @@ export function getSrVerbMetadata(verb: string): SrVerbMetadata | undefined {
    return undefined;
 }
 
-/** Alias of getSrVerbMetadata with the N4 naming. */
-export function getSrVerbByName(verb: string): SrVerbMetadata | undefined {
-   return getSrVerbMetadata(verb);
-}
-
-export function getSrVerbByCliSubcommand(subcommand: string): SrVerbMetadata | undefined {
-   return SR_VERB_REGISTRY.find((entry) => entry.cliSubcommand === subcommand);
-}
-
 export function getVerbsForGroup(group: SrTaskGroup): readonly SrVerbMetadata[] {
    return SR_VERB_REGISTRY.filter((entry) => entry.group === group);
-}
-
-/** Alias of getVerbsForGroup with the N4 naming. */
-export function getSrVerbsByGroup(group: SrTaskGroup): readonly SrVerbMetadata[] {
-   return getVerbsForGroup(group);
 }
 
 export function getRegisteredQueuedMethodNames(): string[] {

@@ -1,5 +1,4 @@
-import type { ApgAttributeRow, ApgExample, ApgKeyboardRow } from '@a11ied/contracts';
-import { getApgExample } from '@a11ied/wcag-engine';
+import type { ApgExample } from '@a11ied/contracts';
 
 const NO_TEST_ID = 'row';
 
@@ -44,33 +43,4 @@ export function getApgExampleRowKeys(example: ApgExample): {
       keyboard: scopeRowKeys(keyboard, 'keyboard', counts),
       attributes: scopeRowKeys(attributes, 'attribute', counts),
    };
-}
-
-/** Resolve an exact row so its documented input cannot be replaced by another procedure. */
-export function getApgAssessmentRow(
-   exampleId: string,
-   rowKey: string,
-):
-   | { kind: 'keyboard'; row: ApgKeyboardRow }
-   | { kind: 'attribute'; row: ApgAttributeRow }
-   | undefined {
-   const example = getApgExample(exampleId),
-      keys = getApgExampleRowKeys(example);
-   for (const [tableIndex, table] of example.keyboardTables.entries()) {
-      const row = table.rows.find(
-         (_entry, index) => keys.keyboard[tableIndex]?.[index] === rowKey,
-      );
-      if (row) {
-         return { kind: 'keyboard', row };
-      }
-   }
-   for (const [tableIndex, table] of example.attributeTables.entries()) {
-      const row = table.rows.find(
-         (_entry, index) => keys.attributes[tableIndex]?.[index] === rowKey,
-      );
-      if (row) {
-         return { kind: 'attribute', row };
-      }
-   }
-   return undefined;
 }
