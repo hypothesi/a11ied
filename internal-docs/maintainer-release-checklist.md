@@ -77,7 +77,7 @@ trusted publisher. Compare the package's trusted publisher with the workflow fil
 the environment name, and `repository.url` in its `package.json`.
 
 After publishing, publish the docs from `packages/docs/dist/`, and ship
-`packages/skills/a11ied/` and `packages/skills/a11ied-audit/` only after the skill text
+`packages/skills/skills/a11ied/` and `packages/skills/skills/a11ied-audit/` only after the skill text
 matches the released CLI and MCP behavior. The agent plugins install those skills from
 `master`: Claude Code, Codex, and Copilot CLI through `.claude-plugin/marketplace.json`, and
 Antigravity from `packages/skills`. Their pinned `version` tells the agent when to update.

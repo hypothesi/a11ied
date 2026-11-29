@@ -17,6 +17,5 @@
    "homepage": "https://hypothesi.github.io/a11ied/",
    "repository": "https://github.com/hypothesi/a11ied",
    "license": "MIT",
-   "keywords": ["accessibility", "a11y", "wcag", "screen-reader", "axe", "audit"],
-   "skills": ["."]
+   "keywords": ["accessibility", "a11y", "wcag", "screen-reader", "axe", "audit"]
 }

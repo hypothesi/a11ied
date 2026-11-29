@@ -139,8 +139,8 @@ describe('packed installation outside the workspace', () => {
       await Promise.all(
          ['a11ied', 'a11ied-audit'].map((skill) =>
             assertPackedDirectory(
-               join(repoRoot, 'packages/skills', skill),
-               join(installRoot, 'node_modules/a11ied/dist/skills', skill),
+               join(repoRoot, 'packages/skills/skills', skill),
+               join(installRoot, 'node_modules/a11ied/dist/skills/skills', skill),
             ),
          ),
       );

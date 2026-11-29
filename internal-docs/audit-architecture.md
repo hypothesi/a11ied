@@ -2,7 +2,7 @@
 
 `a1 audit` runs an agent-driven WCAG audit. This document explains how it is built and
 why. The user guide is `packages/docs/src/pages/guides/audit.astro`; the agent
-instructions are in `packages/skills/a11ied-audit/`.
+instructions are in `packages/skills/skills/a11ied-audit/`.
 
 ## Goals
 

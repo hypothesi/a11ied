@@ -15,7 +15,6 @@
    "documentationUrl": "https://hypothesi.github.io/a11ied/guides/agents/",
    "supportUrl": "https://github.com/hypothesi/a11ied/issues",
    "network": { "hosts": ["registry.npmjs.org"] },
-   "skills": ["./a11ied/", "./a11ied-audit/"],
    "mcpServers": {
       "a11ied": {
          "command": "npx",

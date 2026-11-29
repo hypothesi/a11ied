@@ -2,10 +2,10 @@
    "$schema": "https://x.a1st.dev/schemas/v1/ai.json",
    "skills": {
       "a11ied": {
-         "path": "./a11ied/"
+         "path": "./skills/a11ied/"
       },
       "a11ied-audit": {
-         "path": "./a11ied-audit/"
+         "path": "./skills/a11ied-audit/"
       }
    }
 }

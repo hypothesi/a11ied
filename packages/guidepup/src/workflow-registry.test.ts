@@ -172,11 +172,11 @@ describe('sr_action and sr_session descriptions', () => {
 describe('skill and docs parity with the registry', () => {
    const repoRoot = resolve(import.meta.dirname, '../../..');
    const cheatSheet = readFileSync(
-      resolve(repoRoot, 'packages/skills/a11ied/resources/command-cheat-sheet.md'),
+      resolve(repoRoot, 'packages/skills/skills/a11ied/resources/command-cheat-sheet.md'),
       'utf8',
    );
    const skillDoc = readFileSync(
-      resolve(repoRoot, 'packages/skills/a11ied/SKILL.md'),
+      resolve(repoRoot, 'packages/skills/skills/a11ied/SKILL.md'),
       'utf8',
    );
 

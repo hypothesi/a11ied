@@ -25,12 +25,12 @@ export interface AgentInstallOutcome {
 }
 
 /**
- * The published package has the skills next to its bundle, in `dist/skills`. Run from the
- * source, they are in the repository's `packages/skills`.
+ * The published package has the skills next to its bundle, in `dist/skills/skills`. Run
+ * from the source, they are in the repository's `packages/skills/skills`.
  */
 const SKILLS_DIRECTORY_CANDIDATES = [
-   new URL('skills/', import.meta.url),
-   new URL('../../../skills/', import.meta.url),
+   new URL('skills/skills/', import.meta.url),
+   new URL('../../../skills/skills/', import.meta.url),
 ];
 
 function findSkillsDirectory(): string | undefined {
