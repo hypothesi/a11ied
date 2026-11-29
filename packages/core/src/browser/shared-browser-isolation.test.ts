@@ -70,4 +70,21 @@ describe('independent browser document ownership', () => {
       },
       timeoutMs,
    );
+
+   it(
+      'launches a new browser after the shared browser disconnects',
+      async () => {
+         const load = {
+            kind: 'goto',
+            url: `${server.getBaseUrl()}/link-navigation.html`,
+         } as const;
+         await withLoadedPage(load, async (page) => {
+            await page.context().browser()?.close();
+         }).catch(() => globalThis.undefined);
+         const title = await withLoadedPage(load, (page) => page.title());
+
+         expect(title).toBe('Source page with link');
+      },
+      timeoutMs,
+   );
 });

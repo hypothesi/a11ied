@@ -73,6 +73,13 @@ async function resolveSharedBrowserPromise(): Promise<Browser> {
    if (!sharedBrowserPromise) {
       sharedBrowserPromise = launchAutomationBrowser().then((result) => {
          sharedBrowser = result.browser;
+         // A crashed or externally closed browser would otherwise fail every later call.
+         result.browser.once('disconnected', () => {
+            if (sharedBrowser === result.browser) {
+               sharedBrowser = globalThis.undefined;
+               sharedCleanUserAgent = globalThis.undefined;
+            }
+         });
          sharedBrowserPromise = globalThis.undefined;
          return result.browser;
       });
