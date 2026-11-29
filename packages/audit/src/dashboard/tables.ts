@@ -72,6 +72,15 @@ function describeLease(minutesLeft: number): string {
    return `<span class="dash-state dash-state--blocked">${icon('blocked')}${text}</span>`;
 }
 
+/** Units still marked as claimed whose worker stopped extending the claim. */
+function listExpiredClaims(status: AuditStatus): ReadonlySet<string> {
+   return new Set(
+      status.workers
+         .filter((worker) => worker.leaseMinutesLeft < 0)
+         .map((worker) => worker.unitId),
+   );
+}
+
 export function renderWorkers({ status, pages, units }: DashboardData): string {
    if (status.workers.length === 0) {
       const body =
@@ -87,24 +96,32 @@ export function renderWorkers({ status, pages, units }: DashboardData): string {
          return `<tr><th scope="row">${escapeHtml(worker.worker)}</th><td><span class="dash-page"><span class="dash-id">${escapeHtml(worker.unitId)}</span><span>${name}</span></span></td><td>${formatMinutes(worker.minutesActive)}</td><td>${describeLease(worker.leaseMinutesLeft)}</td></tr>`;
       })
       .join('');
+   const expiredNote =
+      listExpiredClaims(status).size === 0
+         ? ''
+         : '<p class="dash-sub">A unit with an expired claim goes back to the queue the next time a worker asks for work.</p>';
    return section({
       key: 'workers',
       heading: `Active workers (${String(status.workers.length)})`,
-      body: table({
-         labelledBy: 'workers',
-         className: 'dash-table--workers',
-         head: ['Worker', 'Unit', 'Working for', 'Claim expires in'],
-         rows,
-      }),
+      body:
+         table({
+            labelledBy: 'workers',
+            className: 'dash-table--workers',
+            head: ['Worker', 'Unit', 'Working for', 'Claim expires in'],
+            rows,
+         }) + expiredNote,
    });
 }
 
-function renderCell(unit: Unit | undefined): string {
+function renderCell(unit: Unit | undefined, expired: ReadonlySet<string>): string {
    if (!unit) {
       return '<td class="dash-cell dash-cell--none"><span aria-hidden="true">-</span><span class="dash-hidden">Not planned</span></td>';
    }
+   const isExpired = expired.has(unit.id);
+   const state = isExpired ? 'blocked' : unit.status;
+   const label = isExpired ? 'Claim expired' : UNIT_LABELS[unit.status];
    const who = unit.status === 'claimed' ? ` (${escapeHtml(unit.worker ?? '')})` : '';
-   return `<td class="dash-cell dash-cell--${unit.status}"><span class="dash-state dash-state--${unit.status}">${icon(UNIT_ICONS[unit.status])}<span class="dash-state-label">${UNIT_LABELS[unit.status]}${who}</span></span></td>`;
+   return `<td class="dash-cell"><span class="dash-state dash-state--${state}">${icon(UNIT_ICONS[state])}<span class="dash-state-label">${label}${who}</span></span></td>`;
 }
 
 /** The cross-page row has no page id worth showing; its name says what it covers. */
@@ -129,12 +146,18 @@ export function renderMatrix({ status, pages, units }: DashboardData): string {
             : '';
       return section({ key: 'matrix', heading: 'Progress by page and test pass', body });
    }
+   const expired = listExpiredClaims(status);
    const rows = pages
       .map((page) => ({ page, own: units.filter((unit) => unit.pageId === page.id) }))
       .filter(({ own }) => own.length > 0)
       .map(({ page, own }) => {
          const cells = passes
-            .map((pass) => renderCell(own.find((unit) => unit.pass === pass.id)))
+            .map((pass) =>
+               renderCell(
+                  own.find((unit) => unit.pass === pass.id),
+                  expired,
+               ),
+            )
             .join('');
          const complete = own.every((unit) => unit.status === 'done');
          return `<tr><th scope="row">${renderPageName(page)}</th><td class="dash-count${complete ? ' dash-count--complete' : ''}">${countDone(own)}</td>${cells}</tr>`;

@@ -570,6 +570,10 @@ code {
    overflow-x: auto;
 }
 
+.dash-tableWrap + p {
+   margin-block-start: 0.5rem;
+}
+
 table {
    inline-size: 100%;
    border-spacing: 0;
