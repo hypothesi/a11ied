@@ -17,8 +17,6 @@ import {
 } from '../lib/shared.js';
 
 export const srActionEnum = z.enum(SR_ACTION_ENUM_VALUES);
-export type SrActionEnum = z.infer<typeof srActionEnum>;
-
 export const srActionInputSchema = z.object({
    action: srActionEnum.describe(
       'Screen reader action: next, previous, navigate, act, press, type, perform, click, interact, stopInteracting, takeSnapshot.',
@@ -30,8 +28,6 @@ export const srActionInputSchema = z.object({
          'Optional action payload (e.g. kind, keys, text, command, role, name, max, path).',
       ),
 });
-export type SrActionInput = z.infer<typeof srActionInputSchema>;
-
 export const srActionToolInputSchema = srActionInputSchema.or(driverActionRequestSchema);
 
 export const SR_ACTION_DESCRIPTION = generateSrActionDescription();

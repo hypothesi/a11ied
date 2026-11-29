@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { matchesGlob, relative, resolve } from 'node:path';
 import { writeAtomic } from '../files/store.js';
 
-import type { PageRecord } from '@a11ied/contracts';
 import type { Browser, BrowserContext, Page, Response } from 'playwright';
 
 import { gotoSettled } from '../browser/load.js';
@@ -356,5 +355,3 @@ export async function crawlSameOrigin(
       await launch.browser.close();
    }
 }
-
-export type DiscoveryPageRecord = PageRecord;
