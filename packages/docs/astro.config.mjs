@@ -35,6 +35,7 @@ const LLMS_NOISE_SELECTORS = [
    '[aria-hidden="true"]',
    '[hidden]',
    '.crumb',
+   '.toc-inline',
 ];
 // `astro preview` serves the built site, so it needs the same base path as the build.
 const isProductionBuild =
