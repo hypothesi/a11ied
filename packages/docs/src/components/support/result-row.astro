@@ -42,7 +42,7 @@ const secondaryParts = [ leadWithScreenReader ? '' : screenReaderLabel, sourceLa
 ---
 
 <details
-   class={`srRow srRow--${outcome}`}
+   class={`srRow srRow--${outcome} srDisclosure`}
    data-env-row
    data-outcome={outcome}
    data-sr-group={screenReaderGroup}
@@ -50,7 +50,7 @@ const secondaryParts = [ leadWithScreenReader ? '' : screenReaderLabel, sourceLa
    data-browser-type={browserType}
 >
    <summary class="srRow-summary">
-      <ChevronDown class="srRow-marker" size={16} aria-hidden="true" focusable="false" />
+      <ChevronDown class="srRow-marker srDisclosure-marker" size={16} aria-hidden="true" focusable="false" />
       <span class="srRow-main">
          <span class="srRow-primary">
             {leadWithScreenReader && (

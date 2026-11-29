@@ -1,0 +1,37 @@
+/*
+ * A details element whose content grows and shrinks as it opens and closes, with a chevron
+ * in its summary that turns down when it is open. Put `srDisclosure` on the details and
+ * `srDisclosure-marker` on the chevron. Nothing moves for a reader who asks for reduced
+ * motion.
+ */
+details.srDisclosure::details-content {
+   interpolate-size: allow-keywords;
+   overflow: clip;
+   contain: layout;
+}
+
+details.srDisclosure:not([open])::details-content {
+   block-size: 0;
+}
+
+.srDisclosure-marker {
+   flex-shrink: 0;
+   transform: rotate(-90deg);
+}
+
+.srDisclosure[open] > summary .srDisclosure-marker {
+   transform: rotate(0deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+   .srDisclosure-marker {
+      transition: transform 0.2s ease;
+   }
+
+   details.srDisclosure::details-content {
+      transition: block-size, content-visibility, display;
+      transition-duration: 0.22s;
+      transition-timing-function: ease-in-out;
+      transition-behavior: allow-discrete;
+   }
+}

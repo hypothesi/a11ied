@@ -1,3 +1,6 @@
+/* Every result row opens and closes like the other disclosures. */
+@import './disclosure.css';
+
 .srGroups {
    display: flex;
    flex-direction: column;
@@ -122,36 +125,7 @@
 }
 
 .srRow-marker {
-   flex-shrink: 0;
    color: var(--ink-soft);
-   transform: rotate(-90deg);
-}
-
-.srRow[open] > .srRow-summary .srRow-marker {
-   transform: rotate(0deg);
-}
-
-details.srRow::details-content {
-   interpolate-size: allow-keywords;
-   overflow: clip;
-   contain: layout;
-}
-
-details.srRow:not([open])::details-content {
-   block-size: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-   .srRow-marker {
-      transition: transform 0.2s ease;
-   }
-
-   details.srRow::details-content {
-      transition: block-size, content-visibility, display;
-      transition-duration: 0.24s;
-      transition-timing-function: ease-in-out;
-      transition-behavior: allow-discrete;
-   }
 }
 
 .srRow-main {

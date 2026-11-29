@@ -75,10 +75,10 @@ const groupedCards = groupByScreenReaderAndOs(cards, ({ envFile }) => ({
                      );
 
                      return (
-                        <details class={`srRow srRow--${outcome}`}>
+                        <details class={`srRow srRow--${outcome} srDisclosure`}>
                            <summary class="srRow-summary">
                               <ChevronDown
-                                 class="srRow-marker"
+                                 class="srRow-marker srDisclosure-marker"
                                  size={16}
                                  aria-hidden="true"
                                  focusable="false"
