@@ -11,6 +11,7 @@ type LookupKind =
 /** Raised when a criterion, technique, or axe rule lookup cannot be resolved. */
 export class WcagEngineNotFoundError extends Error {
    readonly payload: EngineQueryError;
+   readonly kind: LookupKind;
 
    constructor(lookupKey: string, kind: LookupKind = 'criterion') {
       const payload = notFoundErrorSchema.parse({
@@ -21,5 +22,6 @@ export class WcagEngineNotFoundError extends Error {
       super(payload.message);
       this.name = 'WcagEngineNotFoundError';
       this.payload = payload;
+      this.kind = kind;
    }
 }

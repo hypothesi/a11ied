@@ -367,6 +367,18 @@ describe('cli wcag commands', () => {
 
       expect(error?.details.suggestions).toEqual(['1.4.3', '1.4.13']);
    });
+   it('names the kind of lookup that missed in the error code', async () => {
+      const rule = await runCli(['wcag', 'rule', 'color-contrst', '--json']);
+      const technique = await runCli(['wcag', 'G9999', '--json']);
+      const [ruleError] = parseJsonOutput(rule.stdout).errors as Array<{ code: string }>;
+      const [techniqueError] = parseJsonOutput(technique.stdout).errors as Array<{
+         code: string;
+      }>;
+
+      expect(rule.status).toBe(EXIT_USAGE);
+      expect(ruleError?.code).toBe('axe-rule-not-found');
+      expect(techniqueError?.code).toBe('technique-not-found');
+   });
    it('rejects unsupported version', async () => {
       await assertWcagInvalidVersion();
    });
