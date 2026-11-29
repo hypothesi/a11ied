@@ -22,7 +22,12 @@ import {
 } from '@a11ied/audit';
 import type { Command } from 'commander';
 import { CliUsageError } from '#core';
-import { parseChoiceOption, parsePositiveCountOption } from '../../lib/parse-options.js';
+import {
+   parseChoiceOption,
+   parsePortOption,
+   parsePositiveCountOption,
+   toOptionParser,
+} from '../../lib/parse-options.js';
 import {
    renderEvents,
    renderFinding,
@@ -300,9 +305,10 @@ function registerDashboard(parent: Command): void {
          .option(
             '--port <port>',
             `Port to listen on. Defaults to ${String(DEFAULT_PORT)}.`,
+            toOptionParser(parsePortOption),
          )
          .option('--out <file>', 'Write a static snapshot to this file and exit.'),
-   ).action(async (options: AuditBaseOptions & { port?: string; out?: string }) => {
+   ).action(async (options: AuditBaseOptions & { port?: number; out?: string }) => {
       const { out } = options;
       if (out !== undefined) {
          await runAuditCommand({
@@ -324,13 +330,9 @@ function registerDashboard(parent: Command): void {
       const audit = openAudit(resolveAuditDir(options.audit));
       // Filled in by the background check below, after the server is already serving.
       const notice: { current?: UpdateNotice } = {};
-      const server = await startDashboardServer(
-         audit,
-         options.port ? Number.parseInt(options.port, 10) : DEFAULT_PORT,
-         {
-            getUpdateNotice: () => notice.current,
-         },
-      );
+      const server = await startDashboardServer(audit, options.port ?? DEFAULT_PORT, {
+         getUpdateNotice: () => notice.current,
+      });
 
       // The page shows the notice on its next live update after the registry answers.
       if (updateCheck.isUpdateCheckEnabled()) {

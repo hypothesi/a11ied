@@ -1,3 +1,4 @@
+import { InvalidArgumentError } from 'commander';
 import { CliUsageError } from '#core';
 
 /** A Zod enum, typed by the two members the parser uses so the CLI need not import Zod. */
@@ -12,9 +13,15 @@ interface NumberRule {
    readonly requirement: string;
 }
 
+const MAX_PORT = 65_535;
+
 const COUNT_RULE: NumberRule = {
       isValid: (parsed) => Number.isInteger(parsed) && parsed >= 0,
       requirement: 'a whole number',
+   },
+   PORT_RULE: NumberRule = {
+      isValid: (parsed) => Number.isInteger(parsed) && parsed > 0 && parsed <= MAX_PORT,
+      requirement: `a port number from 1 to ${String(MAX_PORT)}`,
    },
    POSITIVE_COUNT_RULE: NumberRule = {
       isValid: (parsed) => Number.isInteger(parsed) && parsed > 0,
@@ -79,6 +86,30 @@ export function parsePositiveNumberOption(
    field: string,
 ): number | undefined {
    return parseNumberOption(value, field, POSITIVE_NUMBER_RULE);
+}
+
+/** Parses --port, a TCP port number. */
+export function parsePortOption(value: string | undefined): number | undefined {
+   return parseNumberOption(value, 'port', PORT_RULE);
+}
+
+/**
+ * Adapts a parser to Commander's option argument parser, for a command that runs outside
+ * the shared output envelope. Commander then reports the error as a usage error.
+ */
+export function toOptionParser<Parsed>(
+   parse: (value: string) => Parsed,
+): (value: string) => Parsed {
+   return (value) => {
+      try {
+         return parse(value);
+      } catch (error) {
+         if (error instanceof CliUsageError) {
+            throw new InvalidArgumentError(error.message);
+         }
+         throw error;
+      }
+   };
 }
 
 /**
