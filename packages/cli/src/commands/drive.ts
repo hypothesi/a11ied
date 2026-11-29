@@ -87,7 +87,7 @@ function registerDriverCommands(program: Command, commandName: string): void {
       .addHelpText('after', SR_EXAMPLES)
       // Realizes the help command now, so it lands in this group, not "Commands:".
       .commandsGroup(DRIVE_GROUPS.inspect)
-      .helpCommand('help [command]', 'display help for command');
+      .helpCommand('help [command]', 'Show help for a command.');
 
    for (const register of registrars) {
       register(driveCommand);

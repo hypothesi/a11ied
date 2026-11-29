@@ -14,8 +14,8 @@ export const topLevelHelpCases: HelpCase[] = [
       CLI-first accessibility automation for VoiceOver, NVDA, and MCP.
 
       Options:
-        -V, --version     output the version number
-        -h, --help        display help for command
+        -V, --version     Print the version number.
+        -h, --help        Show help for this command.
 
       Find and fix problems:
         audit             Run, track, and report a WCAG audit of a site, page, or app.
@@ -44,7 +44,7 @@ export const topLevelHelpCases: HelpCase[] = [
       Other:
         mcp               Serve the MCP tools over stdio.
         help-all          Print every command's help.
-        help [command]    display help for command
+        help [command]    Show help for a command.
 
       Run a1 <command> --help for its options. Every command also takes --json.
       "
@@ -67,7 +67,7 @@ export const topLevelHelpCases: HelpCase[] = [
                                    (default: "2.2")
         --json                     Print JSON instead of human-readable text.
         --verbose                  Print more detail in text output.
-        -h, --help                 display help for command
+        -h, --help                 Show help for this command.
 
       Commands:
         criteria                   List criteria, optionally filtered to one level.
@@ -152,7 +152,7 @@ ${resolvePressSrOption()}
         --json          Print JSON instead of human-readable text.
         --verbose       Print more detail in text output.
         --phrase        Print only the last spoken phrase, one line, for shell loops.
-        -h, --help      display help for command
+        -h, --help      Show help for this command.
 
       Supported key tokens:
         Chord syntax: join tokens with "+", for example Tab, Shift+Tab, Control+F,
@@ -186,7 +186,7 @@ export const driveRunHelpCases: HelpCase[] = [
       Control a target screen reader through stable sessions.
 
       Options:
-        -h, --help             display help for command
+        -h, --help             Show help for this command.
 
       Start and stop a session:
         start [url]            Start a screen reader session.
@@ -231,7 +231,7 @@ export const driveRunHelpCases: HelpCase[] = [
                                real time.
         screenshot <path>      Save a picture of what the VoiceOver cursor is on.
         list                   List the named commands sr do accepts.
-        help [command]         display help for command
+        help [command]         Show help for a command.
 
       Bulk and scripted runs:
         walk [url]             Read a whole page, starting the session if needed.

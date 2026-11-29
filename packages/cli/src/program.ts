@@ -155,7 +155,9 @@ export function buildCli(): Command {
    program
       .name('a1')
       .description('CLI-first accessibility automation for VoiceOver, NVDA, and MCP.')
-      .version(CLI_VERSION)
+      .version(CLI_VERSION, '-V, --version', 'Print the version number.')
+      // Inherited by every command registered below.
+      .helpOption('-h, --help', 'Show help for this command.')
       .enablePositionalOptions()
       .configureHelp({
          sortOptions: false,
@@ -170,7 +172,7 @@ export function buildCli(): Command {
       .addHelpText('after', NEXT_STEPS_HELP)
       // Realizes the help command now, so it lands in this group, not "Commands:".
       .commandsGroup(TOP_LEVEL_GROUPS.other)
-      .helpCommand('help [command]', 'display help for command')
+      .helpCommand('help [command]', 'Show help for a command.')
       // Set before the commands are registered, so each one inherits it.
       .exitOverride();
 

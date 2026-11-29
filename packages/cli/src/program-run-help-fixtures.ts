@@ -50,7 +50,7 @@ export const runOptionCases: HelpCase[] = [
         --verbose                Print more detail in text output.
 
       Options:
-        -h, --help               display help for command
+        -h, --help               Show help for this command.
 
       Examples:
         a1 axe https://example.com --level AA
