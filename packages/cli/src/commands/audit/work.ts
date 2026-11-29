@@ -17,6 +17,7 @@ import {
    type Audit,
    type AuditStatus,
    type WorkPacket,
+   plural,
 } from '@a11ied/audit';
 import type { Command } from 'commander';
 import {
@@ -47,10 +48,10 @@ function describeIdle(status: AuditStatus): string {
       return 'No work left: every unit is done. Stop here; the lead builds the report with a1 audit report.';
    }
    if (units.pending === 0 && units.claimed === 0) {
-      return `No work available: the remaining ${String(units.blocked)} unit(s) are blocked and need a person. Stop here.`;
+      return `No work available: the remaining ${plural(units.blocked, 'unit is', 'units are')} blocked and need a person. Stop here.`;
    }
    if (units.pending === 0) {
-      return `No work available right now: ${String(units.claimed)} unit(s) are held by other workers. Stop here; anything they abandon returns to the queue automatically.`;
+      return `No work available right now: ${plural(units.claimed, 'unit is', 'units are')} claimed by other workers. Stop here; anything they abandon returns to the queue automatically.`;
    }
    return `No queued unit matches your filters (${String(units.pending)} queued in total). Run again without --pass, --not-pass, or --page, or stop here.`;
 }

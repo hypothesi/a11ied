@@ -213,7 +213,7 @@ describe('a1 audit, start to report', () => {
          ]);
 
          expect(result.status).toBe(EXIT_SUCCESS);
-         expect(result.stdout).toContain('held by other workers');
+         expect(result.stdout).toContain('claimed by other workers');
       },
       TEST_TIMEOUT_VERY_LONG,
    );

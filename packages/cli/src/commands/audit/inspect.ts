@@ -18,6 +18,7 @@ import {
    type FindingEdit,
    type ReportFormat,
    type UpdateNotice,
+   plural,
 } from '@a11ied/audit';
 import type { Command } from 'commander';
 import { CliUsageError } from '#core';
@@ -405,7 +406,7 @@ function registerReport(parent: Command): void {
          },
          text: (result) =>
             [
-               `${result.final ? 'Final' : 'Interim'} report: ${String(result.findings)} finding(s), ${String(result.gaps)} unverified or unfinished item(s).`,
+               `${result.final ? 'Final' : 'Interim'} report: ${plural(result.findings, 'finding', 'findings')}, ${plural(result.gaps, 'item', 'items')} not verified or not finished.`,
                ...result.files.map((file) => `  ${file}`),
             ].join('\n'),
       });

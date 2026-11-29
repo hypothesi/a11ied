@@ -8,6 +8,7 @@ import {
    recordAutomatedFinding,
    type Audit,
    type AuditPage,
+   plural,
 } from '@a11ied/audit';
 import {
    collectLoadedPageFacts,
@@ -161,7 +162,7 @@ export async function scanAuditPages(
                actor: 'scan',
                type: result.ok ? 'page-scanned' : 'scan-failed',
                message: result.ok
-                  ? `Scanned ${page.id}: ${String(result.findings)} automated finding(s)`
+                  ? `Scanned ${page.id}: ${plural(result.findings, 'automated finding', 'automated findings')}`
                   : `Could not scan ${page.id}: ${result.error ?? 'unknown error'}`,
             });
             options.onPageDone?.(result);

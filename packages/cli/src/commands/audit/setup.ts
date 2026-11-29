@@ -14,6 +14,7 @@ import {
    type Audit,
    type AuditStatus,
    type AuditPage,
+   plural,
 } from '@a11ied/audit';
 import type { Command } from 'commander';
 import {
@@ -403,7 +404,7 @@ function registerScan(parent: Command): void {
                : [
                     ...result.pages.map((page) =>
                        page.ok
-                          ? `  ok     ${page.pageId} ${page.name}: ${String(page.findings)} automated finding(s)`
+                          ? `  ok     ${page.pageId} ${page.name}: ${plural(page.findings, 'automated finding', 'automated findings')}`
                           : `  FAILED ${page.pageId} ${page.name}: ${page.error ?? ''}`,
                     ),
                     `Findings so far: ${String(result.findings.total)}. Workers verify these and test what a scanner cannot.`,
