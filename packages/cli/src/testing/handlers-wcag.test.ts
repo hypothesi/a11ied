@@ -336,6 +336,16 @@ describe('cli wcag commands', () => {
    it('prints help and exits 0 for bare wcag without a terminal', async () => {
       await assertWcagBareHelp();
    });
+   it('suggests the closest criteria for a mistyped id', async () => {
+      const result = await runCli(['wcag', '1.4.33', '--json']);
+      const json = expectFirstErrorMessage({
+         result,
+         match: /Did you mean 1\.4\.3 Contrast/u,
+      });
+      const [error] = json.errors as Array<{ details: { suggestions: string[] } }>;
+
+      expect(error?.details.suggestions).toEqual(['1.4.3', '1.4.13']);
+   });
    it('rejects unsupported version', async () => {
       await assertWcagInvalidVersion();
    });

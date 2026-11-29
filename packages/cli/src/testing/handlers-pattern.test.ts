@@ -110,12 +110,12 @@ describe('a1 pattern page text', () => {
       expectFirstErrorMessage({ result, match: /Unknown section mobile/u });
    });
 
-   it('exits with a usage error naming the key it could not resolve', async () => {
-      const result = await runCli(['pattern', 'combo', '--json']);
+   it('exits with a usage error that suggests the pattern a typo meant', async () => {
+      const result = await runCli(['pattern', 'buton', '--json']);
 
       expectFirstErrorMessage({
          result,
-         match: /No ARIA pattern or example named "combo"/u,
+         match: /No ARIA pattern or example named "buton"\. Did you mean "button"\?/u,
       });
    });
 

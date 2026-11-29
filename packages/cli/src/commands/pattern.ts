@@ -1,6 +1,7 @@
 import type { Command } from 'commander';
 
 import { TOP_LEVEL_GROUPS } from '../lib/help.js';
+import { withPatternSuggestions } from '../lib/lookup-suggestions.js';
 import { addLookupOptions } from '../lib/options.js';
 import { runLookupCommand, type LookupCommandInput } from '../lib/run-lookup.js';
 import { addSectionOption, parseSectionOption } from '../lib/sections.js';
@@ -67,7 +68,9 @@ async function showPatternOrExample(
       options,
       buildResult: (core) => {
          readSections(options);
-         return core.showApgPatternOrExample(name);
+         return withPatternSuggestions(core, name, () =>
+            core.showApgPatternOrExample(name),
+         );
       },
       renderText:
          (renderers) =>

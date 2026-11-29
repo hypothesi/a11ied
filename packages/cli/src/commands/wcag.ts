@@ -1,6 +1,7 @@
 import type { Command } from 'commander';
 import { TOP_LEVEL_GROUPS } from '../lib/help.js';
 import { addLookupOptions, addWcagVersionOption } from '../lib/options.js';
+import { withCriterionSuggestions } from '../lib/lookup-suggestions.js';
 import { runLookupCommand, type LookupCommandInput } from '../lib/run-lookup.js';
 
 const WCAG_EXAMPLES = `
@@ -58,7 +59,10 @@ async function showCriterionOrTechnique(
    await runWcagCommand({
       subcommand: 'show',
       options,
-      buildResult: (core) => core.showWcagCriterion(lookupKey, options.wcag),
+      buildResult: (core) =>
+         withCriterionSuggestions(core, { lookupKey, version: options.wcag }, () =>
+            core.showWcagCriterion(lookupKey, options.wcag),
+         ),
       renderText: (renderers) => renderers.renderShowCriterionText,
    });
 }
@@ -134,7 +138,12 @@ function registerUnderstandingCommand(wcagCommand: Command): void {
       await runWcagCommand({
          subcommand: 'understanding',
          options,
-         buildResult: (core) => core.showWcagUnderstanding(criterion, options.wcag),
+         buildResult: (core) =>
+            withCriterionSuggestions(
+               core,
+               { lookupKey: criterion, version: options.wcag },
+               () => core.showWcagUnderstanding(criterion, options.wcag),
+            ),
          renderText: (renderers) => renderers.renderUnderstandingText,
       });
    });

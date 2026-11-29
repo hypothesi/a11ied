@@ -5,8 +5,8 @@
   "errors": [
     {
       "code": "criterion-not-found",
-      "message": "Criterion lookup failed for \"9.9.9\".",
-      "details": { "lookupKey": "9.9.9" }
+      "message": "No WCAG 2.2 criterion matches \"1.4.33\". Did you mean 1.4.3 Contrast (Minimum), or 1.4.13 Content on Hover or Focus?",
+      "details": { "lookupKey": "1.4.33", "suggestions": ["1.4.3", "1.4.13"] }
     }
   ],
   "meta": { "schemaVersion": "1", "startedAt": "2026-11-24T13:04:57.167Z", "completedAt": "2026-11-24T13:04:57.199Z", "durationMs": 32 }
