@@ -1,3 +1,4 @@
+import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -8,6 +9,7 @@ import {
    runCli,
    parseJsonOutput,
    EXIT_ASSERTION,
+   EXIT_ENVIRONMENT,
    EXIT_SUCCESS,
    EXIT_USAGE,
    TEST_TIMEOUT_LONG,
@@ -228,6 +230,49 @@ async function assertAxeAppTargetRejected(): Promise<void> {
    expect((json.errors as Array<{ message: string }>)[0]?.message).toMatch(/a1 sr/);
 }
 
+interface CliError {
+   code: string;
+   message: string;
+}
+
+/** A port nothing listens on: bound by the OS, then released. */
+async function getClosedPort(): Promise<number> {
+   const server = createServer();
+   await new Promise<void>((resolveListen) => {
+      server.listen(0, '127.0.0.1', resolveListen);
+   });
+   const address = server.address();
+   await new Promise<void>((resolveClose) => {
+      server.close(() => {
+         resolveClose();
+      });
+   });
+   if (address === null || typeof address === 'string') {
+      throw new Error('The probe server has no port.');
+   }
+   return address.port;
+}
+
+async function assertAxeHostWithoutScheme(): Promise<void> {
+   const result = await runCli(['axe', 'example.com', '--json']);
+   const [error] = parseJsonOutput(result.stdout).errors as CliError[];
+
+   expect(result.status).toBe(EXIT_USAGE);
+   expect(error?.code).toBe('target-not-found');
+   expect(error?.message).toMatch(/include the scheme: https:\/\/example\.com/);
+}
+
+async function assertAxeServerNotRunning(): Promise<void> {
+   const port = await getClosedPort();
+   const result = await runCli(['axe', `http://127.0.0.1:${String(port)}/`, '--json']);
+   const [error] = parseJsonOutput(result.stdout).errors as CliError[];
+
+   expect(result.status).toBe(EXIT_ENVIRONMENT);
+   expect(error?.code).toBe('target-unavailable');
+   expect(error?.message).toMatch(/net::ERR_CONNECTION_REFUSED/);
+   expect(error?.message).not.toMatch(/Call log/);
+}
+
 describe('cli run axe / scan commands', () => {
    it(
       'scans all mapped axe rules by default',
@@ -275,6 +320,16 @@ describe('cli run axe / target grammar', () => {
    it('scans inline --html', assertAxeInlineHtmlTarget, TEST_TIMEOUT_LONG);
    it('rejects a missing target', assertAxeMissingTarget, TEST_TIMEOUT_LONG);
    it('rejects an app target', assertAxeAppTargetRejected, TEST_TIMEOUT_LONG);
+   it(
+      'suggests the scheme for a host typed without one',
+      assertAxeHostWithoutScheme,
+      TEST_TIMEOUT_LONG,
+   );
+   it(
+      'reports a server that is not running as a page that did not load',
+      assertAxeServerNotRunning,
+      TEST_TIMEOUT_LONG,
+   );
 });
 
 describe('cli run axe / output formatting', () => {

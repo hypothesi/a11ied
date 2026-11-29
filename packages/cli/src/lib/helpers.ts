@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from 'node:util';
+
 import {
    cliExitCodes,
    cliOutputEnvelopeSchema,
@@ -135,60 +137,72 @@ export async function printOutput(opts: PrintOutputOptions): Promise<void> {
    await writeTextOutput(body, opts.out);
 }
 
-function buildCliUsageErrors(error: CliUsageError): {
+interface NormalizedError {
    exitCode: number;
    errors: CliMessage[];
-} {
+}
+
+/**
+ * Playwright appends a colored "Call log:" of its internal steps to an error message. It
+ * repeats the message, so only the first part is kept, without the color codes.
+ */
+function cleanErrorMessage(message: string): string {
+   const [summary = ''] = stripVTControlCharacters(message).split(/\nCall log:/u);
+   return summary.trim();
+}
+
+const NAVIGATION_FAILURE_PATTERN =
+   /^page\.goto: (?<reason>net::ERR_[A-Z_]+|Timeout \d+ms exceeded)(?: at (?<url>\S+))?/u;
+
+/** Builds the error for a page that did not load, such as a server that is not running. */
+function buildNavigationError(message: string): NormalizedError | undefined {
+   const match = NAVIGATION_FAILURE_PATTERN.exec(message),
+      reason = match?.groups?.reason,
+      url = match?.groups?.url;
+   if (reason === undefined) {
+      return undefined;
+   }
+   const page = url === undefined ? 'the page' : `"${url}"`;
    return {
-      exitCode: error.exitCode,
+      exitCode: cliExitCodes.environment,
       errors: [
          {
-            code: error.code,
-            message: error.message,
-            ...buildErrorDetail(error),
+            code: 'target-unavailable',
+            message: `Could not load ${page}: ${reason}. Check the address, and that the server is running.`,
+            details: { ...(url === undefined ? {} : { url }), cause: reason },
          },
       ],
    };
 }
 
-function buildEnvironmentErrors(error: CliEnvironmentError): {
-   exitCode: number;
-   errors: CliMessage[];
-} {
+function buildKnownError(error: CliUsageError | CliEnvironmentError): NormalizedError {
+   const message = cleanErrorMessage(error.message);
    return {
       exitCode: error.exitCode,
-      errors: [
-         {
-            code: error.code,
-            message: error.message,
-            ...buildErrorDetail(error),
-         },
-      ],
+      errors: [{ code: error.code, message, ...buildErrorDetail(error) }],
    };
 }
 
-function buildGenericError(message: string): { exitCode: number; errors: CliMessage[] } {
+function buildGenericError(rawMessage: string): NormalizedError {
+   const message = cleanErrorMessage(rawMessage);
    return {
       exitCode: cliExitCodes.internal,
       errors: [{ code: 'internal-error', message }],
    };
 }
 
-export function normalizeError(error: unknown): {
-   exitCode: number;
-   errors: CliMessage[];
-} {
-   if (error instanceof CliUsageError) {
-      return buildCliUsageErrors(error);
+export function normalizeError(error: unknown): NormalizedError {
+   const rawMessage = error instanceof Error ? error.message : String(error);
+   /*
+    * The broker reports a page that failed to load as its own error, so the check runs
+    * before the error class is looked at.
+    */
+   const navigationError = buildNavigationError(cleanErrorMessage(rawMessage));
+   if (navigationError) {
+      return navigationError;
    }
-
-   if (error instanceof CliEnvironmentError) {
-      return buildEnvironmentErrors(error);
+   if (error instanceof CliUsageError || error instanceof CliEnvironmentError) {
+      return buildKnownError(error);
    }
-
-   if (error instanceof Error) {
-      return buildGenericError(error.message);
-   }
-
-   return buildGenericError(String(error));
+   return buildGenericError(rawMessage);
 }

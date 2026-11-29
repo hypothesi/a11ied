@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+
 import { platformSchema, type Platform, type TargetReference } from '#contracts';
 import {
    CliUsageError,
@@ -119,6 +121,39 @@ function assertLoad(
    return load;
 }
 
+/** Matches a host name typed without a scheme, such as example.com or localhost:3000/a. */
+const BARE_HOST_PATTERN = /^(?:localhost|[\w-]+(?:\.[\w-]+)+)(?::\d+)?(?:\/\S*)?$/u;
+/**
+ * A file name such as page.html also matches the host pattern, so its extension rules it
+ * out.
+ */
+const PAGE_FILE_PATTERN = /^[^/:]+\.(?:x?html?|xml|svg)(?:$|[/:])/iu;
+
+function isBareHost(value: string): boolean {
+   return BARE_HOST_PATTERN.test(value) && !PAGE_FILE_PATTERN.test(value);
+}
+
+/**
+ * A target that is not an http(s) URL is read as a file path. Checking that the file
+ * exists here gives a usage error that says what was wrong, instead of a browser error
+ * about a file:// URL the user never typed.
+ */
+function assertFileTargetExists(target: TargetReference): void {
+   if (target.kind !== 'file' || existsSync(target.value)) {
+      return;
+   }
+   const hint = isBareHost(target.value)
+      ? `To load a web page, include the scheme: https://${target.value}`
+      : 'Pass an http(s) URL, the path of an HTML file, - for stdin, or --html.';
+   throw new CliUsageError(
+      'target-not-found',
+      `No file named "${target.value}". ${hint}`,
+      {
+         target: target.value,
+      },
+   );
+}
+
 function hasPageTargetInput(options: ResolveDocumentTargetInput): boolean {
    return options.target !== undefined || options.html !== undefined;
 }
@@ -139,6 +174,7 @@ export async function resolvePageTarget(
    }
 
    const resolved = await resolveDocumentTarget(options);
+   assertFileTargetExists(resolved.target);
    const load = assertLoad(resolved.load);
    const resolvedUrl = describeResolvedTarget(resolved);
    return {
