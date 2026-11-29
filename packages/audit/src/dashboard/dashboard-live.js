@@ -7,6 +7,9 @@
 const MS_PER_SECOND = 1000;
 const DISMISSED_UPDATE_KEY = 'a11ied-dashboard-dismissed-update';
 const FOCUSABLE = 'a[href], button, [tabindex]';
+const CONNECTION_LOST =
+   'The dashboard server cannot be reached. Showing the last update and retrying.';
+const CONNECTION_RESTORED = 'Connected again. Live updates resumed.';
 const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
 const calendar = new Intl.DateTimeFormat(undefined, {
    dateStyle: 'medium',
@@ -181,15 +184,26 @@ function showPage(next, served) {
    focusTarget?.focus({ preventScroll: true });
 }
 
-/** Tells screen reader users when the audit changes phase or a unit needs a person. */
-function announce(controls, next) {
+/** The sentence to announce when the audit changed phase or a unit needs a person. */
+function readPhaseChange(next) {
    const main = document.querySelector('main');
    const announcement = next.querySelector('main')?.dataset.dashAnnouncement ?? '';
    if (announcement === main.dataset.dashAnnouncement) {
-      return;
+      return '';
    }
    main.dataset.dashAnnouncement = announcement;
-   controls.announcer.textContent = announcement;
+   return announcement;
+}
+
+/**
+ * Speaks only changes a reader must act on, once each: the phase, units that need a
+ * person, and a lost or restored connection. Routine updates stay silent.
+ */
+function announce(controls, sentences) {
+   const text = sentences.filter((sentence) => sentence !== '').join(' ');
+   if (text !== '') {
+      controls.announcer.textContent = text;
+   }
 }
 
 /** Fetches the page again. Returns nothing when the server cannot be reached. */
@@ -212,6 +226,7 @@ function start(controls) {
    let timer = 0;
    let isPaused = false;
    let isUpdating = false;
+   let isConnected = true;
 
    /** Runs one update at a time, and drops a result that arrives after a pause. */
    async function update() {
@@ -226,15 +241,17 @@ function start(controls) {
       }
       if (next) {
          showPage(next, served);
-         announce(controls, next);
+         announce(controls, [
+            isConnected ? '' : CONNECTION_RESTORED,
+            readPhaseChange(next),
+         ]);
+         isConnected = true;
          document.title = next.title;
          showState(controls, 'on', `Live. Updated ${clock.format(new Date())}`);
       } else {
-         showState(
-            controls,
-            'lost',
-            'Connection lost. Showing the last update. Retrying.',
-         );
+         announce(controls, [isConnected ? CONNECTION_LOST : '']);
+         isConnected = false;
+         showState(controls, 'lost', CONNECTION_LOST);
       }
       timer = setTimeout(update, controls.seconds * MS_PER_SECOND);
    }
