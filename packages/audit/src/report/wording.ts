@@ -1,7 +1,14 @@
 import { SEVERITY_ORDER } from '../findings.js';
 import type { Finding, Severity } from '../schema.js';
 import type { CriterionStanding } from '../status.js';
-import type { AuditReport, ReportFinding, ReportGap, ReportGapKind } from './model.js';
+import type {
+   AuditReport,
+   ReportFinding,
+   ReportGap,
+   ReportGapKind,
+   ReportOccurrence,
+   ReportPlace,
+} from './model.js';
 
 const DATE_LENGTH = 10;
 
@@ -69,8 +76,13 @@ export function describeVerdict(report: AuditReport): string {
    return `No failures have been found so far, but ${plural(undecided, 'success criterion is', 'success criteria are')} not yet decided, so this audit cannot state conformance.${progress}`;
 }
 
+/** What the report calls one thing it tested: a web page or an app screen. */
+export function getPageNoun(report: AuditReport): 'page' | 'screen' {
+   return report.config.platform === 'web' ? 'page' : 'screen';
+}
+
 export function describeScope(report: AuditReport): string {
-   const kind = report.config.platform === 'web' ? 'page' : 'screen';
+   const kind = getPageNoun(report);
    return `${plural(report.pages.length, `${kind} or state`, `${kind}s and states`)} of ${report.config.target}`;
 }
 
@@ -204,4 +216,32 @@ export function groupBySeverity(findings: readonly ReportFinding[]): SeverityGro
       severity,
       findings: findings.filter((finding) => finding.severity === severity),
    })).filter((group) => group.findings.length > 0);
+}
+
+/** Names every page a location was seen on, such as "On 3 pages: Home, Cart, Help". */
+export function describePlacePages(place: ReportPlace, noun: 'page' | 'screen'): string {
+   const names = place.occurrences.map((occurrence) => occurrence.pageName).join(', ');
+   return `On ${plural(place.occurrences.length, noun, `${noun}s`)}: ${names}.`;
+}
+
+/** The label of the list that holds the occurrences after the one shown first. */
+export function describeOtherPages(
+   others: readonly ReportOccurrence[],
+   noun: 'page' | 'screen',
+): string {
+   const what = others.some((occurrence) => occurrence.evidence.length > 0)
+      ? 'Screenshots'
+      : 'Details';
+   const pages = others.length === 1 ? noun : `${String(others.length)} ${noun}s`;
+   return `${what} from the other ${pages}`;
+}
+
+/**
+ * Whether an occurrence adds anything beyond its place: evidence, or a detail that
+ * differs from the other pages.
+ */
+export function hasOwnContent(occurrence: ReportOccurrence, place: ReportPlace): boolean {
+   return (
+      occurrence.evidence.length > 0 || (place.detail === '' && occurrence.detail !== '')
+   );
 }

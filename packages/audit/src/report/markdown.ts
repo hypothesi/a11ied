@@ -1,5 +1,10 @@
 import { basename } from 'node:path';
-import type { AuditReport, ReportFinding } from './model.js';
+import type {
+   AuditReport,
+   ReportFinding,
+   ReportOccurrence,
+   ReportPlace,
+} from './model.js';
 import {
    describeScope,
    describeStandard,
@@ -11,6 +16,9 @@ import {
    countUndecided,
    describeCriteria,
    describeGapPlace,
+   describePlacePages,
+   getPageNoun,
+   hasOwnContent,
    describeSource,
    groupBySeverity,
    groupExclusions,
@@ -122,8 +130,49 @@ function renderEvidenceLink(
    return `[${basename(path)}](<${linkEvidence(path)}>)`;
 }
 
+function renderEvidenceList(
+   occurrence: ReportOccurrence,
+   prefix: string,
+   linkEvidence: (path: string) => string,
+): string {
+   return occurrence.evidence.length === 0
+      ? ''
+      : `${prefix}${occurrence.evidence
+           .map((path) => renderEvidenceLink(path, linkEvidence))
+           .join(', ')}`;
+}
+
+function renderDetail(detail: string): string {
+   return detail === '' ? '' : ` (${text(detail)})`;
+}
+
+/** A location seen on several pages is stated once, with a line per page under it. */
+function renderPlace(
+   place: ReportPlace,
+   noun: 'page' | 'screen',
+   linkEvidence: (path: string) => string,
+): string[] {
+   const [first] = place.occurrences;
+   if (place.occurrences.length === 1 && first !== undefined) {
+      return [
+         `* ${text(first.pageName)}: ${code(place.location)}${renderDetail(first.detail)}${renderEvidenceList(first, ' Evidence: ', linkEvidence)}`,
+      ];
+   }
+   const pages = place.occurrences
+      .filter((occurrence) => hasOwnContent(occurrence, place))
+      .map((occurrence) => {
+         const detail = place.detail === '' ? renderDetail(occurrence.detail) : '';
+         return `  * ${text(occurrence.pageName)}${detail}${renderEvidenceList(occurrence, ': ', linkEvidence)}`;
+      });
+   return [
+      `* ${code(place.location)}${renderDetail(place.detail)}. ${text(describePlacePages(place, noun))}`,
+      ...pages,
+   ];
+}
+
 function renderFinding(
    finding: ReportFinding,
+   noun: 'page' | 'screen',
    linkEvidence: (path: string) => string,
 ): string[] {
    return [
@@ -149,16 +198,7 @@ function renderFinding(
       '',
       '**Where:**',
       '',
-      ...finding.occurrences.map((occurrence) => {
-         const detail = occurrence.detail === '' ? '' : ` (${text(occurrence.detail)})`;
-         const evidence =
-            occurrence.evidence.length === 0
-               ? ''
-               : ` Evidence: ${occurrence.evidence
-                    .map((path) => renderEvidenceLink(path, linkEvidence))
-                    .join(', ')}`;
-         return `* ${text(occurrence.pageName)}: ${code(occurrence.location)}${detail}${evidence}`;
-      }),
+      ...finding.places.flatMap((place) => renderPlace(place, noun, linkEvidence)),
       '',
    ];
 }
@@ -243,7 +283,9 @@ export function renderMarkdownReport(
       ...renderPriorityTable(report.findings),
       '',
       ...(report.findings.length === 0 ? [] : ['## Findings', '']),
-      ...report.findings.flatMap((finding) => renderFinding(finding, linkEvidence)),
+      ...report.findings.flatMap((finding) =>
+         renderFinding(finding, getPageNoun(report), linkEvidence),
+      ),
       '## Results by success criterion',
       '',
       ...renderCriteria(report),

@@ -118,6 +118,36 @@ describe('audit report', () => {
          '3.2.3, All pages and screens: Needs at least two pages or screens',
       );
    });
+});
+
+describe('audit report navigation and evidence', () => {
+   it('states a location shared by pages once and keeps each page and screenshot', () => {
+      const audit = start(['2.4.7']);
+      addPage(audit, { locator: 'https://example.test/', name: 'Home' });
+      addPage(audit, { locator: 'https://example.test/about', name: 'About' });
+      failFocus(audit, 'w1');
+      failFocus(audit, 'w2');
+
+      const { files } = writeAuditReport(audit, { formats: ['html', 'md'] });
+      const html = readFileSync(files[0] ?? '', 'utf8');
+      const markdown = readFileSync(files[1] ?? '', 'utf8');
+
+      expect(html.match(/<code>Header &gt; Menu \(button.nav\)<\/code>/gu)).toHaveLength(
+         1,
+      );
+      expect(html).toContain('On 2 pages: Home, About.');
+      expect(html).toContain('<summary>Screenshots from the other page</summary>');
+      expect(html).toContain(
+         'alt="Screenshot from About: Header &gt; Menu (button.nav)"',
+      );
+      expect(markdown).toContain(
+         [
+            '* `Header > Menu (button.nav)`. On 2 pages: Home, About.',
+            '  * Home: [P1.keyboard.png](<../evidence/P1.keyboard.png>)',
+            '  * About: [P2.keyboard.png](<../evidence/P2.keyboard.png>)',
+         ].join('\n'),
+      );
+   });
 
    it('lists the sections and each finding under its severity in the contents', () => {
       const audit = start(['2.4.7']);
@@ -152,7 +182,9 @@ describe('audit report', () => {
          '* Home: `Header > Menu (button.nav)` Evidence: [P1.keyboard.png](<../evidence/P1.keyboard.png>)',
       );
    });
+});
 
+describe('HTML audit report', () => {
    it('writes a self-contained HTML file with escaped text and embedded screenshots', () => {
       const audit = start(['2.4.7']);
       addPage(audit, { locator: 'https://example.test/', name: 'Home' });
@@ -166,7 +198,7 @@ describe('audit report', () => {
       expect(html).toContain('<html lang="en">');
       expect(html).toContain('The &lt;Menu&gt; button shows no change on focus.');
       expect(html).toContain('src="data:image/png;base64,');
-      expect(html).toContain('alt="Screenshot: Header &gt; Menu (button.nav)"');
+      expect(html).toContain('alt="Screenshot from Home: Header &gt; Menu (button.nav)"');
       expect(html).toContain('data-report-shot');
    });
 

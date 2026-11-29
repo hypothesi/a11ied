@@ -28,6 +28,17 @@ export interface ReportOccurrence {
    evidence: string[];
 }
 
+/**
+ * One location a finding occurs at, such as a shared header, with each page it was seen
+ * on there.
+ */
+export interface ReportPlace {
+   location: string;
+   /** The detail every occurrence here shares, or empty when they differ. */
+   detail: string;
+   occurrences: ReportOccurrence[];
+}
+
 /** One criterion a finding fails, and how. */
 export interface ReportFailure {
    criterion: CriterionInfo;
@@ -48,6 +59,8 @@ export interface ReportFinding {
    recommendation: string;
    source: FindingRecord['source'];
    occurrences: ReportOccurrence[];
+   /** The occurrences grouped by location, in the order each location was first seen. */
+   places: ReportPlace[];
    pageCount: number;
 }
 
@@ -118,11 +131,36 @@ function describeFailure(finding: FindingRecord, criterion: string): string {
       : reason;
 }
 
+function groupByLocation(occurrences: readonly ReportOccurrence[]): ReportPlace[] {
+   const byLocation = new Map<string, ReportOccurrence[]>();
+   for (const occurrence of occurrences) {
+      byLocation.set(occurrence.location, [
+         ...(byLocation.get(occurrence.location) ?? []),
+         occurrence,
+      ]);
+   }
+   return [...byLocation].map(([location, group]) => {
+      const details = new Set(group.map((occurrence) => occurrence.detail));
+      return {
+         location,
+         detail: details.size === 1 ? (group[0]?.detail ?? '') : '',
+         occurrences: group,
+      };
+   });
+}
+
 function toReportFinding(
    finding: FindingRecord,
    config: AuditConfig,
    names: ReadonlyMap<string, string>,
 ): ReportFinding {
+   const occurrences = finding.open.map((instance) => ({
+      pageId: instance.pageId,
+      pageName: names.get(instance.pageId) ?? instance.pageId,
+      location: instance.location,
+      detail: instance.detail,
+      evidence: instance.evidence,
+   }));
    return {
       id: finding.id,
       title: finding.title,
@@ -139,13 +177,8 @@ function toReportFinding(
       impact: finding.impact,
       recommendation: finding.recommendation,
       source: finding.source,
-      occurrences: finding.open.map((instance) => ({
-         pageId: instance.pageId,
-         pageName: names.get(instance.pageId) ?? instance.pageId,
-         location: instance.location,
-         detail: instance.detail,
-         evidence: instance.evidence,
-      })),
+      occurrences,
+      places: groupByLocation(occurrences),
       pageCount: new Set(finding.open.map((instance) => instance.pageId)).size,
    };
 }

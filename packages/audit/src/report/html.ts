@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import type { PageOutcome } from '../status.js';
-import type { AuditReport, ReportCriterion, ReportFinding } from './model.js';
+import type {
+   AuditReport,
+   ReportCriterion,
+   ReportFinding,
+   ReportOccurrence,
+   ReportPlace,
+} from './model.js';
 import {
    describeScope,
    describeStandard,
@@ -13,6 +19,10 @@ import {
    countUndecided,
    describeCriteria,
    describeGapPlace,
+   describeOtherPages,
+   describePlacePages,
+   getPageNoun,
+   hasOwnContent,
    describeSource,
    groupBySeverity,
    groupExclusions,
@@ -158,19 +168,18 @@ function renderPriorities(findings: readonly ReportFinding[]): string {
 }
 
 function renderEvidence(
-   paths: readonly string[],
-   location: string,
+   occurrence: ReportOccurrence,
    options: HtmlReportOptions,
 ): string {
-   if (paths.length === 0) {
+   if (occurrence.evidence.length === 0) {
       return '';
    }
-   const items = paths.map((path) => {
+   const items = occurrence.evidence.map((path) => {
       const link = options.resolveEvidence(path);
       if (!link.image) {
          return `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`;
       }
-      const alt = `Screenshot: ${location}`;
+      const alt = `Screenshot from ${occurrence.pageName}: ${occurrence.location}`;
       return [
          '<figure class="report-shot" data-report-shot>',
          `<a href="${escapeHtml(link.href)}" title="Open the screenshot"><img src="${escapeHtml(link.href)}" alt="${escapeHtml(alt)}" loading="lazy"></a>`,
@@ -183,15 +192,58 @@ function renderEvidence(
    return `<div class="report-evidence">${items.join('')}</div>`;
 }
 
-function renderFinding(finding: ReportFinding, options: HtmlReportOptions): string {
-   const occurrences = finding.occurrences
-      .map((occurrence) => {
-         const detail =
-            occurrence.detail === ''
-               ? ''
-               : ` <span>${escapeHtml(occurrence.detail)}</span>`;
-         return `<li><strong>${escapeHtml(occurrence.pageName)}:</strong> <code>${escapeHtml(occurrence.location)}</code>${detail}${renderEvidence(occurrence.evidence, occurrence.location, options)}</li>`;
-      })
+function renderDetail(detail: string): string {
+   return detail === '' ? '' : ` <span>${escapeHtml(detail)}</span>`;
+}
+
+/** One page of a place seen on several pages; the location is stated once above it. */
+function renderPlacePage(
+   occurrence: ReportOccurrence,
+   place: ReportPlace,
+   options: HtmlReportOptions,
+): string {
+   const detail = place.detail === '' ? renderDetail(occurrence.detail) : '';
+   return `<li><strong>${escapeHtml(occurrence.pageName)}</strong>${detail}${renderEvidence(occurrence, options)}</li>`;
+}
+
+/**
+ * A location seen on several pages is stated once with the pages listed. The first page's
+ * evidence is shown and the rest are in a list that expands, so a defect in a shared
+ * header does not repeat the same picture on every page.
+ */
+function renderPlace(
+   place: ReportPlace,
+   noun: 'page' | 'screen',
+   options: HtmlReportOptions,
+): string {
+   const [first, ...others] = place.occurrences;
+   const location = `<code>${escapeHtml(place.location)}</code>`;
+   if (first === undefined) {
+      return '';
+   }
+   if (others.length === 0) {
+      return `<li><strong>${escapeHtml(first.pageName)}:</strong> ${location}${renderDetail(first.detail)}${renderEvidence(first, options)}</li>`;
+   }
+   const shown = hasOwnContent(first, place)
+      ? `<ul class="report-occurrences">${renderPlacePage(first, place, options)}</ul>`
+      : '';
+   const rest = others.filter((occurrence) => hasOwnContent(occurrence, place));
+   const more =
+      rest.length === 0
+         ? ''
+         : `<details><summary>${escapeHtml(describeOtherPages(others, noun))}</summary><ul class="report-occurrences">${rest
+              .map((occurrence) => renderPlacePage(occurrence, place, options))
+              .join('')}</ul></details>`;
+   return `<li>${location}${renderDetail(place.detail)}<p class="report-place-pages">${escapeHtml(describePlacePages(place, noun))}</p>${shown}${more}</li>`;
+}
+
+function renderFinding(
+   finding: ReportFinding,
+   noun: 'page' | 'screen',
+   options: HtmlReportOptions,
+): string {
+   const occurrences = finding.places
+      .map((place) => renderPlace(place, noun, options))
       .join('');
    const source = describeSource(finding.source);
    const failures = finding.failures
@@ -220,7 +272,7 @@ function renderFindings(report: AuditReport, options: HtmlReportOptions): string
       return '';
    }
    return `<section aria-labelledby="findings"><h2 id="findings">Findings</h2>${report.findings
-      .map((finding) => renderFinding(finding, options))
+      .map((finding) => renderFinding(finding, getPageNoun(report), options))
       .join('')}</section>`;
 }
 

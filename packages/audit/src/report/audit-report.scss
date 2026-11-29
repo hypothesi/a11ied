@@ -395,6 +395,14 @@ td a[href^='#'] {
    margin-block-end: 0.35rem;
 }
 
+.report-place-pages {
+   margin-block: 0.25rem;
+}
+
+.report-occurrences details {
+   margin-block: 0.25rem 0;
+}
+
 .report-evidence {
    display: flex;
    flex-wrap: wrap;
