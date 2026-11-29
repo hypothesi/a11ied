@@ -1,3 +1,5 @@
+import { setTimeout as wait } from 'node:timers/promises';
+
 import {
    nativeInputPolicySchema,
    type AccessibilityDriverSession,
@@ -48,6 +50,8 @@ export { getActiveSessionFile, getDriverSocketPath } from './session-utils.js';
 /** The broker stops a session nobody has talked to for this long. */
 export const DEFAULT_IDLE_TIMEOUT_MINUTES = 30;
 const MS_PER_MINUTE = 60_000;
+const BROKER_EXIT_POLL_MS = 25;
+const BROKER_EXIT_WAIT_MS = 5000;
 
 export interface DriverRequestOptions {
    /** Bounds the screen reader command; the broker reply is allowed a few seconds more. */
@@ -248,6 +252,24 @@ export async function getDriverSessionStatus(
    });
 }
 
+/**
+ * The broker answers a stop request before it finishes its own cleanup, which still
+ * writes a lock file next to the session file. Waiting for it to exit means a caller that
+ * removes the state directory or starts the next session right after stop does not race
+ * it.
+ */
+async function waitForBrokerExit(
+   session: AccessibilityDriverSession,
+   deadline = Date.now() + BROKER_EXIT_WAIT_MS,
+): Promise<void> {
+   const isOwnProcess = session.brokerPid === process.pid || isInMemorySession(session);
+   if (isOwnProcess || !isProcessRunning(session.brokerPid) || Date.now() >= deadline) {
+      return;
+   }
+   await wait(BROKER_EXIT_POLL_MS);
+   await waitForBrokerExit(session, deadline);
+}
+
 /** Stops the active session, finishing any recording, and removes its state files. */
 export async function stopDriverSession(
    options: DriverRequestOptions & { sessionId?: string | undefined } = {},
@@ -280,6 +302,7 @@ export async function stopDriverSession(
       response,
    });
    await removeSessionArtifacts(result.session);
+   await waitForBrokerExit(result.session);
    return result;
 }
 
