@@ -25,7 +25,7 @@ The quick check: `a1 check <target>` -> `a1 wcag <id>` -> `a1 pattern check` -> 
 `a1 sr walk` -> `a1 sr batch <steps.jsonl> --json` -> `a1 sr stop`.
 
 A request to audit, assess conformance, or produce an accessibility report is a different job. Use the
-[`a11ied-audit`](../a11ied-audit/SKILL.md) skill: it tracks every criterion on every page, runs workers in parallel, and
+`a11ied-audit` skill: it tracks every criterion on every page, runs workers in parallel, and
 builds the report.
 
 Native sessions default to `nativeInput: guarded`. Observe the current item, foreground window, keyboard focus when
