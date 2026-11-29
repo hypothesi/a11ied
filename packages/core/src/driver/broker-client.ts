@@ -342,8 +342,10 @@ function brokerSpawnArgs(options: BrokerSpawnOptions): string[] {
    return args;
 }
 
-/** Spawns the detached broker process that owns the screen reader for one session. */
-/** Starts the broker in the background and returns its process ID. */
+/**
+ * Spawns the detached broker process that owns the screen reader for one session and
+ * returns its process ID.
+ */
 export function spawnBrokerProcess(options: BrokerSpawnOptions): number | undefined {
    const child = spawn(process.execPath, brokerSpawnArgs(options), {
       cwd: getProjectRoot(),

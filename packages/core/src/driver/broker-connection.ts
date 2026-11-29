@@ -99,14 +99,14 @@ function openSocketConnection(session: AccessibilityDriverSession): BrokerConnec
    };
 }
 
-/**
- * Opens a connection to wherever the session lives: the in-process map for a session
- * started with mode `in-process`, otherwise one socket to the broker.
- */
 function closeInProcess(): void {
    // An in-process session has no socket to close.
 }
 
+/**
+ * Opens a connection to wherever the session lives: the in-process map for a session
+ * started with mode `in-process`, otherwise one socket to the broker.
+ */
 export function openBrokerConnection(
    session: AccessibilityDriverSession,
 ): BrokerConnection {
