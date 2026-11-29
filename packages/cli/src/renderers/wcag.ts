@@ -153,5 +153,8 @@ export function renderUnifiedSearchText(
       '',
       `${dim('Run')} a1 wcag <id> ${dim('or')} a1 pattern <id> ${dim('for one row')}`,
    );
+   if (result.rows.some((row) => row.kind === 'axe-rule')) {
+      lines.push(`${dim('Run')} a1 wcag rule <id> ${dim('for an axe rule')}`);
+   }
    return lines.join('\n');
 }

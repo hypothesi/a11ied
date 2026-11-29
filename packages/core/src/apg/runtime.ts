@@ -14,6 +14,7 @@ import type {
 import {
    searchApgEntries,
    searchCriteria,
+   searchWcagReferences,
    findApgExamplesByAttribute,
    findApgExamplesByRole,
    getApgDocument,
@@ -155,7 +156,8 @@ export function findApgExamples(input: {
 }
 
 /**
- * Searches the WCAG corpus and the APG corpus and merges them into one ranked list.
+ * Searches the WCAG criteria, techniques, failures, and axe rules and the APG corpus, and
+ * merges them into one ranked list.
  *
  * A person searching for "combobox" wants the ARIA pattern, the criteria it bears on, and
  * the axe rule in one place, so there is one search command rather than one per corpus.
@@ -166,12 +168,13 @@ export function searchAll(
    options?: { version?: string; limit?: number; kind?: UnifiedSearchRow['kind'] },
 ): UnifiedSearchResult {
    const limit = options?.limit ?? DEFAULT_SEARCH_LIMIT;
+   // With a kind filter, each corpus returns every match, so the cut happens after it.
+   const corpusLimit = options?.kind === undefined ? limit : Number.POSITIVE_INFINITY;
+   const versionOption =
+      options?.version === undefined ? {} : { version: options.version };
 
    const criterionRows: UnifiedSearchRow[] = [];
-   const found = searchCriteria(query, {
-      ...(options?.version === undefined ? {} : { version: options.version }),
-      limit,
-   });
+   const found = searchCriteria(query, { ...versionOption, limit: corpusLimit });
 
    for (const result of found.results) {
       const row: UnifiedSearchRow = {
@@ -188,7 +191,11 @@ export function searchAll(
       criterionRows.push(row);
    }
 
-   const rows = [...criterionRows, ...searchApgEntries(query, limit)]
+   const rows = [
+      ...criterionRows,
+      ...searchWcagReferences(query, { ...versionOption, limit: corpusLimit }),
+      ...searchApgEntries(query, corpusLimit),
+   ]
       .filter((row) => options?.kind === undefined || row.kind === options.kind)
       .toSorted((left, right) => right.score - left.score)
       .slice(0, limit);

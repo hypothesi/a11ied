@@ -32,5 +32,6 @@ export {
 
 export { searchCriteria } from './search/runtime.js';
 export { searchApgEntries } from './search/apg.js';
+export { searchWcagReferences } from './search/references.js';
 
 export { getCriterionRelevance, listRelevantCriteria } from './relevance/runtime.js';

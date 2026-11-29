@@ -5,6 +5,10 @@ import { expectFirstErrorMessage } from './helpers.js';
 
 const SHOW_EXCERPT_LINES = 14;
 
+interface SearchResult {
+   rows: Array<{ id: string; kind: string }>;
+}
+
 interface CriterionResult {
    criterion: { id: string; normativeText: string; understandingUrl: string };
    testMethod: { method: string; axeRuleIds: string[]; actRuleIds: string[] };
@@ -326,6 +330,23 @@ describe('cli wcag commands', () => {
    it('searches both corpora from one command', async () => {
       await assertSearch();
       await assertSearchSpansBothCorpora();
+   });
+   it('finds techniques and axe rules with search --kind', async () => {
+      const technique = await runCli(['search', 'G18', '--kind', 'technique', '--json']);
+      const axeRule = await runCli([
+         'search',
+         'image alt',
+         '--kind',
+         'axe-rule',
+         '--json',
+      ]);
+      const [firstTechnique] = (parseJsonOutput(technique.stdout).result as SearchResult)
+         .rows;
+      const [firstAxeRule] = (parseJsonOutput(axeRule.stdout).result as SearchResult)
+         .rows;
+
+      expect(firstTechnique).toMatchObject({ kind: 'technique', id: 'G18' });
+      expect(firstAxeRule).toMatchObject({ kind: 'axe-rule', id: 'image-alt' });
    });
    it('maps an axe rule to criteria with wcag rule', async () => {
       await assertWcagRule();

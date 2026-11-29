@@ -1,7 +1,7 @@
 import type { UnifiedSearchRow } from '@a11ied/contracts';
 
 import { getApgArtifact } from '../artifacts/apg.js';
-import { normalizeText, tokenize } from './text.js';
+import { normalizeText, scoreText, tokenize } from './text.js';
 
 /**
  * How much each APG field is worth. A title match is what a person searching for
@@ -19,9 +19,6 @@ const APG_FIELD_WEIGHTS = {
 
 type ApgField = keyof typeof APG_FIELD_WEIGHTS;
 
-const PHRASE_BONUS = 0.5;
-const TOFIX_PRECISION = 4;
-
 interface ScoredField {
    field: ApgField;
    text: string;
@@ -34,30 +31,15 @@ function scoreField(input: {
    queryTokens: string[];
    normalizedQuery: string;
 }): ScoredField | undefined {
-   if (input.value.trim().length === 0) {
+   const score = scoreText(
+      input.value,
+      { tokens: input.queryTokens, normalized: input.normalizedQuery },
+      APG_FIELD_WEIGHTS[input.field],
+   );
+   if (score === undefined) {
       return undefined;
    }
-
-   const fieldTokens = tokenize(input.value);
-   const matchedCount = input.queryTokens.filter((token) =>
-      fieldTokens.includes(token),
-   ).length;
-   const includesPhrase = normalizeText(input.value).includes(input.normalizedQuery);
-
-   if (matchedCount === 0 && !includesPhrase) {
-      return undefined;
-   }
-
-   const phraseBonus = includesPhrase ? PHRASE_BONUS : 0;
-   const raw =
-      APG_FIELD_WEIGHTS[input.field] *
-      (matchedCount / Math.max(input.queryTokens.length, 1) + phraseBonus);
-
-   return {
-      field: input.field,
-      text: input.value,
-      score: Number(raw.toFixed(TOFIX_PRECISION)),
-   };
+   return { field: input.field, text: input.value, score };
 }
 
 function best(fields: Array<ScoredField | undefined>): ScoredField | undefined {

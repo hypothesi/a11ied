@@ -30,3 +30,42 @@ export function tokenize(value: string): string[] {
       .map((token) => normalizeToken(token))
       .filter((token) => token.length > 0);
 }
+
+const PHRASE_BONUS = 0.5;
+const TOFIX_PRECISION = 4;
+
+export interface SearchQuery {
+   tokens: string[];
+   normalized: string;
+}
+
+export function createSearchQuery(query: string): SearchQuery {
+   return { tokens: tokenize(query), normalized: normalizeText(query) };
+}
+
+/**
+ * Scores one field value against a query: the share of query tokens it contains, plus a
+ * bonus when it contains the whole phrase, times the field's weight. Undefined means no
+ * match.
+ */
+export function scoreText(
+   value: string,
+   query: SearchQuery,
+   weight: number,
+): number | undefined {
+   if (value.trim().length === 0) {
+      return undefined;
+   }
+   const fieldTokens = tokenize(value);
+   const matchedCount = query.tokens.filter((token) =>
+      fieldTokens.includes(token),
+   ).length;
+   const includesPhrase = normalizeText(value).includes(query.normalized);
+
+   if (matchedCount === 0 && !includesPhrase) {
+      return undefined;
+   }
+   const phraseBonus = includesPhrase ? PHRASE_BONUS : 0;
+   const raw = weight * (matchedCount / Math.max(query.tokens.length, 1) + phraseBonus);
+   return Number(raw.toFixed(TOFIX_PRECISION));
+}
