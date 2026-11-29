@@ -17,7 +17,8 @@ import {
    runEphemeralDriverAction,
    startDriverSession,
 } from '#core';
-import { parseTimeoutMs, type DriveAutoStartOptions } from '../commands/drive-options.js';
+import type { DriveAutoStartOptions } from '../commands/drive-options.js';
+import { parseTimeoutMs } from './parse-options.js';
 import { errorLine } from './format.js';
 import {
    type CommandExecution,

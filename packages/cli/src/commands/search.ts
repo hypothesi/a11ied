@@ -1,13 +1,13 @@
 import type { Command } from 'commander';
 
-import { searchResultKindSchema, type SearchResultKind } from '#contracts';
+import { searchResultKindSchema } from '#contracts';
 
 import { TOP_LEVEL_GROUPS } from '../lib/help.js';
 import { addLookupOptions } from '../lib/options.js';
+import { parseChoiceOption, parsePositiveCountOption } from '../lib/parse-options.js';
 import { runLookupCommand } from '../lib/run-lookup.js';
 
-const DEFAULT_LIMIT = '10';
-const RADIX = 10;
+const DEFAULT_LIMIT = 10;
 
 const SEARCH_EXAMPLES = `
 Examples:
@@ -21,13 +21,6 @@ interface SearchCommandOptions {
    verbose?: boolean;
    limit: string;
    kind?: string;
-}
-
-function parseKind(value: string | undefined): SearchResultKind | undefined {
-   if (value === undefined) {
-      return undefined;
-   }
-   return searchResultKindSchema.parse(value);
 }
 
 /**
@@ -46,24 +39,29 @@ export function registerSearchCommand(program: Command): void {
          .description(
             'Search the pinned WCAG corpus and the ARIA Authoring Practices Guide, ranked, in one list.',
          )
-         .option('--limit <count>', 'Limit the number of returned rows.', DEFAULT_LIMIT)
+         .option(
+            '--limit <count>',
+            'Limit the number of returned rows.',
+            String(DEFAULT_LIMIT),
+         )
          .option(
             '--kind <kind>',
             `Only return rows of one kind: ${searchResultKindSchema.options.join(', ')}.`,
          )
          .addHelpText('after', SEARCH_EXAMPLES),
    ).action(async (query: string, options: SearchCommandOptions) => {
-      const kind = parseKind(options.kind);
       await runLookupCommand({
          family: 'search',
          subcommand: 'search',
          json: options.json,
          verbose: options.verbose,
-         buildResult: (core) =>
-            core.searchAll(query, {
-               limit: Number.parseInt(options.limit, RADIX),
+         buildResult: (core) => {
+            const kind = parseChoiceOption(searchResultKindSchema, options.kind, 'kind');
+            return core.searchAll(query, {
+               limit: parsePositiveCountOption(options.limit, 'limit') ?? DEFAULT_LIMIT,
                ...(kind === undefined ? {} : { kind }),
-            }),
+            });
+         },
          renderText: (renderers) => renderers.renderUnifiedSearchText,
       });
    });

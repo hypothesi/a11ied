@@ -14,6 +14,7 @@ import {
    parseViewport,
    type AxeScanCliOptions,
 } from './axe-scan-options.js';
+import { parseChoiceOption, parseTimeoutMs } from '../lib/parse-options.js';
 
 export interface AxeActionOptions extends AxeScanCliOptions {
    json?: boolean;
@@ -34,13 +35,6 @@ type RunAxeSelection =
    | { kind: 'criterion'; criterion: string }
    | { kind: 'level'; level: string }
    | { kind: 'rule'; ruleIds: string[] };
-
-function parseTimeoutMs(timeout: string | undefined): number | undefined {
-   if (timeout === undefined) {
-      return undefined;
-   }
-   return Number.parseInt(timeout, 10);
-}
 
 function buildScanOptions(
    core: typeof Core,
@@ -93,19 +87,8 @@ async function runAxeForSelection(args: {
    return args.core.runAxe(args.load, { ...base, ruleIds: args.selection.ruleIds });
 }
 
-function parseFailOn(core: typeof Core, failOn: string | undefined): AxeFailOnImpact {
-   if (failOn === undefined) {
-      return 'minor';
-   }
-   const parsed = axeFailOnImpactSchema.safeParse(failOn);
-   if (parsed.success) {
-      return parsed.data;
-   }
-   throw new core.CliUsageError(
-      'validation-error',
-      `--fail-on "${failOn}" is unsupported.`,
-      { field: 'failOn', value: failOn, supportedValues: axeFailOnImpactSchema.options },
-   );
+function parseFailOn(failOn: string | undefined): AxeFailOnImpact {
+   return parseChoiceOption(axeFailOnImpactSchema, failOn, 'fail-on') ?? 'minor';
 }
 
 async function resolveBaseline(
@@ -141,7 +124,7 @@ async function buildVerdict(
    const baseline = await resolveBaseline(core, result, options);
    const input: Parameters<typeof core.evaluateAxeVerdict>[0] = {
       violations: result.violations,
-      failOn: parseFailOn(core, options.failOn),
+      failOn: parseFailOn(options.failOn),
    };
    if (baseline) {
       input.baseline = baseline;

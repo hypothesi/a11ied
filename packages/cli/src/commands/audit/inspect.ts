@@ -22,6 +22,7 @@ import {
 } from '@a11ied/audit';
 import type { Command } from 'commander';
 import { CliUsageError } from '#core';
+import { parseChoiceOption, parsePositiveCountOption } from '../../lib/parse-options.js';
 import {
    renderEvents,
    renderFinding,
@@ -95,9 +96,8 @@ function registerLog(parent: Command): void {
          work: (audit) => ({
             events: listEvents(audit, {
                unitId: options.unit,
-               limit: options.limit
-                  ? Number.parseInt(options.limit, 10)
-                  : DEFAULT_LOG_LIMIT,
+               limit:
+                  parsePositiveCountOption(options.limit, 'limit') ?? DEFAULT_LOG_LIMIT,
             }),
          }),
          text: (result) => renderEvents(result.events).join('\n'),
@@ -125,7 +125,7 @@ function buildEdit(options: UpdateOptions): FindingEdit {
       edit.title = options.title;
    }
    if (options.severity !== undefined) {
-      edit.severity = severitySchema.parse(options.severity);
+      edit.severity = parseChoiceOption(severitySchema, options.severity, 'severity');
    }
    if (options.description !== undefined) {
       edit.description = options.description;

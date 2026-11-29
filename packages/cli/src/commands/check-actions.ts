@@ -1,6 +1,7 @@
 import { cliExitCodes, wcagLevelSchema, type AxeVerdict } from '#contracts';
 import type * as Core from '#core';
 import type { PageCheck } from '#core';
+import { parseChoiceOption, parseTimeoutMs } from '../lib/parse-options.js';
 
 export interface CheckActionOptions {
    json?: boolean;
@@ -15,13 +16,6 @@ export interface CheckActionOptions {
    baseline?: string;
    updateBaseline?: boolean;
    storageState?: string;
-}
-
-function parseTimeoutMs(timeout: string | undefined): number | undefined {
-   if (timeout === undefined) {
-      return undefined;
-   }
-   return Number.parseInt(timeout, 10);
 }
 
 async function resolveBaseline(
@@ -49,9 +43,9 @@ async function buildVerdict(
    options: CheckActionOptions,
 ): Promise<AxeVerdict> {
    const { axeFailOnImpactSchema } = await import('#contracts');
-   const failOn = options.failOn
-      ? axeFailOnImpactSchema.parse(options.failOn)
-      : core.DEFAULT_FAIL_ON_IMPACT;
+   const failOn =
+      parseChoiceOption(axeFailOnImpactSchema, options.failOn, 'fail-on') ??
+      core.DEFAULT_FAIL_ON_IMPACT;
    const baseline = await resolveBaseline(core, report, options);
 
    return core.evaluateAxeVerdict({
@@ -92,7 +86,7 @@ export async function runCheck(
       metadata: resolved.metadata,
       userHints: resolved.userHints,
       wcagVersion: options.wcag,
-      ...(options.level ? { level: wcagLevelSchema.parse(options.level) } : {}),
+      level: parseChoiceOption(wcagLevelSchema, options.level, 'level'),
       timeoutMs: parseTimeoutMs(options.timeout),
       waitFor: options.waitFor,
       click: options.click,

@@ -12,10 +12,9 @@ import { addJsonOption, addVerboseOption } from '../lib/options.js';
 import {
    addDriveActionOptions,
    DRIVE_GROUPS,
-   parseCountOption,
-   parseTimeoutMs,
    type DriveActionOptions,
 } from './drive-options.js';
+import { parseCountOption, parseTimeoutMs } from '../lib/parse-options.js';
 
 interface WaitOptions {
    json?: boolean;

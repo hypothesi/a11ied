@@ -26,6 +26,7 @@ import {
    type AuditBaseOptions,
 } from './run.js';
 import { table } from '../../lib/format.js';
+import { parseChoiceOption } from '../../lib/parse-options.js';
 import { renderPages } from './render.js';
 
 const DEFAULT_MAX_PAGES = 50;
@@ -94,10 +95,12 @@ function initAudit(
       target,
       name: options.name,
       id: options.id,
-      platform: options.platform ? platformSchema.parse(options.platform) : undefined,
-      level: options.level
-         ? conformanceLevelSchema.parse(options.level.toUpperCase())
-         : undefined,
+      platform: parseChoiceOption(platformSchema, options.platform, 'platform'),
+      level: parseChoiceOption(
+         conformanceLevelSchema,
+         options.level?.toUpperCase(),
+         'level',
+      ),
       wcagVersion: options.wcag,
       criteria: splitList(options.criteria),
       passes: splitList(options.passes),
@@ -218,7 +221,7 @@ function addPageFromOptions(
    const page = addPage(audit, {
       locator,
       name: options.name,
-      kind: options.kind ? pageKindSchema.parse(options.kind) : undefined,
+      kind: parseChoiceOption(pageKindSchema, options.kind, 'kind'),
       notes: options.notes,
       group: options.group,
       passes: splitList(options.passes),

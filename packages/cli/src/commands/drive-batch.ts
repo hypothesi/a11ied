@@ -7,9 +7,9 @@ import type { CommandExecution } from '../lib/helpers.js';
 import {
    addDriveActionOptions,
    DRIVE_GROUPS,
-   parseTimeoutMs,
    type DriveActionOptions,
 } from './drive-options.js';
+import { parseTimeoutMs } from '../lib/parse-options.js';
 
 interface BatchOptions extends DriveActionOptions {
    continue?: boolean;

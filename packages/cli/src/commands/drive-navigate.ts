@@ -8,9 +8,9 @@ import { CliUsageError, getNavigationKindEntry } from '#core';
 import {
    addDriveNavigationOptions,
    DRIVE_GROUPS,
-   parseCountOption,
    type DriveActionOptions,
 } from './drive-options.js';
+import { parseCountOption } from '../lib/parse-options.js';
 
 interface NavigateOptions extends DriveActionOptions {
    level?: string;

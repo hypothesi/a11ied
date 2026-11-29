@@ -5,9 +5,9 @@ import { addPhraseOption } from '../lib/options.js';
 import {
    addDriveActionOptions,
    DRIVE_GROUPS,
-   parseCountOption,
    type DriveActionOptions,
 } from './drive-options.js';
+import { parseCountOption } from '../lib/parse-options.js';
 
 const DEFAULT_LINES_COUNT = 10,
    DEFAULT_POLL_INTERVAL_MS = 250,

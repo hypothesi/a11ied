@@ -6,6 +6,7 @@ import {
    addStorageStateOption,
    addWaitForOption,
 } from '../lib/options.js';
+import { parsePositiveNumberOption, parseTimeoutMs } from '../lib/parse-options.js';
 
 interface CaptureOptions {
    json?: boolean;
@@ -124,7 +125,7 @@ export function registerCaptureCommand(program: Command): void {
             const result = await core.capturePage(url, {
                out: options.out,
                viewport: options.viewport,
-               zoom: options.zoom ? Number.parseFloat(options.zoom) : undefined,
+               zoom: parsePositiveNumberOption(options.zoom, 'zoom'),
                textSpacing: options.textSpacing,
                click: options.click,
                press: options.press,
@@ -133,9 +134,7 @@ export function registerCaptureCommand(program: Command): void {
                fullPage: options.fullPage,
                waitFor: options.waitFor,
                storageStatePath: options.storageState,
-               timeoutMs: options.timeout
-                  ? Number.parseInt(options.timeout, 10)
-                  : undefined,
+               timeoutMs: parseTimeoutMs(options.timeout),
             });
             rendered = renderCapture(result);
             return { result: { ...result } };

@@ -1,4 +1,5 @@
 import type { ResolveDocumentTargetInput } from '#core';
+import { parseTimeoutMs } from './parse-options.js';
 
 export interface CliTargetInputOptions {
    url?: string;
@@ -38,8 +39,9 @@ export function buildPageTargetInput(
    if (target !== undefined) {
       input.target = target;
    }
-   if (options.timeout !== undefined) {
-      input.timeoutMs = Number.parseInt(options.timeout, 10);
+   const timeoutMs = parseTimeoutMs(options.timeout);
+   if (timeoutMs !== undefined) {
+      input.timeoutMs = timeoutMs;
    }
    return input;
 }

@@ -1,4 +1,5 @@
 import type { AriaTreeNode } from '#core';
+import { parseTimeoutMs } from '../lib/parse-options.js';
 
 export interface TreeActionOptions {
    json?: boolean;
@@ -9,13 +10,6 @@ export interface TreeActionOptions {
    role?: string;
    name?: string;
    click?: string;
-}
-
-function parseTimeoutMs(timeout: string | undefined): number | undefined {
-   if (timeout === undefined) {
-      return undefined;
-   }
-   return Number.parseInt(timeout, 10);
 }
 
 function buildTreeFilter(

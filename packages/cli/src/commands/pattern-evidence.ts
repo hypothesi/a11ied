@@ -3,6 +3,7 @@ import type { Command } from 'commander';
 import { evidenceModeSchema, evidenceOutcomeSchema } from '#contracts';
 
 import { addJsonOption, addVerboseOption } from '../lib/options.js';
+import { parseChoiceOption } from '../lib/parse-options.js';
 
 interface PatternRecordOptions {
    json?: boolean;
@@ -134,16 +135,17 @@ function registerRecordCommand(patternCommand: Command): void {
                   subject: await resolveSubject(target),
                   exampleId: options.pattern ?? '',
                   rowKey: options.row ?? '',
-                  outcome: evidenceOutcomeSchema.parse(options.outcome),
+                  outcome: parseChoiceOption(
+                     evidenceOutcomeSchema,
+                     options.outcome ?? '',
+                     'outcome',
+                  ),
                   subjectHash: await hashWidget(
                      target,
                      options.selector ?? 'body',
                      options.click,
                   ),
-                  mode:
-                     options.mode === undefined
-                        ? undefined
-                        : evidenceModeSchema.parse(options.mode),
+                  mode: parseChoiceOption(evidenceModeSchema, options.mode, 'mode'),
                   note: options.note,
                   pointer: options.selector,
                   assertedBy: options.by,

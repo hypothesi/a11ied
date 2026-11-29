@@ -7,7 +7,8 @@ import {
 import type { CommandExecution } from '../lib/helpers.js';
 import { addScreenReaderOption } from '../lib/options.js';
 import { parseMaxOption } from './drive-loops.js';
-import { addDriveActionOptions, DRIVE_GROUPS, parseTimeoutMs } from './drive-options.js';
+import { addDriveActionOptions, DRIVE_GROUPS } from './drive-options.js';
+import { parseTimeoutMs } from '../lib/parse-options.js';
 import { executeOpenAction } from './drive-session.js';
 import { executeStartAction, type StartActionOptions } from './drive-start.js';
 

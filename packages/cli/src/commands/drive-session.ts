@@ -5,9 +5,9 @@ import type { CommandExecution } from '../lib/helpers.js';
 import {
    addDriveActionOptions,
    DRIVE_GROUPS,
-   parseTimeoutMs,
    type DriveActionOptions,
 } from './drive-options.js';
+import { parseTimeoutMs } from '../lib/parse-options.js';
 
 /** Page targets are limited to http(s) URLs until the shared target resolver lands. */
 export function assertHttpUrl(url: string | undefined): void {

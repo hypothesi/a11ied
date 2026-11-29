@@ -9,7 +9,8 @@ import {
    addTimeoutOption,
    addVerboseOption,
 } from '../lib/options.js';
-import { DRIVE_GROUPS, parseCountOption, parseTimeoutMs } from './drive-options.js';
+import { DRIVE_GROUPS } from './drive-options.js';
+import { parseCountOption, parseTimeoutMs } from '../lib/parse-options.js';
 import { assertHttpUrl } from './drive-session.js';
 
 export interface StartActionOptions {

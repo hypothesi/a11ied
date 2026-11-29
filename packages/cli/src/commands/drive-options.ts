@@ -1,5 +1,4 @@
 import type { Command } from 'commander';
-import { CliUsageError } from '#core';
 import {
    SR_GROUP_HEADINGS,
    getSrCliVerbGroupHeading,
@@ -63,41 +62,4 @@ export function addDriveAutoStartOptions(command: Command): Command {
          'Run one action in a temporary session and tear it down immediately.',
       ),
    );
-}
-
-/** Parses --timeout into milliseconds, rejecting anything that is not a positive integer. */
-export function parseTimeoutMs(value: string | undefined): number | undefined {
-   if (value === undefined) {
-      return undefined;
-   }
-   const parsed = Number(value);
-   if (!Number.isInteger(parsed) || parsed <= 0) {
-      throw new CliUsageError(
-         'validation-error',
-         '--timeout must be a positive whole number of milliseconds.',
-         {
-            field: 'timeout',
-            value,
-         },
-      );
-   }
-   return parsed;
-}
-
-/** Parses a non-negative whole number option such as --tail or --idle-timeout. */
-export function parseCountOption(
-   value: string | undefined,
-   field: string,
-): number | undefined {
-   if (value === undefined) {
-      return undefined;
-   }
-   const parsed = Number(value);
-   if (!Number.isInteger(parsed) || parsed < 0) {
-      throw new CliUsageError('validation-error', `--${field} must be a whole number.`, {
-         field,
-         value,
-      });
-   }
-   return parsed;
 }

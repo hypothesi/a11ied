@@ -3,10 +3,9 @@ import type { CommandExecution } from '../lib/helpers.js';
 import {
    addDriveActionOptions,
    DRIVE_GROUPS,
-   parseCountOption,
-   parseTimeoutMs,
    type DriveActionOptions,
 } from './drive-options.js';
+import { parseCountOption, parseTimeoutMs } from '../lib/parse-options.js';
 
 interface TranscriptActionOptions extends DriveActionOptions {
    since?: string;
@@ -37,8 +36,7 @@ async function executeTranscriptAction(
          payload: {
             since: options.since,
             tail: parseCountOption(options.tail, 'tail'),
-            afterIndex:
-               options.afterIndex === undefined ? undefined : Number(options.afterIndex),
+            afterIndex: parseCountOption(options.afterIndex, 'after-index'),
             limit: parseCountOption(options.limit, 'limit'),
          },
       },

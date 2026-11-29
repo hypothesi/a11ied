@@ -16,9 +16,9 @@ import {
    addDriveActionOptions,
    addDriveNavigationOptions,
    DRIVE_GROUPS,
-   parseCountOption,
    type DriveActionOptions,
 } from './drive-options.js';
+import { parseCountOption } from '../lib/parse-options.js';
 
 interface LoopOptions extends DriveActionOptions {
    max?: string;
