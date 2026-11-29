@@ -80,7 +80,7 @@ const summaryText = summary.replaceAll(/<[^>]+>/g, '').replaceAll(/\s+/g, ' ').t
 const description = metaDescription ?? getMetaDescription(summaryText);
 const siteURL = new URL(import.meta.env.BASE_URL.replace(/\/*$/, '/'), Astro.site).href;
 const pageURL = new URL(Astro.url.pathname.replace(/\/*$/, '/'), Astro.site).href;
-// A section has no page of its own, so its breadcrumb points at the section's first page.
+// A section has no page of its own, so its breadcrumb links to the section's first page.
 const sectionPath = activeSection?.links[0]?.href.replace(/^\//, '');
 const sectionURL = sectionPath === undefined ? undefined : `${siteURL}${sectionPath}/`;
 const breadcrumbs = [
