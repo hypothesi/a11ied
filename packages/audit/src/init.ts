@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { addEvent, createAudit, type Audit, type OpenAuditOptions } from './db.js';
 import type { ConformanceLevel, Platform } from './schema.js';
+import { plural } from './report/wording.js';
 import { resolveScopeCriteria } from './scope.js';
 import { resolveAuditsRoot, slugify } from './workspace.js';
 
@@ -59,7 +60,7 @@ export function startAudit(
    addEvent(audit, {
       actor: 'lead',
       type: 'audit-created',
-      message: `Created audit ${id}: ${String(criteria.length)} criteria, WCAG ${wcagVersion} ${level}`,
+      message: `Created audit ${id}: ${plural(criteria.length, 'criterion', 'criteria')}, WCAG ${wcagVersion} ${level}`,
    });
    return audit;
 }

@@ -7,6 +7,7 @@ import { getCriterionInfo, type CriterionInfo } from './scope.js';
 import { listSignals } from './signals.js';
 import { getStateInventory } from './states.js';
 import { listPriorResults, type PriorResult } from './reopen.js';
+import { plural } from './report/wording.js';
 import { getPage, listActivePages, SITE_PAGE_ID } from './pages.js';
 
 const WCAG2MOBILE_URL = 'https://www.w3.org/TR/wcag2mobile-22/';
@@ -204,7 +205,7 @@ function renderKnownFindings(packet: WorkPacket): string[] {
                ? 'not on this page'
                : `ON THIS PAGE at ${finding.locationHere}`;
          const wording = finding.needsDescription ? ' SCANNER WORDING' : '';
-         return `- ${finding.id} [${finding.criterion}, ${finding.severity}, ${finding.source}] ${finding.title} (${here}; ${String(finding.otherPages)} other page(s))${wording}`;
+         return `- ${finding.id} [${finding.criterion}, ${finding.severity}, ${finding.source}] ${finding.title} (${here}; ${plural(finding.otherPages, 'other page', 'other pages')})${wording}`;
       }),
    ];
 }

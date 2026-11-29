@@ -23,6 +23,7 @@ import {
    type Unit,
 } from './schema.js';
 import { SITE_PAGE_ID } from './pages.js';
+import { plural } from './report/wording.js';
 import { checkStates, storeStates } from './states.js';
 import { assertHeldBy, getUnit } from './units.js';
 
@@ -416,7 +417,7 @@ function summarize({ unit, submission }: SubmitContext): string {
       .map(([outcome, count]) => `${String(count)} ${outcome}`)
       .join(', ');
    const suffix = submission.summary === '' ? '' : ` - ${submission.summary}`;
-   return `Finished ${unit.id}: ${tally}; ${String(submission.findings.length)} finding(s)${suffix}`;
+   return `Finished ${unit.id}: ${tally}; ${plural(submission.findings.length, 'finding', 'findings')}${suffix}`;
 }
 
 /**
@@ -458,7 +459,7 @@ export function submitUnit(
       if (problems.length > 0) {
          throw new AuditError(
             'submission-rejected',
-            `Nothing was saved. Fix ${String(problems.length)} problem(s) and submit ${unit.id} again.`,
+            `Nothing was saved. Fix ${plural(problems.length, 'problem', 'problems')} and submit ${unit.id} again.`,
             problems,
          );
       }
