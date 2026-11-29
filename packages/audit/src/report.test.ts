@@ -100,14 +100,21 @@ describe('audit report', () => {
       blockUnit(audit, { unitId: unit?.id ?? '', actor: 'w1', reason: 'Needs a login.' });
 
       const report = buildAuditReport(audit);
-      const reasons = report.gaps.map((gap) => gap.reason).join('\n');
+      const markdown = renderMarkdownReport(report);
+      const unfinished = markdown.slice(
+         markdown.indexOf('### Work not finished'),
+         markdown.indexOf('### Criteria no page covers'),
+      );
 
       expect(report.final).toBe(false);
       expect(report.verdict).toBe('incomplete');
-      expect(reasons).toContain('was blocked: Needs a login.');
-      expect(reasons).toContain('1 test pass has not been completed: keyboard.');
-      expect(reasons).toContain('Needs at least two pages or screens');
-      expect(renderMarkdownReport(report)).toContain('Interim');
+      expect(markdown).toContain('Interim');
+      expect(markdown).toContain('| 3 | 0 | 0 | 0 | 1 | 2 |');
+      expect(unfinished).toContain('was blocked: Needs a login.');
+      expect(unfinished).toContain('1 test pass has not been completed: keyboard.');
+      expect(markdown.slice(markdown.indexOf('### Criteria no page covers'))).toContain(
+         '3.2.3, All pages and screens: Needs at least two pages or screens',
+      );
    });
 
    it('writes a self-contained HTML file with escaped text and embedded screenshots', () => {

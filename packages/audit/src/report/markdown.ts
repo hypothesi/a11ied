@@ -6,11 +6,15 @@ import {
    formatDate,
    METHOD_PARAGRAPHS,
    SEVERITY_LABELS,
-   STANDING_LABELS,
+   REPORT_STANDING_LABELS,
+   countUndecided,
    describeCriteria,
+   describeGapPlace,
    describeSource,
    groupExclusions,
+   groupGaps,
    type ExclusionGroup,
+   type GapGroup,
 } from './wording.js';
 
 function cell(text: string): string {
@@ -19,14 +23,15 @@ function cell(text: string): string {
 
 function renderSummaryTable(report: AuditReport): string[] {
    const { findings, criteria } = report.status;
+   const { notVerified, notFinished } = countUndecided(report);
    return [
       '| Findings | Critical | Serious | Moderate | Minor |',
       '| --- | --- | --- | --- | --- |',
       `| ${String(findings.total)} | ${String(findings.critical)} | ${String(findings.serious)} | ${String(findings.moderate)} | ${String(findings.minor)} |`,
       '',
-      '| Criteria | Fail | Pass | Not applicable | Not verified or unfinished |',
-      '| --- | --- | --- | --- | --- |',
-      `| ${String(criteria.total)} | ${String(criteria.fail)} | ${String(criteria.pass)} | ${String(criteria['not-applicable'])} | ${String(criteria['cannot-tell'] + criteria.pending + criteria['not-evaluated'])} |`,
+      '| Criteria | Fail | Pass | Not applicable | Not verified | Not finished |',
+      '| --- | --- | --- | --- | --- | --- |',
+      `| ${String(criteria.total)} | ${String(criteria.fail)} | ${String(criteria.pass)} | ${String(criteria['not-applicable'])} | ${String(notVerified)} | ${String(notFinished)} |`,
    ];
 }
 
@@ -83,23 +88,27 @@ function renderCriteria(report: AuditReport): string[] {
       '| --- | --- | --- | --- |',
       ...report.criteria.map(
          (criterion) =>
-            `| ${criterion.info.id} ${cell(criterion.info.title)} | ${criterion.info.level} | ${STANDING_LABELS[criterion.standing]} | ${criterion.findingIds.join(', ')} |`,
+            `| ${criterion.info.id} ${cell(criterion.info.title)} | ${criterion.info.level} | ${REPORT_STANDING_LABELS[criterion.standing]} | ${criterion.findingIds.join(', ')} |`,
       ),
    ];
 }
 
+function renderGapGroup(group: GapGroup): string[] {
+   const items = group.gaps.map((gap) => `* ${describeGapPlace(gap)}: ${gap.reason}`);
+   return [`### ${group.title}`, '', group.intro, '', ...items, ''];
+}
+
 function renderGaps(report: AuditReport): string[] {
-   if (report.gaps.length === 0) {
+   const groups = groupGaps(report);
+   if (groups.length === 0) {
       return [];
    }
    return [
       '## Not verified',
       '',
-      ...report.gaps.map((gap) => {
-         const criterion = gap.criterion === undefined ? '' : `${gap.criterion}, `;
-         return `* ${criterion}${gap.pageName}: ${gap.reason}`;
-      }),
+      'These checks have no result. They are not passes.',
       '',
+      ...groups.flatMap((group) => renderGapGroup(group)),
    ];
 }
 

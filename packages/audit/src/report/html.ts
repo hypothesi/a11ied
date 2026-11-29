@@ -9,10 +9,13 @@ import {
    METHOD_PARAGRAPHS,
    SEVERITY_LABELS,
    SEVERITY_MEANINGS,
-   STANDING_LABELS,
+   REPORT_STANDING_LABELS,
+   countUndecided,
    describeCriteria,
+   describeGapPlace,
    describeSource,
    groupExclusions,
+   groupGaps,
 } from './wording.js';
 import { SEVERITY_ORDER } from '../findings.js';
 
@@ -98,7 +101,7 @@ function tile(count: number, label: string, kind: string): string {
 
 function renderSummary(report: AuditReport): string {
    const { findings, criteria } = report.status;
-   const open = criteria['cannot-tell'] + criteria.pending + criteria['not-evaluated'];
+   const { notVerified, notFinished } = countUndecided(report);
    return [
       '<section aria-labelledby="summary"><h2 id="summary">Summary</h2>',
       `<p class="report-verdict report-verdict--${report.verdict}">${escapeHtml(describeVerdict(report))}</p>`,
@@ -110,7 +113,8 @@ function renderSummary(report: AuditReport): string {
       tile(criteria.fail, 'Fail', 'fail'),
       tile(criteria.pass, 'Pass', 'pass'),
       tile(criteria['not-applicable'], 'Not applicable', 'not-applicable'),
-      tile(open, 'Not verified or unfinished', 'cannot-tell'),
+      tile(notVerified, 'Not verified', 'cannot-tell'),
+      tile(notFinished, 'Not finished', 'pending'),
       '</ul></section>',
    ].join('');
 }
@@ -200,7 +204,7 @@ function renderCriterionRow(criterion: ReportCriterion): string {
    const links = criterion.findingIds
       .map((id) => `<a href="#${id}">${id}</a>`)
       .join(', ');
-   return `<tr><th scope="row"><a href="${escapeHtml(criterion.info.url)}">${escapeHtml(`${criterion.info.id} ${criterion.info.title}`)}</a></th><td>${criterion.info.level}</td><td>${badge(criterion.standing, STANDING_LABELS[criterion.standing])}</td><td>${links}</td></tr>`;
+   return `<tr><th scope="row"><a href="${escapeHtml(criterion.info.url)}">${escapeHtml(`${criterion.info.id} ${criterion.info.title}`)}</a></th><td>${criterion.info.level}</td><td>${badge(criterion.standing, REPORT_STANDING_LABELS[criterion.standing])}</td><td>${links}</td></tr>`;
 }
 
 function renderCriteria(report: AuditReport): string {
@@ -211,16 +215,20 @@ function renderCriteria(report: AuditReport): string {
 }
 
 function renderGaps(report: AuditReport): string {
-   if (report.gaps.length === 0) {
+   const groups = groupGaps(report);
+   if (groups.length === 0) {
       return '';
    }
-   const items = report.gaps
-      .map((gap) => {
-         const criterion = gap.criterion === undefined ? '' : `${gap.criterion}, `;
-         return `<li><strong>${escapeHtml(`${criterion}${gap.pageName}`)}:</strong> ${escapeHtml(gap.reason)}</li>`;
-      })
-      .join('');
-   return `<section aria-labelledby="gaps"><h2 id="gaps">Not verified</h2><p>These checks could not be completed. They are not passes.</p><ul>${items}</ul></section>`;
+   const blocks = groups.map((group) => {
+      const items = group.gaps
+         .map(
+            (gap) =>
+               `<li><strong>${escapeHtml(describeGapPlace(gap))}:</strong> ${escapeHtml(gap.reason)}</li>`,
+         )
+         .join('');
+      return `<h3>${escapeHtml(group.title)}</h3><p>${escapeHtml(group.intro)}</p><ul>${items}</ul>`;
+   });
+   return `<section aria-labelledby="gaps"><h2 id="gaps">Not verified</h2><p>These checks have no result. They are not passes.</p>${blocks.join('')}</section>`;
 }
 
 /**
@@ -250,7 +258,7 @@ function renderCheckNotes(report: AuditReport): string {
                   )
                   .map(
                      (outcome) =>
-                        `<tr><th scope="row">${escapeHtml(`${criterion.info.id} ${criterion.info.title}`)}</th><td>${badge(outcome.outcome, STANDING_LABELS[outcome.outcome])}</td><td>${renderReason(outcome, criterion)}</td></tr>`,
+                        `<tr><th scope="row">${escapeHtml(`${criterion.info.id} ${criterion.info.title}`)}</th><td>${badge(outcome.outcome, REPORT_STANDING_LABELS[outcome.outcome])}</td><td>${renderReason(outcome, criterion)}</td></tr>`,
                   ),
             )
             .join('');

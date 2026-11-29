@@ -58,8 +58,22 @@ export interface ReportCriterion {
    outcomes: PageOutcome[];
 }
 
+/**
+ * Why something is missing from the results: a limit of the testing as a whole, a check
+ * an auditor could not complete, a state left untested, work that was blocked or not yet
+ * done, or a criterion no page in the audit covers.
+ */
+export type ReportGapKind =
+   | 'limitation'
+   | 'cannot-tell'
+   | 'untested-state'
+   | 'blocked'
+   | 'unfinished'
+   | 'not-covered';
+
 /** Something the audit could not establish, and why. */
 export interface ReportGap {
+   kind: ReportGapKind;
    criterion: string | undefined;
    pageId: string;
    pageName: string;
@@ -89,6 +103,9 @@ export interface AuditReport {
    pages: ReportPage[];
    excluded: AuditPage[];
 }
+
+const WHOLE_AUDIT = 'All pages and screens';
+const WHOLE_AUDIT_ID = 'audit';
 
 /**
  * States how a finding fails one criterion. An automated finding nobody has described yet
@@ -154,6 +171,7 @@ function listGaps(
       criterion.outcomes
          .filter((outcome) => outcome.outcome === 'cannot-tell')
          .map((outcome) => ({
+            kind: 'cannot-tell' as const,
             criterion: criterion.info.id,
             pageId: outcome.pageId,
             pageName: names.get(outcome.pageId) ?? outcome.pageId,
@@ -163,6 +181,7 @@ function listGaps(
    const blocked = units
       .filter((unit) => unit.status === 'blocked')
       .map((unit) => ({
+         kind: 'blocked' as const,
          criterion: undefined,
          pageId: unit.pageId,
          pageName: names.get(unit.pageId) ?? unit.pageId,
@@ -177,6 +196,7 @@ function listGaps(
          .filter((unit) => unit.pageId === pageId)
          .map((unit) => unit.pass);
       return {
+         kind: 'unfinished' as const,
          criterion: undefined,
          pageId,
          pageName: names.get(pageId) ?? pageId,
@@ -186,9 +206,10 @@ function listGaps(
    const uncovered = criteria
       .filter((criterion) => criterion.standing === 'not-evaluated')
       .map((criterion) => ({
+         kind: 'not-covered' as const,
          criterion: criterion.info.id,
-         pageId: '',
-         pageName: 'Whole audit',
+         pageId: WHOLE_AUDIT_ID,
+         pageName: WHOLE_AUDIT,
          reason:
             getTestPass(criterion.info.pass)?.scope === 'site'
                ? 'Needs at least two pages or screens to compare; this audit covers one.'
@@ -216,6 +237,7 @@ function listUntestedStateGaps(
       seen.add(key);
       return [
          {
+            kind: 'untested-state' as const,
             criterion: undefined,
             pageId: state.pageId,
             pageName: names.get(state.pageId) ?? state.pageId,
@@ -263,18 +285,17 @@ function resolveVerdict(status: AuditStatus): ReportVerdict {
    return undecided > 0 || status.phase !== 'complete' ? 'incomplete' : 'no-failures';
 }
 
-/** Collects everything a report shows into one plain structure. */
-const WHOLE_AUDIT = 'All pages and screens';
-
 function listLimitationGaps(audit: Audit): ReportGap[] {
    return listLimitations(audit).map((limitation) => ({
+      kind: 'limitation' as const,
       criterion: limitation.criterion,
-      pageId: 'audit',
+      pageId: WHOLE_AUDIT_ID,
       pageName: WHOLE_AUDIT,
       reason: limitation.text,
    }));
 }
 
+/** Collects everything a report shows into one plain structure. */
 export function buildAuditReport(audit: Audit): AuditReport {
    const config = getConfig(audit);
    const all = listPages(audit);

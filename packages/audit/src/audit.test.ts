@@ -581,6 +581,7 @@ describe('audit-wide limitations', () => {
 
       expect(buildAuditReport(store).gaps).toEqual([
          {
+            kind: 'limitation',
             criterion: '2.4.7',
             pageId: 'audit',
             pageName: 'All pages and screens',
@@ -596,7 +597,7 @@ describe('audit-wide limitations', () => {
 
       removeLimitation(store, { position: 1 });
       const auditWide = buildAuditReport(store).gaps.filter(
-         (gap) => gap.pageId === 'audit',
+         (gap) => gap.kind === 'limitation',
       );
 
       expect(auditWide.map((gap) => gap.reason)).toEqual(['No physical device.']);

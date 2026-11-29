@@ -191,7 +191,8 @@ p {
 }
 
 .report-tile--moderate,
-.report-tile--cannot-tell {
+.report-tile--cannot-tell,
+.report-tile--pending {
    --a1-report-tile-color: var(--a1-report-moderate-color);
 }
 

@@ -1,6 +1,6 @@
 import type { Finding, Severity } from '../schema.js';
 import type { CriterionStanding } from '../status.js';
-import type { AuditReport, ReportFinding } from './model.js';
+import type { AuditReport, ReportFinding, ReportGap, ReportGapKind } from './model.js';
 
 const DATE_LENGTH = 10;
 
@@ -11,6 +11,15 @@ export const STANDING_LABELS: Readonly<Record<CriterionStanding, string>> = {
    'cannot-tell': 'Not verified',
    pending: 'In progress',
    'not-evaluated': 'Not evaluated',
+};
+
+/**
+ * A report is a fixed copy read later, often after work has stopped, so a criterion with
+ * work left is labeled "Not finished" rather than "In progress".
+ */
+export const REPORT_STANDING_LABELS: Readonly<Record<CriterionStanding, string>> = {
+   ...STANDING_LABELS,
+   pending: 'Not finished',
 };
 
 export const SEVERITY_LABELS: Readonly<Record<Severity, string>> = {
@@ -99,4 +108,68 @@ export function describeCriteria(finding: ReportFinding): string {
          ? ''
          : `, also ${finding.alsoFails.map((each) => each.id).join(', ')}`;
    return `${finding.criterion.id} ${finding.criterion.title}${also}`;
+}
+
+/** How many criteria the audit could not decide, kept apart from those with work left. */
+export function countUndecided(report: AuditReport): {
+   notVerified: number;
+   notFinished: number;
+} {
+   const { criteria } = report.status;
+   return {
+      notVerified: criteria['cannot-tell'] + criteria['not-evaluated'],
+      notFinished: criteria.pending,
+   };
+}
+
+export interface GapGroup {
+   title: string;
+   intro: string;
+   gaps: ReportGap[];
+}
+
+/**
+ * Limits of the testing, checks that could not be done, and work not yet done call for
+ * different action from the client, so the report lists them apart.
+ */
+const GAP_GROUPS: readonly {
+   title: string;
+   intro: string;
+   kinds: readonly ReportGapKind[];
+}[] = [
+   {
+      title: 'Limits of the testing',
+      intro: 'Tools or access the audit did not have. Results for a criterion named here were decided without them.',
+      kinds: ['limitation'],
+   },
+   {
+      title: 'Checks that could not be completed',
+      intro: 'The auditor tried these checks and could not decide them, for the reason given.',
+      kinds: ['cannot-tell', 'untested-state'],
+   },
+   {
+      title: 'Work not finished',
+      intro: 'These checks were blocked or have not been run yet.',
+      kinds: ['blocked', 'unfinished'],
+   },
+   {
+      title: 'Criteria no page covers',
+      intro: 'No page or screen in the audit was tested for these criteria.',
+      kinds: ['not-covered'],
+   },
+];
+
+export function groupGaps(report: AuditReport): GapGroup[] {
+   return GAP_GROUPS.map(({ title, intro, kinds }) => ({
+      title,
+      intro,
+      gaps: report.gaps.filter((gap) => kinds.includes(gap.kind)),
+   })).filter((group) => group.gaps.length > 0);
+}
+
+/** Where a gap applies, such as "1.2.1, Help center", for the start of its line. */
+export function describeGapPlace(gap: ReportGap): string {
+   return gap.criterion === undefined
+      ? gap.pageName
+      : `${gap.criterion}, ${gap.pageName}`;
 }
