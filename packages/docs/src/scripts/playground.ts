@@ -222,7 +222,6 @@ function renderRow(parts: Parts, entry: LogEntry, position: number): void {
       tag.hidden = false;
    }
    parts.log.append(row);
-   parts.log.scrollTop = parts.log.scrollHeight;
 }
 
 /** The log in the form a11ied's runner grades, and where the activation falls in it. */
@@ -319,6 +318,8 @@ function addEntries(parts: Parts, entries: readonly LogEntry[]): void {
          state.entries.filter((each) => each.kind !== 'mark').length,
       );
    }
+   // Reading scrollHeight forces a layout, so it is read once, after every row is added.
+   parts.log.scrollTop = parts.log.scrollHeight;
    renderPanels(parts);
    renderChecks(parts);
 }
@@ -329,11 +330,12 @@ function showCursor(parts: Parts, box: CursorBox | undefined): void {
       parts.cursor.hidden = true;
       return;
    }
-   const widest = parts.frame.clientWidth - CURSOR_BORDER - CURSOR_BORDER;
+   const left = Math.max(box.left - CURSOR_BORDER, 0),
+      top = Math.max(box.top - CURSOR_BORDER, 0),
+      widest = parts.frame.clientWidth - CURSOR_BORDER - CURSOR_BORDER;
 
    parts.cursor.hidden = false;
-   parts.cursor.style.left = `${String(Math.max(box.left - CURSOR_BORDER, 0))}px`;
-   parts.cursor.style.top = `${String(Math.max(box.top - CURSOR_BORDER, 0))}px`;
+   parts.cursor.style.transform = `translate(${String(left)}px, ${String(top)}px)`;
    parts.cursor.style.width = `${String(Math.min(box.width, widest))}px`;
    parts.cursor.style.height = `${String(box.height)}px`;
 }

@@ -393,9 +393,9 @@ function getShortTitle(title: string): string {
    .ws-blocked[hidden] { display: none; }
    .ws-blocked p { max-width: 38rem; margin: 0; }
    .ws-frame-wrap { position: relative; flex: 1; min-height: 0; }
-   .ws-frame { display: block; width: 100%; height: 100%; background: #ffffff; border: 0; }
-   /* Drawn over the frame from outside, so the test case itself is never changed. */
-   .ws-cursor { position: absolute; z-index: 2; border: 3px solid var(--red); border-radius: 3px; box-shadow: 0 0 0 3px color-mix(in oklch, var(--yellow) 70%, transparent); pointer-events: none; transition: all 120ms ease-out; }
+   .ws-frame { display: block; width: 100%; height: 100%; background: #ffffff; border: 0; }   /* Drawn over the frame from outside, so the test case itself is never changed. */
+   /* Moved with transform, the only property it animates, so a move needs no layout. */
+   .ws-cursor { position: absolute; top: 0; left: 0; z-index: 2; border: 3px solid var(--red); border-radius: 3px; box-shadow: 0 0 0 3px color-mix(in oklch, var(--yellow) 70%, transparent); pointer-events: none; transition: transform 120ms ease-out; }
    .ws-cursor[hidden] { display: none; }
    /* Two things to open when you want them. Closed, they are one line each. */
    .ws-extras { display: grid; gap: 0; overflow-y: auto; max-height: 45%; padding: var(--sm) var(--md) var(--md); }
