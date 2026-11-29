@@ -397,6 +397,7 @@ export function renderHtmlReport(
    return [
       '<!doctype html><html lang="en"><head><meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      `<meta name="description" content="${escapeHtml(`${describeStandard(report)}. ${describeVerdict(report)}`)}">`,
       `<title>${escapeHtml(title)}</title><style>${REPORT_STYLES}</style></head>`,
       '<body><div class="report">',
       `<header class="report-header"><p class="report-eyebrow">Accessibility audit report</p><h1>${escapeHtml(report.config.name)}</h1>${renderMeta(report)}</header>`,
