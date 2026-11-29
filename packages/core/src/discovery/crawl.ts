@@ -34,7 +34,7 @@ export interface PageVisitResult {
    error?: { code: string; message: string } | undefined;
 }
 
-export interface CrawlOptions {
+interface CrawlOptions {
    storageStatePath?: string | undefined;
    artifactsDir?: string | undefined;
    concurrency?: number | undefined;
@@ -51,7 +51,7 @@ export interface CrawlOptions {
       | undefined;
 }
 
-export interface CrawlResult {
+interface CrawlResult {
    visits: PageVisitResult[];
    truncated: boolean;
    pendingUrls: string[];

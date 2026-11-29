@@ -54,7 +54,7 @@ export interface DriverCommandGroup {
 export interface DriverCommandList {
    commandSets: DriverCommandGroup[];
 }
-export interface ResolveDriverCommandOptions {
+interface ResolveDriverCommandOptions {
    target: Platform;
    command: string;
    commandSet?: DriverCommandSet;

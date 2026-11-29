@@ -16,7 +16,7 @@ import { startDriverSession, stopDriverSession } from './runtime.js';
 import { sendSessionRequest } from './broker-runtime.js';
 import { retainInProcessRecovery } from './runtime-internal.js';
 
-export interface EphemeralActionOptions {
+interface EphemeralActionOptions {
    target: Platform;
    request: DriverActionRequestInput;
    recordingPath?: string | undefined;

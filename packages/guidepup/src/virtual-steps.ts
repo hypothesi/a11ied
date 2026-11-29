@@ -16,7 +16,7 @@ import type { VirtualReader, VirtualWindow } from './virtual-reader.js';
  * The virtual reader wraps at both ends, so a walk to an edge is bounded by this many
  * steps instead of by a "no movement" check.
  */
-export const VIRTUAL_WALK_STEP_CAP = 5000;
+const VIRTUAL_WALK_STEP_CAP = 5000;
 
 export interface VirtualStepContext {
    virtual: VirtualReader;
@@ -97,7 +97,7 @@ async function runMethod(
    await run();
 }
 
-export interface VirtualWalkArgs {
+interface VirtualWalkArgs {
    context: VirtualStepContext;
    direction: 'next' | 'previous';
    /** Decides whether the item the cursor is on ends the walk. */

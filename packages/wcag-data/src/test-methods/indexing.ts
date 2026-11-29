@@ -107,7 +107,7 @@ function addRuleToActIndex(
    }
 }
 
-export interface IdentifiedActRule {
+interface IdentifiedActRule {
    ruleId: string;
    status: ActRuleStatus;
    rule: ActRulePayload;

@@ -35,13 +35,13 @@ const FOCUSABLE_SELECTOR =
    'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
 
 /** One reading of a widget, taken before and after a key press. */
-export interface WidgetObservation {
+interface WidgetObservation {
    focus: string;
    ariaAttributes: string;
    accessibilityTree: string;
 }
 
-export type ObservedChange = 'focus' | 'ariaAttributes' | 'accessibilityTree';
+type ObservedChange = 'focus' | 'ariaAttributes' | 'accessibilityTree';
 
 /** Which of the three readings differ between two observations. */
 export function diffObservations(

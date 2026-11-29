@@ -14,7 +14,7 @@ export type PortableReaderMethod =
    | 'act';
 
 /** Guidepup structural jumps that VoiceOver and NVDA both implement as methods. */
-export type ReaderNavigationMethod =
+type ReaderNavigationMethod =
    | 'nextHeading'
    | 'previousHeading'
    | 'nextLink'
@@ -40,7 +40,7 @@ export interface VoiceOverKeyCodeStep {
    command: keyof typeof voiceOverKeyCodeCommands;
 }
 
-export interface VoiceOverCommanderStep {
+interface VoiceOverCommanderStep {
    kind: 'commander';
    command: VoiceOverCommanderCommands;
 }
@@ -57,12 +57,12 @@ export interface RepeatUntilPhraseStep<TStep> {
    phraseIncludes: string;
 }
 
-export interface VirtualWalkStep {
+interface VirtualWalkStep {
    kind: 'walk';
    edge: 'top' | 'bottom';
 }
 
-export interface VirtualCommandStep {
+interface VirtualCommandStep {
    kind: 'command';
    command: VirtualCommandName;
 }

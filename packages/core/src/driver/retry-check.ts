@@ -15,7 +15,7 @@ import {
 } from './spoken-matchers.js';
 
 /** How long a check keeps looking before it fails, when the caller sets no timeout. */
-export const DEFAULT_CHECK_TIMEOUT_MS = 5000;
+const DEFAULT_CHECK_TIMEOUT_MS = 5000;
 /** How often a waiting check reads the reader again. */
 const CHECK_POLL_MS = 100;
 

@@ -7,7 +7,7 @@ const DEFAULT_MAX_SITEMAPS = 50;
 const DEFAULT_TIMEOUT_MS = 10_000;
 const requireModule = createRequire(import.meta.url);
 
-export interface SitemapDiscoveryResult {
+interface SitemapDiscoveryResult {
    urls: string[];
    sitemaps: string[];
    failures: Array<{ source: string; message: string }>;
@@ -54,7 +54,7 @@ export function parseSitemap(
    };
 }
 
-export interface DiscoverSitemapOptions {
+interface DiscoverSitemapOptions {
    maxSitemaps?: number;
    sitemapUrl?: string | undefined;
    storageStatePath?: string | undefined;

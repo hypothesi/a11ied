@@ -1,6 +1,6 @@
 import type { AriaTreeNode } from '../tree/parse.js';
 
-export interface AuditTreeCounts {
+interface AuditTreeCounts {
    landmarks: number;
    headings: number;
    links: number;

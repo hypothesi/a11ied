@@ -43,7 +43,7 @@ export interface RawAxeResults {
    inapplicable?: RawAxeRule[];
 }
 
-export interface AxeScanResult {
+interface AxeScanResult {
    raw: RawAxeResults;
    warnings: string[];
 }

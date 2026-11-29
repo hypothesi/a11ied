@@ -51,7 +51,7 @@ const UNTESTABLE_KEYS: Record<string, string> = {
       'the APG defers to the platform text editing keys, which it does not list',
 };
 
-export type PlaywrightKeys = { chord: string } | { untestable: string };
+type PlaywrightKeys = { chord: string } | { untestable: string };
 
 function normalize(key: string): string {
    return key.trim().toLowerCase().replaceAll(/\s+/gu, '');

@@ -37,7 +37,7 @@ export interface TalkBackStep {
    spoken: string[];
 }
 
-export interface AdbOptions {
+interface AdbOptions {
    /** Device serial, for when more than one device or emulator is attached. */
    serial?: string | undefined;
 }

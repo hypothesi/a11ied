@@ -18,7 +18,7 @@ const WCAG2ICT_DOCUMENT_URL = 'https://www.w3.org/TR/wcag2ict-22/';
 const MATF_ISSUES_URL = 'https://github.com/w3c/matf/issues/';
 
 /** One `comments/<criterion-id>.md` entry from the WCAG2Mobile source, parsed. */
-export interface ParsedMobileGuidance {
+interface ParsedMobileGuidance {
    criterionId: string;
    title: string;
    url: string;

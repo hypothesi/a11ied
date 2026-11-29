@@ -25,7 +25,7 @@ const USAGE_CELL = 3;
 const ATTRIBUTE_CELL_COUNT = 4;
 const LAST = -1;
 
-export interface ParsedApgExample {
+interface ParsedApgExample {
    keyboardTables: ApgKeyboardTable[];
    attributeTables: ApgAttributeTable[];
 }

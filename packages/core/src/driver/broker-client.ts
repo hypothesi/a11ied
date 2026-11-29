@@ -287,7 +287,7 @@ function getProjectRoot(): string {
    return resolve(dirname(getCurrentModulePath()), '../../..');
 }
 
-export interface BrokerSpawnOptions {
+interface BrokerSpawnOptions {
    sessionId: string;
    target: Platform;
    metadataFile: string;

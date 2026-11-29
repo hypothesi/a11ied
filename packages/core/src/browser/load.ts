@@ -2,7 +2,7 @@ import type { Page, Response } from 'playwright';
 
 import type { DocumentLoad } from '../targets/parse.js';
 
-export interface LoadDocumentOptions {
+interface LoadDocumentOptions {
    /** Navigation or content-load timeout, in milliseconds. Defaults to Playwright's own. */
    timeoutMs?: number | undefined;
 }

@@ -1,6 +1,6 @@
 import type { WcagVersion } from '@a11ied/contracts';
 
-export type DocumentRequestKind = 'understanding' | 'technique';
+type DocumentRequestKind = 'understanding' | 'technique';
 
 /** One page to fetch: an Understanding document (by criterion) or a technique body. */
 export interface DocumentRequest {

@@ -200,7 +200,7 @@ async function dispatchSrSession(input: SrSessionInput): Promise<SrSessionRespon
    return handleStatus(input);
 }
 
-export const SR_SESSION_DESCRIPTION = generateSrSessionDescription();
+const SR_SESSION_DESCRIPTION = generateSrSessionDescription();
 
 export function registerSrSessionTool(server: McpServer): void {
    server.registerTool(

@@ -12,7 +12,7 @@ export const GUIDEPUP_SETUP_COMMAND = 'npx -y @guidepup/setup setup';
 /** Downloads the screen reader assets Guidepup drives into its local cache. */
 export const GUIDEPUP_INSTALL_COMMAND = 'npx -y @guidepup/setup install';
 
-export const GUIDEPUP_MANUAL_VOICEOVER_SETUP_URL =
+const GUIDEPUP_MANUAL_VOICEOVER_SETUP_URL =
    'https://www.guidepup.dev/docs/guides/manual-voiceover-setup';
 
 const { env: processEnv, platform: processPlatform } = process;
@@ -44,7 +44,7 @@ const manifestSchema = z.object({
 });
 type GuidepupManifest = z.infer<typeof manifestSchema>;
 
-export interface PreferencesDirectoryAccessResult {
+interface PreferencesDirectoryAccessResult {
    writable: boolean;
    error?: string | undefined;
 }

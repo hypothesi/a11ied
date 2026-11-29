@@ -43,7 +43,7 @@ const MOBILE_DOCUMENT = {
    status: "W3C Editor's Draft, informative guidance that is not a W3C Recommendation",
 } as const;
 
-export interface MobileGuidanceFetchFailure {
+interface MobileGuidanceFetchFailure {
    criterionId: string;
    url: string;
    message: string;

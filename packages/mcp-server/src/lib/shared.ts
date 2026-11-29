@@ -51,7 +51,7 @@ export const pageTargetInputSchema = z.object({
       .optional()
       .describe('Timeout for loading the target, in milliseconds. Defaults to 10000.'),
 });
-export type PageTargetInput = z.infer<typeof pageTargetInputSchema>;
+type PageTargetInput = z.infer<typeof pageTargetInputSchema>;
 
 export type SupportedWcagVersion = (typeof SUPPORTED_WCAG_VERSIONS)[number];
 

@@ -60,7 +60,7 @@ async function walkTabStops(
    };
 }
 
-export interface IndicatorProbe {
+interface IndicatorProbe {
    id: string;
    keyLength?: number;
    selector?: string;

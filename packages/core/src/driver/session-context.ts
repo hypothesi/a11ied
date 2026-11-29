@@ -32,7 +32,7 @@ import { createVirtualHost } from './virtual-host-choice.js';
 import { resolveDocumentTarget } from '../targets/runtime.js';
 import { withCurrentBrowserPage } from '../browser/current-page.js';
 
-export interface SessionContextOptions {
+interface SessionContextOptions {
    target: Platform;
    sessionId: string;
    metadataFile: string;

@@ -1,6 +1,6 @@
 import { notFoundErrorSchema, type EngineQueryError } from '@a11ied/contracts';
 
-export type LookupKind =
+type LookupKind =
    | 'criterion'
    | 'technique'
    | 'axe rule'

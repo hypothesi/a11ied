@@ -86,7 +86,7 @@ export async function retainInProcessRecovery(
    throw recoveryError;
 }
 
-export interface InProcessStartOptions {
+interface InProcessStartOptions {
    target: Platform;
    sessionId: string;
    recordingPath?: string | undefined;

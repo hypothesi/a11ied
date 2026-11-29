@@ -87,7 +87,7 @@ interface LoopArgs {
 }
 
 /** How a loop action talks to the adapter, and what cancels it. */
-export interface LoopRun {
+interface LoopRun {
    options: DriverActionOptions;
    /** Aborts the loop, even in the middle of a step, when the session starts stopping. */
    signal?: AbortSignal | undefined;

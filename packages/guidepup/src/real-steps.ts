@@ -23,7 +23,7 @@ import type { ScreenReaderLike } from './readiness.js';
 import { repeatTimes, repeatUntil, runInOrder } from './sequential.js';
 import { waitForSpeechStabilization } from './speech.js';
 
-export const REAL_TARGET_NAV_TIMEOUT_MS = 10_000;
+const REAL_TARGET_NAV_TIMEOUT_MS = 10_000;
 export const REAL_TARGET_INPUT_TIMEOUT_MS = 15_000;
 // Guidepup counts attempts, so one prevents replay after uncertain input delivery.
 const REAL_TARGET_RETRIES = 1;

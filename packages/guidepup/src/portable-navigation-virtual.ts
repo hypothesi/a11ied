@@ -79,7 +79,7 @@ export const virtualNavigationSteps: Readonly<
 
 const HEADING_LEVEL_SUFFIXES = ['1', '2', '3', '4', '5', '6'] as const;
 
-export type HeadingLevelCommandName =
+type HeadingLevelCommandName =
    `moveTo${'Next' | 'Previous'}HeadingLevel${(typeof HEADING_LEVEL_SUFFIXES)[number]}`;
 
 /** The per-level heading command name the virtual reader and NVDA both use. */

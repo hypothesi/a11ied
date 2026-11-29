@@ -30,7 +30,7 @@ const OPPOSITE_KEYS: Record<string, string> = {
    PageUp: 'PageDown',
 };
 
-export interface KeyboardProbeContext {
+interface KeyboardProbeContext {
    page: Page;
    selector: string;
    /** Returns the page to the state the keyboard table documents. */

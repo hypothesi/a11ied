@@ -23,7 +23,7 @@ function evidencePath(unitId: string, index: number): string {
    return join('evidence', unitId, `finding-${String(index + 1)}.png`);
 }
 
-export interface CapturedSubmission {
+interface CapturedSubmission {
    submission: Submission;
    /** Screenshots that could not be taken; pass them to `submitUnit` so it rejects. */
    problems: string[];

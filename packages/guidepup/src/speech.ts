@@ -5,7 +5,7 @@ const SPEECH_POLL_INTERVAL_MS = 150;
 const SPEECH_STABLE_THRESHOLD_MS = 300;
 
 /** How long speech stabilization waits before giving up on a quiet reader. */
-export const SPEECH_STABILIZATION_TIMEOUT_MS = 5000;
+const SPEECH_STABILIZATION_TIMEOUT_MS = 5000;
 
 interface SpeechPollState {
    startedAt: number;

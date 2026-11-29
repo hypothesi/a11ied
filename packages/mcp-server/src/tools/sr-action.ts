@@ -28,7 +28,7 @@ export const srActionInputSchema = z.object({
          'Optional action payload (e.g. kind, keys, text, command, role, name, max, path).',
       ),
 });
-export const srActionToolInputSchema = srActionInputSchema.or(driverActionRequestSchema);
+const srActionToolInputSchema = srActionInputSchema.or(driverActionRequestSchema);
 
 export const SR_ACTION_DESCRIPTION = generateSrActionDescription();
 
