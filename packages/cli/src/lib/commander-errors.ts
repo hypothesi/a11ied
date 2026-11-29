@@ -9,6 +9,12 @@ const COMMANDER_CODE_PREFIX = 'commander.';
 const COMMANDER_MESSAGE_PREFIX = /^error: /u;
 const CAMEL_CASE_BOUNDARY = /(?<lower>[a-z])(?<upper>[A-Z])/gu;
 
+/** Drops Commander's "error: " prefix and starts the sentence with a capital letter. */
+export function formatCommanderMessage(message: string): string {
+   const sentence = message.replace(COMMANDER_MESSAGE_PREFIX, '');
+   return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}`;
+}
+
 function findSubcommand(command: Command, name: string): Command | undefined {
    return command.commands.find(
       (child) => child.name() === name || child.aliases().includes(name),
@@ -79,7 +85,7 @@ export function reportCommanderError(
       errors: [
          {
             code: toErrorCode(error.code),
-            message: error.message.replace(COMMANDER_MESSAGE_PREFIX, ''),
+            message: formatCommanderMessage(error.message),
          },
       ],
       startedAt: now,

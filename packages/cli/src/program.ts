@@ -12,7 +12,7 @@ import { registerUpdateCommand } from './commands/update.js';
 import { registerPatternCommands } from './commands/pattern.js';
 import { registerSearchCommand } from './commands/search.js';
 import { registerWcagCommands } from './commands/wcag.js';
-import { reportCommanderError } from './lib/commander-errors.js';
+import { formatCommanderMessage, reportCommanderError } from './lib/commander-errors.js';
 import { CLI_VERSION } from './lib/constants.js';
 import { dim, getTerminalWidth, heading } from './lib/format.js';
 import type { CommandExecution } from './lib/helpers.js';
@@ -168,6 +168,9 @@ export function buildCli(): Command {
       .configureOutput({
          getOutHelpWidth: () => getTerminalWidth(),
          getErrHelpWidth: () => getTerminalWidth(),
+         outputError: (message, write) => {
+            write(`Error: ${formatCommanderMessage(message)}`);
+         },
       })
       .addHelpText('after', NEXT_STEPS_HELP)
       // Realizes the help command now, so it lands in this group, not "Commands:".

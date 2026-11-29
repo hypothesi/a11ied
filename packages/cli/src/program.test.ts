@@ -62,7 +62,7 @@ describe('cli command line errors', () => {
       expect(result.status).toBe(EXIT_USAGE);
       expect(json.command).toMatchObject({ family: 'wcag', subcommand: 'wcag' });
       expect(json.errors).toEqual([
-         { code: 'unknown-option', message: "unknown option '--levl'" },
+         { code: 'unknown-option', message: "Unknown option '--levl'" },
       ]);
    });
 });
