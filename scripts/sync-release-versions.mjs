@@ -27,6 +27,14 @@ const TARGETS = [
       ],
    },
    {
+      path: 'packages/skills/plugin.json',
+      replacements: [{ pattern: VERSION_FIELD, expected: 1 }],
+   },
+   {
+      path: 'packages/skills/mcp.json',
+      replacements: [{ pattern: NPX_PACKAGE, expected: 1 }],
+   },
+   {
       path: 'packages/skills/.antigravity-plugin/plugin.json',
       replacements: [{ pattern: VERSION_FIELD, expected: 1 }],
    },

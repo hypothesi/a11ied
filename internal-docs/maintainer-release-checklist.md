@@ -59,11 +59,13 @@ The `release` workflow (`.github/workflows/release.yml`) runs on every push to `
 
 `npm run version-packages` also runs `scripts/sync-release-versions.mjs`. It copies the
 `a11ied` version into `server.json`, the agent plugin manifests
-(`packages/skills/.claude-plugin/plugin.json` and
+(`packages/skills/.claude-plugin/plugin.json`, the Agent Plugins
+`packages/skills/plugin.json` that GitHub Copilot CLI reads, and
 `packages/skills/.antigravity-plugin/plugin.json`), `gemini-extension.json`, and the
 `Dockerfile` that MCP directories build. It also sets the version in the
-`npx -y a11ied@<version> mcp` command that the plugin manifests,
-`packages/skills/mcp_config.json`, and `gemini-extension.json` run, because Anthropic's
+`npx -y a11ied@<version> mcp` command that the Claude plugin manifest,
+`packages/skills/mcp.json`, `packages/skills/mcp_config.json`, and
+`gemini-extension.json` run, because Anthropic's
 plugin directory refuses an `npx` command without an exact version. The version pull request shows those changes next to the changelogs.
 
 The `publish` job holds no npm token. It uses
