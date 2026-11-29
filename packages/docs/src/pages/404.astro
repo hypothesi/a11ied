@@ -1,16 +1,26 @@
 ---
 import DocShell from '../layouts/doc-shell.astro';
-import { docsLinks } from '../lib/nav';
+import { docsLinks, REPOSITORY_URL } from '../lib/nav';
+
+// Search exists only in the built site, as in the docs shell.
+const hasSearch = import.meta.env.PROD;
 ---
 
 <DocShell
    title="Page not found"
-   summary="<p>Nothing lives at this address. The page may have moved.</p>"
+   summary="<p>No page exists at this address. It may have moved, or the address may have a typo.</p>"
    links={docsLinks}
    noindex
 >
+   {hasSearch ? (
+      <section>
+         <h2 id="search">Search the docs</h2>
+         <pagefind-modal-trigger class="search-trigger" placeholder="Search the docs" hide-shortcut></pagefind-modal-trigger>
+      </section>
+   ) : null}
+
    <section>
-      <h2>Start here</h2>
+      <h2 id="start">Start here</h2>
       <dl class="defs">
          <dt><a href="/">Home</a></dt>
          <dd>What a11ied can do.</dd>
@@ -21,5 +31,14 @@ import { docsLinks } from '../lib/nav';
          <dt><a href="/reference/cli">CLI reference</a></dt>
          <dd>Every command and option.</dd>
       </dl>
+   </section>
+
+   <section>
+      <h2 id="report">Report a broken link</h2>
+      <p>
+         If a link on this site sent you here,
+         <a href={`${REPOSITORY_URL}/issues/new`}>open an issue on GitHub</a> with the page
+         that has the link.
+      </p>
    </section>
 </DocShell>
