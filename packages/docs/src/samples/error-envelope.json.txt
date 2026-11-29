@@ -1,6 +1,6 @@
 {
   "ok": false,
-  "command": { "family": "wcag", "subcommand": "show", "version": "0.1.0", "wcagVersion": "2.2" },
+  "command": { "family": "wcag", "subcommand": "show", "version": "0.3.0", "wcagVersion": "2.2" },
   "warnings": [],
   "errors": [
     {
