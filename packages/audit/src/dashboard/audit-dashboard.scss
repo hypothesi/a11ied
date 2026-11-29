@@ -422,6 +422,11 @@ code {
    color: var(--a1-dash-blocked-color);
 }
 
+.dash-failing {
+   margin-block: 0.35rem 0;
+   font-variant-numeric: tabular-nums;
+}
+
 .dash-eta {
    margin-block: 0.35rem 0;
    color: var(--a1-dash-muted-color);

@@ -69,6 +69,16 @@ describe('audit dashboard findings', () => {
 
       expect(html).toContain('<td>P1, P2</td>');
    });
+
+   it('names the criteria counted as failing', () => {
+      const audit = start(['1.1.1', '1.4.3']);
+      recordAutomatedFinding(audit, { ...CONTRAST_FINDING, pageId: 'P1' });
+
+      const html = renderDashboardHtml(audit);
+
+      expect(html).toContain('<strong>1</strong><span>of 2 criteria fails</span>');
+      expect(html).toContain('<p class="dash-failing">Failing: 1.4.3</p>');
+   });
 });
 
 describe('audit dashboard progress', () => {

@@ -1,4 +1,5 @@
 import { SEVERITY_ORDER } from '../findings.js';
+import { escapeHtml } from '../report/html.js';
 import { SEVERITY_LABELS, STANDING_LABELS, plural } from '../report/wording.js';
 import type { AuditStatus, CriterionStanding } from '../status.js';
 import { formatMinutes, UNIT_LABELS, UNIT_STATUS_ORDER } from './parts.js';
@@ -86,7 +87,15 @@ function renderFindingsCard(status: AuditStatus): string {
    ].join('');
 }
 
-function renderCriteriaCard(status: AuditStatus): string {
+/** Names the failing criteria, so the count can be matched to the findings table. */
+function renderFailing(failing: readonly string[]): string {
+   if (failing.length === 0) {
+      return '';
+   }
+   return `<p class="dash-failing">Failing: ${failing.map((criterion) => escapeHtml(criterion)).join(', ')}</p>`;
+}
+
+function renderCriteriaCard(status: AuditStatus, failing: readonly string[]): string {
    const { criteria } = status;
    const tone = criteria.fail > 0 ? ' dash-figure--fail' : '';
    const verb = criteria.fail === 1 ? 'fails' : 'fail';
@@ -100,18 +109,22 @@ function renderCriteriaCard(status: AuditStatus): string {
    return [
       '<div class="dash-card"><h2>Success criteria</h2>',
       `<p class="dash-figure${tone}"><strong>${String(criteria.fail)}</strong><span>of ${plural(criteria.total, 'criterion', 'criteria')} ${verb}</span></p>`,
+      renderFailing(failing),
       renderBreakdown(rows),
       '</div>',
    ].join('');
 }
 
-/** The three cards that state how far the audit is and what it has found. */
-export function renderSummary(status: AuditStatus): string {
+/**
+ * The three cards that state how far the audit is and what it has found. `failing` lists
+ * the criteria that fail, in audit order.
+ */
+export function renderSummary(status: AuditStatus, failing: readonly string[]): string {
    return [
       '<div class="dash-summary" data-live="summary">',
       renderUnitsCard(status),
       renderFindingsCard(status),
-      renderCriteriaCard(status),
+      renderCriteriaCard(status, failing),
       '</div>',
    ].join('');
 }

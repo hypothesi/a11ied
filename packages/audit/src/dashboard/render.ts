@@ -3,7 +3,7 @@ import type { Audit } from '../db.js';
 import { listFindings } from '../findings.js';
 import { escapeHtml } from '../report/html.js';
 import { plural } from '../report/wording.js';
-import { getAuditStatus, type AuditStatus } from '../status.js';
+import { getAuditStatus, listCriterionRollups, type AuditStatus } from '../status.js';
 import { listPages } from '../pages.js';
 import { listUnits } from '../units.js';
 import { ICON_SPRITE, icon, renderTime, type IconName } from './parts.js';
@@ -156,6 +156,9 @@ export function renderDashboardHtml(
       findings: listFindings(audit),
       reportHref: options.reportHref,
    };
+   const failing = listCriterionRollups(audit)
+      .filter((rollup) => rollup.standing === 'fail')
+      .map((rollup) => rollup.criterion);
    const isLive = options.refreshSeconds !== undefined;
    // Without scripts the page falls back to reloading itself.
    const refresh = isLive
@@ -173,7 +176,7 @@ export function renderDashboardHtml(
       '<p class="dash-hidden" role="status" data-dash-announcer></p>',
       renderMeta(status),
       renderBlocked(data),
-      renderSummary(status),
+      renderSummary(status, failing),
       renderWorkers(data),
       renderMatrix(data),
       renderFindings(data),
