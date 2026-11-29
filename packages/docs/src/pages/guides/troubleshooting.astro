@@ -131,16 +131,14 @@ a1 sr walk http://localhost:3000/ --sr virtual</code></pre>
       <dl class="defs">
          <dt>0</dt>
          <dd>The command ran and nothing it checked failed.</dd>
-         <dt>1</dt>
-         <dd>The command line could not be read: an unknown command or option, or a missing argument.</dd>
          <dt>2</dt>
-         <dd>The command was used wrongly: an option value that is not allowed, or no active session.</dd>
+         <dd>The command was used wrongly: an unknown command or option, a missing argument, an option value that is not allowed, or no active session.</dd>
          <dt>3</dt>
-         <dd>The machine is not ready: no browser, or a screen reader that is not set up.</dd>
+         <dd>The machine is not ready: no browser, or a screen reader that is not set up. A page that did not load also exits 3.</dd>
          <dt>4</dt>
          <dd>A check failed: a violation, or an announcement that was not made.</dd>
          <dt>5</dt>
-         <dd>Something else went wrong, such as a page that did not load.</dd>
+         <dd>Something else went wrong.</dd>
       </dl>
       <p>
          Recording has its own list. See

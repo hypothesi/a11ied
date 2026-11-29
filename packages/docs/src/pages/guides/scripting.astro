@@ -29,16 +29,14 @@ const toc = [
       <dl class="defs">
          <dt>0</dt>
          <dd>The command ran and nothing it checked failed.</dd>
-         <dt>1</dt>
-         <dd>The command line could not be read: an unknown command or option, or a missing argument.</dd>
          <dt>2</dt>
-         <dd>Usage error: an option value that is not allowed, or an <code>sr</code> command with no active session.</dd>
+         <dd>Usage error: an unknown command or option, a missing argument, an option value that is not allowed, or an <code>sr</code> command with no active session. With <code>--json</code>, each one prints the error envelope.</dd>
          <dt>3</dt>
-         <dd>The machine is not ready: no browser, a screen reader that failed to start, a setup step missing under <code>a1 doctor --strict</code>.</dd>
+         <dd>The machine is not ready: no browser, a screen reader that failed to start, a setup step missing under <code>a1 doctor --strict</code>. A page that did not load, such as a development server that is not running, also exits 3.</dd>
          <dt>4</dt>
          <dd>A check failed: a violation from <code>a1 axe</code> or <code>a1 check</code>, or a failed <code>sr expect</code>, <code>sr goto</code>, <code>sr find</code>, <code>sr wait --for</code>, or <code>sr batch</code>.</dd>
          <dt>5</dt>
-         <dd>An error a1 did not classify, such as a page that did not load.</dd>
+         <dd>An error a1 did not classify.</dd>
       </dl>
       <p>
          Fail a build on 4. It means the command worked and found a problem. The exit code is

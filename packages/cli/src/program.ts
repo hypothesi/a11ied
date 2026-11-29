@@ -1,4 +1,4 @@
-import { Command } from 'commander';
+import { Command, CommanderError, type ParseOptions } from 'commander';
 import { cliExitCodes, doctorRequestSchema } from '#contracts';
 import { registerSessionCommands } from './commands/drive.js';
 import { registerAxeCommand } from './commands/axe.js';
@@ -12,11 +12,15 @@ import { registerUpdateCommand } from './commands/update.js';
 import { registerPatternCommands } from './commands/pattern.js';
 import { registerSearchCommand } from './commands/search.js';
 import { registerWcagCommands } from './commands/wcag.js';
+import { reportCommanderError } from './lib/commander-errors.js';
 import { CLI_VERSION } from './lib/constants.js';
 import { dim, getTerminalWidth, heading } from './lib/format.js';
 import type { CommandExecution } from './lib/helpers.js';
 import { renderFullHelp, subcommandTerm, TOP_LEVEL_GROUPS } from './lib/help.js';
 import { styleCommandText } from './lib/text.js';
+
+/** Process.argv starts with the node binary and the script path. */
+const NODE_ARG_COUNT = 2;
 
 const NEXT_STEPS_HELP = dim(
    '\nRun a1 <command> --help for its options. Every command also takes --json.\n',
@@ -166,9 +170,28 @@ export function buildCli(): Command {
       .addHelpText('after', NEXT_STEPS_HELP)
       // Realizes the help command now, so it lands in this group, not "Commands:".
       .commandsGroup(TOP_LEVEL_GROUPS.other)
-      .helpCommand('help [command]', 'display help for command');
+      .helpCommand('help [command]', 'display help for command')
+      // Set before the commands are registered, so each one inherits it.
+      .exitOverride();
 
    registerAllCommands(program);
 
    return program;
+}
+
+/** Parses and runs one command line, turning Commander's own errors into usage errors. */
+export async function runProgram(
+   argv: readonly string[],
+   options?: ParseOptions,
+): Promise<void> {
+   const userArgs = options?.from === 'user' ? argv : argv.slice(NODE_ARG_COUNT);
+   const program = buildCli();
+   try {
+      await program.parseAsync(argv, options);
+   } catch (error) {
+      if (!(error instanceof CommanderError)) {
+         throw error;
+      }
+      reportCommanderError(error, { program, userArgs });
+   }
 }

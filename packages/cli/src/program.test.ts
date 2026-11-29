@@ -13,7 +13,7 @@ import {
    topLevelHelpCases,
 } from './program-help-fixtures.js';
 import { buildCli } from './program.js';
-import { EXIT_SUCCESS, runCli } from './testing/setup.js';
+import { EXIT_SUCCESS, EXIT_USAGE, parseJsonOutput, runCli } from './testing/setup.js';
 
 function resolveMinIndent(indents: number[]): number {
    if (indents.length === 0) {
@@ -53,6 +53,19 @@ function registerHelpCases(suiteName: string, helpCases: HelpCase[]): void {
 registerHelpCases('cli top-level grammar', topLevelHelpCases);
 registerHelpCases('cli sr grammar', driveRunHelpCases);
 registerHelpCases('cli command options grammar', runOptionCases);
+
+describe('cli command line errors', () => {
+   it('prints the usage error envelope for an unknown option with --json', async () => {
+      const result = await runCli(['wcag', '1.4.3', '--levl', 'AA', '--json']);
+      const json = parseJsonOutput(result.stdout);
+
+      expect(result.status).toBe(EXIT_USAGE);
+      expect(json.command).toMatchObject({ family: 'wcag', subcommand: 'wcag' });
+      expect(json.errors).toEqual([
+         { code: 'unknown-option', message: "unknown option '--levl'" },
+      ]);
+   });
+});
 
 describe('cli aggregate help', () => {
    it('prints the full command tree in one shot', async () => {

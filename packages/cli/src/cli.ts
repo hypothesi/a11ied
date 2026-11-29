@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { buildCli } from './program.js';
+import { runProgram } from './program.js';
 import { shouldShowUpdateNotice, shouldSkipStartupMaintenance } from './lib/startup.js';
 
 if (!shouldSkipStartupMaintenance(process.argv)) {
@@ -13,4 +13,4 @@ if (shouldShowUpdateNotice(process.argv)) {
    const { scheduleUpdateNotice } = await import('./lib/update-check.js');
    scheduleUpdateNotice();
 }
-await buildCli().parseAsync(process.argv);
+await runProgram(process.argv);

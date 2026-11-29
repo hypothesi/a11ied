@@ -95,6 +95,8 @@ export const cliCommandSchema = z.object({
 export type CliCommand = z.infer<typeof cliCommandSchema>;
 
 export const cliCommandFamilySchema = z.enum([
+   /** The program itself, for a command line that names no known command. */
+   'a1',
    'wcag',
    'pattern',
    'search',

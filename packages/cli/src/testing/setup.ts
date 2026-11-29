@@ -151,13 +151,13 @@ export function runCli(args: string[], input?: string): Promise<CliResult> {
 }
 
 export async function runCliInProcess(args: string[]): Promise<CliResult> {
-   const { buildCli } = await import('../program.js');
+   const { runProgram } = await import('../program.js');
    const capture = captureProcessOutput();
    const originalExitCode = process.exitCode;
    process.exitCode = 0;
 
    try {
-      await buildCli().parseAsync(args, { from: 'user' });
+      await runProgram(args, { from: 'user' });
       return {
          status: process.exitCode ?? 0,
          stderr: capture.stderrChunks.join(''),
