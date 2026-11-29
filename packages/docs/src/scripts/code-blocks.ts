@@ -167,6 +167,47 @@ function collapseOutput(pre: HTMLPreElement, code: Element, source: string): voi
    });
 }
 
+const blockLabels = new WeakMap<Element, string>();
+
+/** A block that scrolls sideways has to be reachable by keyboard to be scrolled. */
+function setScrollable(pre: Element, isScrollable: boolean): void {
+   if (!(pre instanceof HTMLElement)) {
+      return;
+   }
+
+   if (isScrollable) {
+      pre.tabIndex = 0;
+      pre.setAttribute('role', 'group');
+      pre.setAttribute(
+         'aria-label',
+         `${(blockLabels.get(pre) ?? '').toLowerCase()} block`,
+      );
+      return;
+   }
+
+   // -1, not removed, so that a revealed output that has focus keeps it.
+   if (pre.tabIndex === 0) {
+      pre.tabIndex = -1;
+   }
+   pre.removeAttribute('role');
+   pre.removeAttribute('aria-label');
+}
+
+/*
+ * Whether a block scrolls changes with the window width and the zoom level, so it is
+ * checked again whenever a block's size changes. The observer runs after layout, and all
+ * widths are read before any attribute is written, so no extra layout is forced.
+ */
+const scrollObserver = new ResizeObserver((entries) => {
+   const changes = entries.map(
+      ({ target }) => [target, target.scrollWidth > target.clientWidth] as const,
+   );
+
+   for (const [pre, isScrollable] of changes) {
+      setScrollable(pre, isScrollable);
+   }
+});
+
 function decorate(pre: HTMLPreElement): void {
    if (pre.classList.contains('astro-code') || Object.hasOwn(pre.dataset, 'noDecorate')) {
       return;
@@ -200,12 +241,8 @@ function decorate(pre: HTMLPreElement): void {
       collapseOutput(pre, code, source);
    }
 
-   // A block that scrolls sideways has to be reachable by keyboard to be scrolled.
-   if (pre.scrollWidth > pre.clientWidth) {
-      pre.tabIndex = 0;
-      pre.setAttribute('role', 'group');
-      pre.setAttribute('aria-label', `${blockLabel.toLowerCase()} block`);
-   }
+   blockLabels.set(pre, blockLabel);
+   scrollObserver.observe(pre);
 }
 
 for (const pre of document.querySelectorAll('pre')) {
