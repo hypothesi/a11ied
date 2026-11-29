@@ -103,6 +103,26 @@ jobs:
          - name: Publish to npm
            run: npx changeset publish --no-git-tag
 
+         # npm can take a minute or two to serve a version it just accepted, and the MCP
+         # Registry refuses a version npm does not serve yet. This polls the same address
+         # the registry checks.
+         - name: Wait for npm to serve the new version
+           run: |
+              set -euo pipefail
+              identifier="$(node -p "require('./server.json').packages[0].identifier")"
+              version="$(node -p "require('./server.json').packages[0].version")"
+              url="https://registry.npmjs.org/${identifier}/${version}"
+              for attempt in $(seq 1 30); do
+                if curl --fail --silent --output /dev/null "$url"; then
+                  echo "npm serves ${identifier}@${version}."
+                  exit 0
+                fi
+                echo "npm does not serve ${identifier}@${version} yet (attempt ${attempt} of 30)."
+                sleep 10
+              done
+              echo "::error::npm still does not serve ${identifier}@${version} after 5 minutes."
+              exit 1
+
          # The MCP Registry lists the npm package as io.github.hypothesi/a11ied. It signs in
          # with this job's GitHub OIDC token, so no secret is needed. A version the registry
          # already has is skipped, because the registry refuses to publish one twice.

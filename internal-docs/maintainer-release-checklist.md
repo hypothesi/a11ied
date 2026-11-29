@@ -51,7 +51,9 @@ The `release` workflow (`.github/workflows/release.yml`) runs on every push to `
    [MCP Registry](https://registry.modelcontextprotocol.io) as
    `io.github.hypothesi/a11ied`, from `server.json` at the repository root. It signs in
    with the job's GitHub OIDC token, so it needs no secret. The registry checks that the
-   `mcpName` in the `a11ied` package on npm matches the name in `server.json`.
+   `mcpName` in the `a11ied` package on npm matches the name in `server.json`. npm can
+   take a minute or two to serve a version it just accepted, and the registry refuses a
+   version npm does not serve yet, so the job waits up to 5 minutes for npm first.
 4. A failed publish can be rerun. Packages already on npm are skipped, a version the MCP
    Registry already has is skipped, and the GitHub release is created only once.
 
