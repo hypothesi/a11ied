@@ -84,35 +84,6 @@ export async function measureClippedText(page: Page): Promise<string[]> {
    });
 }
 
-export async function isTextSpacingApplied(page: Page): Promise<boolean> {
-   return page.evaluate(() => {
-      const letterFactor = 0.12,
-         lineFactor = 1.5,
-         paragraphFactor = 2,
-         tolerance = 0.1,
-         wordFactor = 0.16;
-      return [...document.querySelectorAll('html, body, body *')].every((element) => {
-         if (!(element instanceof HTMLElement) || !element.textContent?.trim()) {
-            return true;
-         }
-         const style = getComputedStyle(element);
-         const size = Number.parseFloat(style.fontSize);
-         const letter = Number.parseFloat(style.letterSpacing),
-            line = Number.parseFloat(style.lineHeight),
-            word = Number.parseFloat(style.wordSpacing);
-         const paragraph =
-            element.tagName !== 'P' ||
-            Number.parseFloat(style.marginBottom) + tolerance >= size * paragraphFactor;
-         return (
-            line + tolerance >= size * lineFactor &&
-            letter + tolerance >= size * letterFactor &&
-            word + tolerance >= size * wordFactor &&
-            paragraph
-         );
-      });
-   });
-}
-
 export async function withTextSpacing<TResult>(
    page: Page,
    operation: () => Promise<TResult>,
