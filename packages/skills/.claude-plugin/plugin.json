@@ -16,7 +16,7 @@
    "mcpServers": {
       "a11ied": {
          "command": "npx",
-         "args": ["-y", "a11ied", "mcp"]
+         "args": ["-y", "a11ied@0.3.1", "mcp"]
       }
    }
 }

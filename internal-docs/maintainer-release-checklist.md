@@ -61,7 +61,10 @@ The `release` workflow (`.github/workflows/release.yml`) runs on every push to `
 `a11ied` version into `server.json`, the agent plugin manifests
 (`packages/skills/.claude-plugin/plugin.json` and
 `packages/skills/.antigravity-plugin/plugin.json`), `gemini-extension.json`, and the
-`Dockerfile` that MCP directories build. The version pull request shows those changes next to the changelogs.
+`Dockerfile` that MCP directories build. It also sets the version in the
+`npx -y a11ied@<version> mcp` command that the plugin manifests,
+`packages/skills/mcp_config.json`, and `gemini-extension.json` run, because Anthropic's
+plugin directory refuses an `npx` command without an exact version. The version pull request shows those changes next to the changelogs.
 
 The `publish` job holds no npm token. It uses
 [npm trusted publishing](https://docs.npmjs.com/trusted-publishers): npm checks that the
