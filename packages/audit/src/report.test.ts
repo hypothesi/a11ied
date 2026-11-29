@@ -119,6 +119,25 @@ describe('audit report', () => {
       );
    });
 
+   it('lists the sections and each finding under its severity in the contents', () => {
+      const audit = start(['2.4.7']);
+      addPage(audit, { locator: 'https://example.test/', name: 'Home' });
+      failFocus(audit, 'w1');
+
+      const { files } = writeAuditReport(audit, { formats: ['html', 'md'] });
+      const html = readFileSync(files[0] ?? '', 'utf8');
+      const markdown = readFileSync(files[1] ?? '', 'utf8');
+
+      expect(html).toContain(
+         '<li>Serious (1)<ul><li><a href="#F1">F1: Menu button has no focus indicator</a></li></ul></li>',
+      );
+      expect(html).toContain('<a href="#scope">Scope and method</a>');
+      expect(markdown).toContain(
+         '  * Serious (1)\n    * [F1: Menu button has no focus indicator](#F1)',
+      );
+      expect(markdown).toContain('* [Scope and method](#scope-and-method)');
+   });
+
    it('writes Markdown whose finding and evidence links work from the report folder', () => {
       const audit = start(['2.4.7']);
       addPage(audit, { locator: 'https://example.test/', name: 'Home' });

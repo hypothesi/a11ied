@@ -1,3 +1,4 @@
+import { SEVERITY_ORDER } from '../findings.js';
 import type { Finding, Severity } from '../schema.js';
 import type { CriterionStanding } from '../status.js';
 import type { AuditReport, ReportFinding, ReportGap, ReportGapKind } from './model.js';
@@ -172,4 +173,35 @@ export function describeGapPlace(gap: ReportGap): string {
    return gap.criterion === undefined
       ? gap.pageName
       : `${gap.criterion}, ${gap.pageName}`;
+}
+
+export interface ReportSection {
+   /** The element id of the section heading in the HTML report. */
+   id: string;
+   title: string;
+}
+
+/** The report's top-level sections in order, leaving out those with nothing to show. */
+export function listSections(report: AuditReport): ReportSection[] {
+   return [
+      { id: 'summary', title: 'Summary' },
+      { id: 'priorities', title: 'What to fix first' },
+      ...(report.findings.length > 0 ? [{ id: 'findings', title: 'Findings' }] : []),
+      { id: 'criteria', title: 'Results by success criterion' },
+      ...(report.gaps.length > 0 ? [{ id: 'gaps', title: 'Not verified' }] : []),
+      { id: 'scope', title: 'Scope and method' },
+   ];
+}
+
+export interface SeverityGroup {
+   severity: Severity;
+   findings: ReportFinding[];
+}
+
+/** Findings by severity, most severe first, leaving out severities with none. */
+export function groupBySeverity(findings: readonly ReportFinding[]): SeverityGroup[] {
+   return SEVERITY_ORDER.map((severity) => ({
+      severity,
+      findings: findings.filter((finding) => finding.severity === severity),
+   })).filter((group) => group.findings.length > 0);
 }

@@ -12,10 +12,14 @@ import {
    describeCriteria,
    describeGapPlace,
    describeSource,
+   groupBySeverity,
    groupExclusions,
    groupGaps,
+   listSections,
    type ExclusionGroup,
    type GapGroup,
+   type ReportSection,
+   type SeverityGroup,
 } from './wording.js';
 
 export interface MarkdownReportOptions {
@@ -50,6 +54,36 @@ function cell(value: string): string {
    return text(value)
       .replaceAll('|', String.raw`\|`)
       .replaceAll(/\s+/gu, ' ');
+}
+
+/** The anchor a Markdown viewer such as GitHub gives a heading made of plain words. */
+function slugHeading(title: string): string {
+   return title.toLowerCase().replaceAll(' ', '-');
+}
+
+function renderSeverityContents(group: SeverityGroup): string[] {
+   const links = group.findings.map(
+      (finding) => `    * [${finding.id}: ${cell(finding.title)}](#${finding.id})`,
+   );
+   return [
+      `  * ${SEVERITY_LABELS[group.severity]} (${String(group.findings.length)})`,
+      ...links,
+   ];
+}
+
+function renderSectionContents(section: ReportSection, findings: string[]): string[] {
+   const nested = section.id === 'findings' ? findings : [];
+   return [`* [${section.title}](#${slugHeading(section.title)})`, ...nested];
+}
+
+function renderContents(report: AuditReport): string[] {
+   const findings = groupBySeverity(report.findings).flatMap((group) =>
+      renderSeverityContents(group),
+   );
+   const sections = listSections(report).flatMap((section) =>
+      renderSectionContents(section, findings),
+   );
+   return ['## Contents', '', ...sections, ''];
 }
 
 function renderSummaryTable(report: AuditReport): string[] {
@@ -197,6 +231,7 @@ export function renderMarkdownReport(
       `* Report date: ${formatDate(report.generatedAt)}`,
       `* Status: ${report.final ? 'Final' : `Interim, ${String(report.status.units.percentDone)}% of checks complete`}`,
       '',
+      ...renderContents(report),
       '## Summary',
       '',
       text(describeVerdict(report)),
@@ -207,8 +242,7 @@ export function renderMarkdownReport(
       '',
       ...renderPriorityTable(report.findings),
       '',
-      '## Findings',
-      '',
+      ...(report.findings.length === 0 ? [] : ['## Findings', '']),
       ...report.findings.flatMap((finding) => renderFinding(finding, linkEvidence)),
       '## Results by success criterion',
       '',
