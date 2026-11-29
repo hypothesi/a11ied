@@ -13,7 +13,7 @@ import targetsExample from '../../samples/compat-targets.ts.txt?raw';
 const toc = [
    { id: 'install', label: 'Install' },
    { id: 'check', label: 'Check the features you use' },
-   { id: 'usages', label: 'Ways to name a feature' },
+   { id: 'usages', label: 'Ways to write a feature' },
    { id: 'browsers', label: 'Choose the browsers' },
    { id: 'diagnostics', label: 'Read the diagnostics' },
    { id: 'one', label: 'Check one feature' },
@@ -47,7 +47,7 @@ const toc = [
       <pre data-label="check-features.ts"><code>{checkExample.trimEnd()}</code></pre>
       <pre data-label="OUTPUT"><code>{checkOutput.trimEnd()}</code></pre>
       <p>
-         Each message names the first screen reader, browser, and operating system that
+         Each message gives the first screen reader, browser, and operating system that
          fails, and counts the rest. The report has four parts.
       </p>
       <dl class="defs">
@@ -63,8 +63,8 @@ const toc = [
    </section>
 
    <section>
-      <h2 id="usages">Ways to name a feature</h2>
-      <p>A feature is a string, or an object when you want the diagnostic to carry a location.</p>
+      <h2 id="usages">Ways to write a feature</h2>
+      <p>A feature is a string, or an object when you want the diagnostic to include a location.</p>
       <dl class="defs">
          <dt><code>'aria-pressed'</code></dt>
          <dd>An ARIA attribute.</dd>
@@ -76,7 +76,7 @@ const toc = [
          <dd><code>feature</code> is one of the strings above. <code>element</code> is the markup, and <code>location</code> is a <code>file</code>, <code>line</code>, and <code>column</code>. Both are copied onto the diagnostic unchanged.</dd>
       </dl>
       <p>
-         A name the data does not have gets the status <code>unknown-feature</code>. Pass
+         A feature string the data does not have gets the status <code>unknown-feature</code>. Pass
          <code>reportUnknownFeatures: true</code> to get a diagnostic for it.
          <a href="#query"><code>listSupportedFeatures()</code></a> returns the 60 features
          the data covers.
