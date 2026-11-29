@@ -140,6 +140,23 @@ describe('a document with duplicate landmarks', () => {
    );
 });
 
+describe('a page whose controls are far apart', () => {
+   test(
+      'lists every control even when each jump walks many items',
+      async () => {
+         await using sr = await screenReader({ url: fixtureUrl('sparse-controls.html') });
+
+         expect(await phrasesOf(sr.elements('control', { max: MAX_ELEMENTS }))).toEqual([
+            'button, Draft',
+            'button, Review',
+            'button, Publish',
+            'button, Archive',
+         ]);
+      },
+      TIMEOUT_MS,
+   );
+});
+
 describe('ARIA widgets built with and without their state attributes', () => {
    test(
       'announces a button with no accessible name as its role alone',

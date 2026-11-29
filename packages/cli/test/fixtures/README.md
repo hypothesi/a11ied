@@ -45,6 +45,7 @@ Two ways to load a fixture, and the difference matters:
 | `modal-untrapped.html` | Two dialogs from one page. The first is a `div` with `role="dialog"` that opens without moving focus and has no accessible name. The second is a native `dialog` opened with `showModal()`. Loading it with `#rename` opens the first one, so a scan can reach markup that is otherwise never rendered. |
 | `delayed-navigation.html` | A button that goes to `basic-page.html` 250 ms after the click, so the click returns before the navigation starts. |
 | `client-router.html`   | A link the page handles itself, the way a client-side router does: it fetches `basic-page.html` and swaps that page's body into the same document. Activation has to wait for the swap. |
+| `sparse-controls.html` | Four buttons with sixty paragraphs before each one. On the simulated reader, one jump to the next control walks sixty items, so a list of controls takes far longer than one step per control. |
 
 ## APG examples
 

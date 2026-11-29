@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+   <head>
+      <meta charset="utf-8" />
+      <title>Sparse controls</title>
+   </head>
+   <body>
+      <main id="content">
+         <h1>Release checklist</h1>
+      </main>
+
+      <script>
+         // Sixty paragraphs before each button, so one jump to the next control walks
+         // sixty items on the simulated reader.
+         const PARAGRAPHS_PER_BUTTON = 60;
+         const content = document.querySelector('#content');
+
+         for (const label of ['Draft', 'Review', 'Publish', 'Archive']) {
+            for (let index = 1; index <= PARAGRAPHS_PER_BUTTON; index += 1) {
+               const paragraph = document.createElement('p');
+               paragraph.textContent = `${label} note ${String(index)}.`;
+               content?.append(paragraph);
+            }
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            content?.append(button);
+         }
+      </script>
+   </body>
+</html>

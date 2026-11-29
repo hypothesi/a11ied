@@ -15,6 +15,12 @@ export const VIRTUAL_ACTIVATION_BUDGET_MS = 10_000;
 
 const REAL_TARGET_LOOP_STEP_MS = 1500;
 const VIRTUAL_LOOP_STEP_MS = 50;
+/**
+ * The least time a simulated reader's loop gets. One jump by kind, such as to the next
+ * control, walks the page item by item, so it can take far longer than one step. Without
+ * this floor, a short list on a long page or on a busy machine came back cut off.
+ */
+const VIRTUAL_LOOP_MIN_BUDGET_MS = 30_000;
 
 /**
  * How long a bounded loop may run before it returns what it has. The client waits this
@@ -22,5 +28,8 @@ const VIRTUAL_LOOP_STEP_MS = 50;
  */
 export function resolveLoopBudgetMs(target: Platform, max: number): number {
    const isReal = target === 'voiceover' || target === 'nvda';
-   return max * (isReal ? REAL_TARGET_LOOP_STEP_MS : VIRTUAL_LOOP_STEP_MS);
+   if (isReal) {
+      return max * REAL_TARGET_LOOP_STEP_MS;
+   }
+   return Math.max(max * VIRTUAL_LOOP_STEP_MS, VIRTUAL_LOOP_MIN_BUDGET_MS);
 }
