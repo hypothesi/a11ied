@@ -3,12 +3,25 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeAudit, type Audit } from '../db.js';
+import { recordAutomatedFinding } from '../findings.js';
 import { startAudit } from '../init.js';
 import { addPage } from '../pages.js';
 import { claimNext, DEFAULT_LEASE_MINUTES } from '../units.js';
 import { renderDashboardHtml } from './render.js';
 
 const MS_PER_MINUTE = 60_000;
+const CONTRAST_FINDING = {
+   criterion: '1.4.3',
+   title: 'Elements must meet minimum color contrast ratio thresholds',
+   severity: 'serious',
+   description: 'Text contrast is below 4.5:1.',
+   impact: '',
+   recommendation: 'Darken the text.',
+   source: 'axe',
+   key: 'color-contrast',
+   location: '.price',
+   detail: 'Contrast 3.1:1',
+} as const;
 let root = '';
 let clock = new Date('2026-01-05T10:00:00Z');
 const opened: Audit[] = [];
@@ -42,6 +55,20 @@ afterEach(() => {
       closeAudit(audit);
    }
    rmSync(root, { recursive: true, force: true });
+});
+
+describe('audit dashboard findings', () => {
+   it('names the pages a finding is open on', () => {
+      const audit = start(['1.4.3']);
+      addPage(audit, { locator: 'https://example.test/cart', name: 'Cart' });
+      for (const pageId of ['P1', 'P2']) {
+         recordAutomatedFinding(audit, { ...CONTRAST_FINDING, pageId });
+      }
+
+      const html = renderDashboardHtml(audit);
+
+      expect(html).toContain('<td>P1, P2</td>');
+   });
 });
 
 describe('audit dashboard progress', () => {

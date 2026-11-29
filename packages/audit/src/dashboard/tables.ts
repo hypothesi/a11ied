@@ -186,10 +186,26 @@ export function renderMatrix({ status, pages, units }: DashboardData): string {
    });
 }
 
-export function renderFindings({ status, findings, reportHref }: DashboardData): string {
+/**
+ * Names the pages a finding is open on, so the reader can find each one in the progress
+ * table. The cross-page row has no id, so it is named instead.
+ */
+function listFindingPages(finding: FindingRecord, pages: readonly AuditPage[]): string {
+   const ids = new Set(finding.open.map((instance) => instance.pageId));
+   return pages
+      .filter((page) => ids.has(page.id))
+      .map((page) => escapeHtml(page.id === SITE_PAGE_ID ? page.name : page.id))
+      .join(', ');
+}
+
+export function renderFindings({
+   status,
+   pages,
+   findings,
+   reportHref,
+}: DashboardData): string {
    const rows = findings
       .map((finding) => {
-         const pages = new Set(finding.open.map((instance) => instance.pageId)).size;
          const id = escapeHtml(finding.id);
          const link =
             reportHref === undefined
@@ -198,7 +214,7 @@ export function renderFindings({ status, findings, reportHref }: DashboardData):
          const criteria = [finding.criterion, ...finding.related].map((criterion) =>
             escapeHtml(criterion),
          );
-         return `<tr><td>${link}</td><td><span class="dash-badge dash-badge--${finding.severity}">${SEVERITY_LABELS[finding.severity]}</span></td><td class="dash-nowrap">${criteria.join(', ')}</td><td>${escapeHtml(finding.title)}</td><td class="dash-count">${String(pages)}</td><td class="dash-nowrap">${SOURCE_LABELS[finding.source]}</td></tr>`;
+         return `<tr><td>${link}</td><td><span class="dash-badge dash-badge--${finding.severity}">${SEVERITY_LABELS[finding.severity]}</span></td><td class="dash-nowrap">${criteria.join(', ')}</td><td>${escapeHtml(finding.title)}</td><td>${listFindingPages(finding, pages)}</td><td class="dash-nowrap">${SOURCE_LABELS[finding.source]}</td></tr>`;
       })
       .join('');
    const heading = status.phase === 'complete' ? 'Findings' : 'Findings so far';
