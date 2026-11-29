@@ -28,8 +28,11 @@ async function tryAcquire(lockFile: string): Promise<boolean> {
    try {
       // The `wx` flag fails when the file exists, so only one starter wins the create.
       const handle = await open(lockFile, 'wx');
-      await handle.write(`${String(process.pid)}\n`, 0, 'utf8');
-      await handle.close();
+      try {
+         await handle.write(`${String(process.pid)}\n`, 0, 'utf8');
+      } finally {
+         await handle.close();
+      }
       return true;
    } catch (error) {
       if (isExistsError(error)) {
