@@ -17,21 +17,30 @@ a modification to axe-core itself requires another maintainer review.
 ## Approved exceptions: existing recording and build dependencies
 
 The maintainer approved retaining these existing dependencies on 2026-10-01 in
-Bead `a11lied-j24.22`. The approval applies to the packages and uses listed below.
+Bead `a11lied-j24.22`, and approved the Sharp 0.35.5, libvips 1.3.4, Astro 7.4.10,
+and Vite 8.3.7 versions on 2026-11-29. The approval applies to the packages and uses listed below.
 It does not approve unrelated GPL, LGPL, or MPL dependencies.
 
 | Packages                                                                  | Locked versions | Licenses                                 | Existing dependency path and use                                                         |
 | ------------------------------------------------------------------------- | --------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `ffmpeg-static`                                                           | 5.3.0           | GPL-3.0-or-later                         | `@a11ied/core` -> `@guidepup/record` 0.1.0 -> `ffmpeg-static`; Windows desktop recording |
-| `@img/sharp-libvips-*`                                                    | 1.3.3           | LGPL-3.0-or-later                        | `@a11ied/docs` -> Astro 7.3.1 -> Sharp 0.35.4; docs image processing                     |
-| `@img/sharp-wasm32`                                                       | 0.35.4          | Apache-2.0 AND LGPL-3.0-or-later AND MIT | Sharp's optional WebAssembly image-processing binary                                     |
-| `@img/sharp-win32-arm64`, `@img/sharp-win32-ia32`, `@img/sharp-win32-x64` | 0.35.4          | Apache-2.0 AND LGPL-3.0-or-later         | Sharp's optional Windows image-processing binaries                                       |
-| `lightningcss`, `lightningcss-*`                                          | 1.33.0          | MPL-2.0                                  | Astro and Vitest -> Vite 8.2.2 -> Lightning CSS; docs and test builds                    |
+| `@img/sharp-libvips-*`                                                    | 1.3.4           | LGPL-3.0-or-later                        | `@a11ied/docs` -> Astro 7.4.10 -> Sharp 0.35.5; docs image processing                    |
+| `@img/sharp-wasm32`                                                       | 0.35.5          | Apache-2.0 AND LGPL-3.0-or-later AND MIT | Sharp's optional WebAssembly image-processing binary                                     |
+| `@img/sharp-win32-arm64`, `@img/sharp-win32-ia32`, `@img/sharp-win32-x64` | 0.35.5          | Apache-2.0 AND LGPL-3.0-or-later         | Sharp's optional Windows image-processing binaries                                       |
+| `lightningcss`, `lightningcss-*`                                          | 1.33.0          | MPL-2.0                                  | Astro and Vitest -> Vite 8.3.7 -> Lightning CSS; docs and test builds                    |
 
 The `@img/sharp-libvips-*` exception covers the Darwin, Linux, and Linux musl
 packages recorded in `package-lock.json`. The `lightningcss-*` exception covers
 the platform packages recorded there. Sharp itself uses Apache-2.0; the LGPL
 exception concerns its bundled image-processing binaries.
+
+## Approved exception: `caniuse-lite`
+
+The maintainer approved `caniuse-lite` 1.0.30001826 under CC-BY-4.0 on 2026-11-29.
+It is the browser target dataset for `browserslist` 4.29.6, a runtime dependency of the
+published `@a11ied/compat` package. npm installs it as a separate package, so its own
+license file ships with it. `packages/compat/NOTICE.md` gives the attribution. The
+approval covers CC-BY-4.0 for this package only.
 
 ## Approved exception: `@iconify-json/logos`
 
