@@ -2,7 +2,7 @@
    "$schema": "https://antigravity.google/schemas/v1/plugin.json",
    "name": "a11ied",
    "displayName": "a11ied",
-   "version": "0.3.1",
+   "version": "0.4.0",
    "description": "Accessibility checks while you build and agent-driven WCAG audits: axe scans, WCAG and ARIA lookups, and VoiceOver, NVDA, TalkBack, or simulated screen reader sessions.",
    "logo": "assets/icon.png",
    "suggestedPrompts": [

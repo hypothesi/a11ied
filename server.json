@@ -9,12 +9,12 @@
       "source": "github",
       "subfolder": "packages/cli"
    },
-   "version": "0.3.1",
+   "version": "0.4.0",
    "packages": [
       {
          "registryType": "npm",
          "identifier": "a11ied",
-         "version": "0.3.1",
+         "version": "0.4.0",
          "transport": {
             "type": "stdio"
          },
