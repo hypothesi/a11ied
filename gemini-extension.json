@@ -1,11 +1,11 @@
 {
    "name": "a11ied",
-   "version": "0.3.1",
+   "version": "0.4.0",
    "description": "Accessibility checks while you build and agent-driven WCAG audits: axe scans, WCAG and ARIA lookups, and VoiceOver, NVDA, TalkBack, or simulated screen reader sessions.",
    "mcpServers": {
       "a11ied": {
          "command": "npx",
-         "args": ["-y", "a11ied@0.3.1", "mcp"]
+         "args": ["-y", "a11ied@0.4.0", "mcp"]
       }
    }
 }

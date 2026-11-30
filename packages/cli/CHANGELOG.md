@@ -1,5 +1,127 @@
 # a11ied
 
+## 0.4.0
+
+### Minor Changes
+
+- [`be73588`](https://github.com/hypothesi/a11ied/commit/be73588c14e91e3a8cd761111dbe554910574f76) - An unknown command or option, a missing argument, or a missing required option now exits
+  with code 2, the usage error code, instead of 1. With `--json`, these errors also print
+  the error envelope to standard output, with codes such as `unknown-option` and
+  `missing-argument`. A command line that names no known command reports the family `a1`.
+
+- [`c7bda84`](https://github.com/hypothesi/a11ied/commit/c7bda8402446f6f59bdecd6015a49bc32a2c85a9) - The success criteria card on `a1 audit dashboard` now names the failing criteria, such as "Failing: 1.1.1, 1.4.3", under the count.
+
+- [`48b73ee`](https://github.com/hypothesi/a11ied/commit/48b73ee7fdd495ab9f57a34f96d16feb30ff551d) - `a1 wcag` and `a1 pattern` now suggest what a mistyped lookup meant. `a1 wcag 1.4.33`
+  asks "Did you mean 1.4.3 Contrast (Minimum), or 1.4.13 Content on Hover or Focus?", and
+  `a1 pattern buton` suggests `button`. A criterion id typed without dots, such as `143`,
+  and a slug with a typo also find their criterion. With `--json`, the ids are in
+  `errors[0].details.suggestions`.
+
+- [`8a93be8`](https://github.com/hypothesi/a11ied/commit/8a93be89408088c8409cd244b895432cf7f28e0b) - A lookup that finds nothing now reports what was missing in its error code. `a1 wcag rule
+  <id>` fails with `axe-rule-not-found` and `a1 wcag <technique id>` with
+  `technique-not-found`, where both used to say `criterion-not-found`. A missing
+  Understanding document reports `understanding-not-found`.
+
+- [`df1a864`](https://github.com/hypothesi/a11ied/commit/df1a86475f240d8c28f3ff13fa86c5d63f8f73fd) - The HTML and Markdown audit reports from `a1 audit report` start with a table of contents
+  that links to each section and to each finding, grouped by severity. On a wide screen the
+  HTML contents stay in view beside the report while it scrolls.
+
+- [`65afa10`](https://github.com/hypothesi/a11ied/commit/65afa10fd08f3b9ce1f58e31fe31de8e65519e71) - When a finding occurs at the same location on several pages, such as a shared header, the
+  HTML and Markdown audit reports state the location once and list the pages. The HTML
+  report shows the first page's screenshot and keeps the others in a list that expands.
+  Every page and screenshot is still listed. Each finding in the JSON report has a new
+  `places` list with its occurrences grouped by location.
+
+### Patch Changes
+
+- [`943b390`](https://github.com/hypothesi/a11ied/commit/943b390c4113b9ceec6ea7f4ab5730af71300d18) - Audit activity messages, work packets, and rejected submissions now use correct singular and plural forms, such as "1 finding" and "2 problems", instead of "finding(s)". This shows in `a1 audit status`, `a1 audit dashboard`, `a1 audit next`, and `a1 audit submit`.
+
+- [`d17bedf`](https://github.com/hypothesi/a11ied/commit/d17bedfc71dbe69edffc9b8e66da906f56240d60) - `a1 sr batch --continue` now reports each step's own result after a step times out. Before, every step after the timeout got the reply meant for the step before it.
+
+- [`092ff1f`](https://github.com/hypothesi/a11ied/commit/092ff1fb9b27fbf7d68735ff24d3447ee2f9d06d) - `a1 audit next`, `a1 audit scan`, `a1 audit report`, and the scan's activity log now use correct singular and plural forms, such as "1 automated finding" instead of "1 automated finding(s)".
+
+- [`a1b5f5b`](https://github.com/hypothesi/a11ied/commit/a1b5f5b674186f6644e5c4752f50b8f3c6a463e8) - `a1 audit status` no longer counts expired claims as work in progress. It reports them separately and lists them under "Expired claims" with how long ago each expired, instead of showing a negative time left under "Active workers".
+
+- [`79788c2`](https://github.com/hypothesi/a11ied/commit/79788c242a1c69df6d67967f31deec35db299185) - Command line errors such as an unknown option now start with a capital letter, both in
+  the text on standard error (`Error: Unknown option '--levl'`) and in the `--json` error
+  message.
+
+- [`cb03854`](https://github.com/hypothesi/a11ied/commit/cb03854f4f05cd40bf70f76ebaef296a3b4778a6) - Screen readers now hear when the `a1 audit dashboard` page loses its connection to the server and when it reconnects, once for each change. Before, the page only showed this as text, so a screen reader user could keep reading progress that had stopped updating.
+
+- [`504f1ab`](https://github.com/hypothesi/a11ied/commit/504f1ab092b27fd61052027f07e8a8041f4fbf47) - `a1 audit dashboard` now shows "Claim expired" in the progress table for a unit whose worker stopped extending its claim, instead of "Working". The workers table explains that the unit goes back to the queue the next time a worker asks for work.
+
+- [`9cf4215`](https://github.com/hypothesi/a11ied/commit/9cf4215837e19f4cb3cd360199b70442c931c7d5) - `a1 audit dashboard` no longer counts a worker whose claim expired as working. The "Work units" legend shows expired claims as their own count, "Active workers" counts only workers whose claim is current, and expired claims are listed under their own heading. The time-left estimate is now based on the active workers only.
+
+- [`96790f8`](https://github.com/hypothesi/a11ied/commit/96790f8908853701073a72aaf559f75953ba74ff) - The findings table on `a1 audit dashboard` now lists the pages each finding is open on, such as "P3, P4", instead of only a page count, so each finding can be matched to rows in the progress table.
+
+- [`d5cb57a`](https://github.com/hypothesi/a11ied/commit/d5cb57a11851baaf69eb1546ab8c4ad0a5f13990) - The live page from `a1 audit dashboard` no longer moves keyboard focus to the top of the page when it updates. A focused finding link stays focused when the findings table changes, and when that finding is dismissed, focus moves to the table's heading.
+
+- [`9b8ca00`](https://github.com/hypothesi/a11ied/commit/9b8ca00033f8e23480f9ee1efdb5ec59a073203f) - `a1 audit dashboard --port` now rejects a value that is not a port number from 1 to 65535
+  with a usage error (exit code 2). Before, a value such as `abc` started the server on a
+  random port.
+
+- [`a82b338`](https://github.com/hypothesi/a11ied/commit/a82b3389cf804c17e641af441bf99558250f685d) - `a1 audit discover` and the `audit_discover` MCP tool now close their browser when the storage state file cannot be loaded. Before, each failed run left a Chromium process running.
+
+- [`6d3b352`](https://github.com/hypothesi/a11ied/commit/6d3b3526c0be614100d53bf6a969f1f5593fc30a) - The `--help`, `--version`, and `help [command]` lines in every `a1` help page now start
+  with a capital letter and end with a period, like every other option.
+
+- [`239bffc`](https://github.com/hypothesi/a11ied/commit/239bffce35c8d76247d0aeaaf3ab05d0fed0ff6d) - Option values that are not allowed now stop the command with a usage error (exit code 2)
+  that says what to pass. `a1 search --kind`, `a1 check --fail-on` and `--level`,
+  `a1 audit` `--platform`, `--level`, `--kind`, and `--severity`, and
+  `a1 pattern record --outcome` and `--mode` list the allowed values instead of printing a
+  stack trace. `--timeout` on `a1 axe`, `a1 tree`, `a1 check`, and `a1 capture`,
+  `a1 search --limit`, `a1 audit log --limit`, `a1 capture --zoom`, and
+  `a1 sr transcript --after-index` reject a value that is not a number instead of ignoring
+  it.
+
+- [`0526490`](https://github.com/hypothesi/a11ied/commit/05264904eeef64952f623d52ad45cdb8b4b59f38) - `a1 axe`, `a1 check`, `a1 tree`, `a1 pattern check`, and `a1 sr start` explain a page they
+  cannot load. A host typed without a scheme, such as `a1 axe example.com`, now fails with
+  exit code 2 and suggests `https://example.com`, and a missing file says so instead of
+  printing a browser error about a `file://` URL. A server that is not running now reports
+  `target-unavailable` with exit code 3 instead of `internal-error` with exit code 5, and
+  error messages no longer include Playwright's call log or terminal color codes.
+
+- [`3812631`](https://github.com/hypothesi/a11ied/commit/3812631f798bcdb8210b94d7c43158feefb7122b) - The Markdown audit report from `a1 audit report` now links to its screenshots with paths
+  that work from the report folder, links each finding ID in its tables to the finding, and
+  shows selectors as code. Markup written in a finding, such as `<label>`, is no longer
+  hidden when the Markdown is viewed on GitHub. `renderMarkdownReport` takes an optional
+  `linkEvidence` function.
+
+- [`f4405e0`](https://github.com/hypothesi/a11ied/commit/f4405e0ac8afa7279f6a65659c242d00d9471f5c) - The HTML audit report from `a1 audit report` now has a meta description with the standard and the result, so a shared or indexed report shows a useful summary.
+
+- [`08e57eb`](https://github.com/hypothesi/a11ied/commit/08e57eb5c14e7cdf4e3e15da46e7004c0f24ca33) - The audit report from `a1 audit report` keeps checks that could not be done apart from
+  work that is not finished. The summary counts "Not verified" and "Not finished" criteria
+  separately, and the "Not verified" section lists limits of the testing, checks that could
+  not be completed, unfinished or blocked work, and criteria no page covers under their own
+  headings. A criterion with work left shows "Not finished" instead of "In progress". Each
+  item in the JSON report's `gaps` list has a `kind` field.
+
+- [`f560be4`](https://github.com/hypothesi/a11ied/commit/f560be4d242944fb4c29e4c6273ee67853e1d6a7) - A printed or PDF copy of the HTML audit report no longer starts each finding on a new
+  page and no longer prints the screenshot viewer's buttons. Check notes inside closed
+  sections are printed, and wide tables print in full instead of being cut off.
+
+- [`f53aee0`](https://github.com/hypothesi/a11ied/commit/f53aee0607e98605f4a153fe18c19e43ae3e2211) - Tables in the HTML audit report from `a1 audit report` stay readable on a phone. A table
+  wider than the screen scrolls sideways, and keyboard users can focus it to scroll it,
+  instead of breaking each word of an issue title across several lines.
+
+- [`6117a56`](https://github.com/hypothesi/a11ied/commit/6117a566f5147376510e056b370c7d83b5bebb4a) - `a1 search` now finds W3C techniques, failures, and axe rules. `--kind technique`,
+  `--kind failure`, and `--kind axe-rule` used to return nothing. An exact id such as
+  `a1 search G18` or `a1 search color-contrast` lists that entry first, and `--kind` no
+  longer drops matches that ranked below the limit in another kind. The MCP search tool
+  returns the same rows.
+
+- [`6ef9e1c`](https://github.com/hypothesi/a11ied/commit/6ef9e1c1600c1fa16f319c0a5f2423d8897f7eeb) - The MCP server now opens a new browser when the one its page tools share crashes or is closed. Before, every later page tool call failed with "Target page, context or browser has been closed" until the server restarted.
+
+- [`617ab92`](https://github.com/hypothesi/a11ied/commit/617ab92dcbeffc9f80c076bdd4453a31c1b92724) - `a1 sr stop` now returns after the session's background process has exited. A script that
+  removes the state directory or starts the next session right after `a1 sr stop` no longer
+  races the old session's cleanup.
+
+- [`c3c443d`](https://github.com/hypothesi/a11ied/commit/c3c443d531478140aa3ab901acbe79fd4756cdb0) - `a1 sr elements`, `a1 sr goto`, `a1 sr read-all`, and the matching test API calls such as
+  `sr.elements('control')` no longer return a cut-off list on the simulated reader. Each
+  jump to the next element walks the page item by item, and the old time limit allowed
+  50 ms per element. A page with many items between controls, or a busy CI machine,
+  returned only the first few. Loops on the simulated reader now get at least 30 seconds.
+
 ## 0.3.1
 
 ### Patch Changes
