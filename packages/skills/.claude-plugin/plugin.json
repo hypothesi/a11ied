@@ -11,7 +11,7 @@
    "repository": "https://github.com/hypothesi/a11ied",
    "license": "MIT",
    "keywords": ["accessibility", "a11y", "wcag", "screen-reader", "axe", "audit"],
-   "icon": "./assets/icon.png",
+   "icon": "./.claude-plugin/icon.png",
    "documentationUrl": "https://hypothesi.github.io/a11ied/guides/agents/",
    "supportUrl": "https://github.com/hypothesi/a11ied/issues",
    "mcpServers": {
