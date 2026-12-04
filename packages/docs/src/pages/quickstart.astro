@@ -6,6 +6,7 @@ import checkBroken from '../samples/check-broken.txt?raw';
 import checkFixed from '../samples/check-fixed.txt?raw';
 import doctor from '../samples/doctor-scan.txt?raw';
 import elementsButton from '../samples/sr-elements-button.txt?raw';
+import expectPass from '../samples/sr-expect-pass.txt?raw';
 import expectFail from '../samples/sr-expect-fail.txt?raw';
 import srStart from '../samples/sr-start.txt?raw';
 
@@ -24,7 +25,7 @@ const toc = [
 
 <DocShell
    title="Quickstart"
-   summary="<p>Install a11ied, scan a page, and capture what a screen reader announces on it. This takes about five minutes. You need Node.js and Chrome, Edge, Brave, or Chromium.</p>"
+   summary="<p>Install a11ied, scan a page, and capture what a screen reader announces on it. This takes about five minutes. You need Node.js 24 or later and Chrome, Edge, Brave, or Chromium.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -92,6 +93,7 @@ const toc = [
          Always pass <code>--sr virtual</code>, here and on the <code>a1 sr walk</code>
          command the report suggests. Without it, a Mac that is set up for VoiceOver starts
          VoiceOver, which takes control of the screen until you run <code>a1 sr stop</code>.
+         See <a href="/screen-readers#default">which screen reader runs by default</a>.
       </p>
       <pre><code>a1 sr start --sr virtual {practiceURL}</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(srStart, practiceURL)}</code></pre>
@@ -154,7 +156,18 @@ a1 sr expect dialog --since opened</code></pre>
          the fixed page adds a live region for its confirmation message and more criteria
          now apply. After a clean scan, that checklist is what to test next.
       </p>
-      <p>Run steps 4 and 5 against the fixed page and <code>sr expect</code> passes.</p>
+      <p>
+         Now repeat the dialog check from step 5. Step 6 stopped the session, so start a
+         new one on the fixed page, and stop it at the end.
+      </p>
+      <pre><code>a1 sr start --sr virtual {practiceURL}fixed/
+a1 sr goto --role button --name "Invite member"
+a1 sr checkpoint opened
+a1 sr activate
+a1 sr expect dialog --since opened
+a1 sr stop</code></pre>
+      <p>This time <code>sr expect</code> prints a pass and exits with code 0.</p>
+      <pre data-label="OUTPUT"><code>{expectPass.trimEnd()}</code></pre>
       <p>
          You have now scanned a page, read what a screen reader announces on it, and written
          a check that fails when a dialog is not announced.
@@ -166,14 +179,20 @@ a1 sr expect dialog --since opened</code></pre>
       <dl class="defs">
          <dt>Your own page</dt>
          <dd>Run <code>a1 check</code> with the address of a page you are building, such as <code>http://localhost:3000/</code>.</dd>
+         <dt><a href="/guides/violations">Fix scan failures</a></dt>
+         <dd>Read a failure from step 3, look up the fix, and confirm it.</dd>
          <dt><a href="/guides/demo">Practice on a broken page</a></dt>
          <dd>Find the other problems on this demo page, one command at a time.</dd>
          <dt><a href="/guides/screen-reader">Test with a screen reader</a></dt>
          <dd>Move, read, and check announcements with VoiceOver, NVDA, or the simulated screen reader.</dd>
          <dt><a href="/guides/vitest">Test with Vitest</a></dt>
          <dd>Turn step 5 into a test that runs with the rest of your suite.</dd>
+         <dt><a href="/guides/ci">Run in CI</a></dt>
+         <dd>Fail a build when the scan or the check in step 5 fails.</dd>
          <dt><a href="/guides/agents">Set up an AI agent</a></dt>
          <dd>Give a coding agent these commands as tools.</dd>
+         <dt><a href="/guides/audit">Audit a site with AI agents</a></dt>
+         <dd>Test every page of a site against WCAG and get a report.</dd>
       </dl>
    </section>
 </DocShell>

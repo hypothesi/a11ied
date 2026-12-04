@@ -84,8 +84,19 @@ const toc = [
          simulated one.
       </p>
       <p>
+         <code>a1 sr walk</code> follows the same rule when it has to start a session. So do
+         <code>sr press</code>, <code>sr type</code>, and <code>sr do</code>: with no active
+         session, each starts one. Most other <code>a1 sr</code> commands exit 2 when no
+         session is active.
+      </p>
+      <p>
          A real screen reader takes over the keyboard and speaks. If that is not what you
-         want, pass <code>--sr virtual</code>.
+         want, pass <code>--sr virtual</code>. Put it in every script and CI step.
+      </p>
+      <p>
+         Tests are different. <code>screenReader()</code> in <code>a11ied/test</code> and the
+         <code>a11ied/vitest</code> fixture use the simulated screen reader unless the test
+         asks for another.
       </p>
    </section>
 
@@ -99,8 +110,8 @@ a1 doctor --task reader</code></pre>
          then shows what is ready, with the command for anything that is not.
       </p>
       <p>
-         To record the screen during a session, the app you run <code>a1</code> from also
-         needs permission. See <a href="/guides/recording">record a screen reader session</a>.
+         See <a href="/guides/screen-reader#setup">set up VoiceOver or NVDA</a> for each
+         step, what a ready machine prints, and what to do when a check fails.
       </p>
    </section>
 
@@ -123,7 +134,8 @@ a1 doctor --task reader</code></pre>
       <p>
          TalkBack is not an <code>--sr</code> choice. <a href="/reference/cli#talkback"><code>a1
          talkback</code></a> turns it on or off on a phone or emulator and prints what it
-         says as focus moves.
+         says as focus moves. See <a href="/guides/mobile">test a mobile app</a> for what the
+         device needs and how to read the result.
       </p>
       <p>
          For speech recorded from VoiceOver, TalkBack, NVDA, and JAWS on specific ARIA

@@ -86,6 +86,10 @@ const toc = [
          skills and the CLI from <a href="#install">Install</a>, the agent runs the same
          <code>a1</code> commands you would.
       </p>
+      <p>
+         If you accepted the agent step when you ran <code>npx a11ied setup</code>, the
+         skills are already installed. Otherwise install them now.
+      </p>
       <pre><code>{SKILLS_INSTALL_COMMAND}</code></pre>
       <p>
          <a href="https://aix.a1st.dev/">aix</a> asks which agent gets the skills. Restart
@@ -137,6 +141,7 @@ const toc = [
 
    <section>
       <h2 id="next">Where to go next</h2>
+      <p>New to a11ied? Start with one of these.</p>
       <dl class="defs">
          <dt><a href="/quickstart">Quickstart</a></dt>
          <dd>Install, scan a page, and read it with a screen reader. Five minutes.</dd>
@@ -144,12 +149,31 @@ const toc = [
          <dd>Run the simulated screen reader on a test case in your browser, with nothing to install.</dd>
          <dt><a href="/guides/demo">Practice on a broken page</a></dt>
          <dd>Work through a demo page with ten accessibility problems, one command at a time.</dd>
-         <dt><a href="/guides/screen-reader">Test with a screen reader</a></dt>
-         <dd>Every <code>a1 sr</code> command, with VoiceOver, NVDA, or the simulated screen reader.</dd>
-         <dt><a href="/reference/cli">CLI reference</a></dt>
-         <dd>Every command and option.</dd>
-         <dt><a href="/glossary">Glossary</a></dt>
-         <dd>The terms these docs use, each in a sentence or two.</dd>
+      </dl>
+      <p>Or go to the page for what you need to do.</p>
+      <dl class="defs defs--wide">
+         <dt>Fix what a scan reported</dt>
+         <dd><a href="/guides/violations">Fix scan failures</a></dd>
+         <dt>Find out what a screen reader announces on a page</dt>
+         <dd><a href="/guides/screen-reader">Test with a screen reader</a>, and <a href="/guides/recording">record a session</a> to attach to a bug report</dd>
+         <dt>Check zoom, reflow, text spacing, or focus</dt>
+         <dd><a href="/guides/visual-checks">Check zoom, reflow, and focus</a></dd>
+         <dt>Check a custom widget's keyboard support</dt>
+         <dd><a href="/guides/patterns">Check a widget against its ARIA pattern</a></dd>
+         <dt>Keep a page from breaking again</dt>
+         <dd><a href="/guides/vitest">Test with Vitest</a>, <a href="/guides/testing">write screen reader tests</a> for another test runner, and <a href="/guides/ci">run in CI</a></dd>
+         <dt>Audit a whole site</dt>
+         <dd><a href="/guides/audit">Audit a site with AI agents</a></dd>
+         <dt>Give a coding agent these tools</dt>
+         <dd><a href="/guides/agents">Set up an AI agent</a></dd>
+         <dt>Test a mobile app</dt>
+         <dd><a href="/guides/mobile">Test a mobile app</a></dd>
+         <dt>Find out whether screen readers support a feature</dt>
+         <dd><a href="/compatibility">Screen reader compatibility</a>, or <a href="/guides/compatibility-api">check support in code</a></dd>
+         <dt>Look up a criterion, a command, or a term</dt>
+         <dd><a href="/reference/cli#wcag"><code>a1 wcag</code></a>, the <a href="/reference/cli">CLI reference</a>, and the <a href="/glossary">glossary</a></dd>
+         <dt>Fix an error a1 printed</dt>
+         <dd><a href="/guides/troubleshooting">Troubleshooting</a></dd>
       </dl>
    </section>
 </DocShell>

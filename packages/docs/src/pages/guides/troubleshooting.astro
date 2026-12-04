@@ -1,12 +1,15 @@
 ---
+import ExitCodes from '../../components/exit-codes.astro';
 import DocShell from '../../layouts/doc-shell.astro';
 import { docsLinks } from '../../lib/nav';
 
 const toc = [
    { id: 'doctor', label: 'Start with doctor' },
+   { id: 'command', label: 'a1 is missing or is the wrong program' },
    { id: 'load', label: 'The page did not load' },
    { id: 'browser', label: 'No browser was found' },
    { id: 'session', label: 'No active session' },
+   { id: 'reader', label: 'VoiceOver or NVDA is not ready' },
    { id: 'voiceover', label: 'VoiceOver started unexpectedly' },
    { id: 'expect', label: 'A check fails that should pass' },
    { id: 'empty', label: 'The result is missing something' },
@@ -31,6 +34,27 @@ const toc = [
    </section>
 
    <section>
+      <h2 id="command">a1 is missing or is the wrong program</h2>
+      <p>
+         The npm package is named <code>a11ied</code>. It installs one command under two
+         names, <code>a1</code> and <code>a11ied</code>. An unrelated npm package is named
+         <code>a1</code>, and <code>npx a1</code> downloads that one when a11ied is not
+         installed. Check which program you have.
+      </p>
+      <pre><code>a1 --version</code></pre>
+      <dl class="defs defs--wide">
+         <dt>The shell cannot find <code>a1</code></dt>
+         <dd>Run <code>npx a11ied setup</code> and accept the global install, or run a single command with <code>npx a11ied</code> in place of <code>a1</code>.</dd>
+         <dt><code>npx a1</code> in a project does something else</dt>
+         <dd>Add a11ied to the project with <code>npm install --save-dev a11ied</code>. After that, <code>npx a1</code> runs the project's copy.</dd>
+         <dt>The version is older than these docs describe</dt>
+         <dd>Run <code>a1 update</code>. A global copy and a project's copy can be different versions, and <code>npx a1</code> inside a project runs the project's copy.</dd>
+         <dt>Node.js is too old</dt>
+         <dd>a11ied needs Node.js 24 or later. Check with <code>node --version</code>.</dd>
+      </dl>
+   </section>
+
+   <section>
       <h2 id="load">The page did not load</h2>
       <pre data-label="OUTPUT"><code>✗ Error (target-unavailable): Could not load "http://localhost:3000/": net::ERR_CONNECTION_REFUSED. Check the address, and that the server is running.</code></pre>
       <p>
@@ -39,7 +63,7 @@ const toc = [
       </p>
       <p>
          When a page loads slowly and the command times out, raise the limit with
-         <code>--timeout &lt;ms&gt;</code>. The default is 10000. For a page that draws itself
+         <code>--timeout &lt;ms&gt;</code>. The default is 10000 for <code>check</code>, <code>axe</code>, and <code>tree</code>, and 30000 for <code>capture</code>. For a page that draws itself
          after loading, <code>--wait-for &lt;css&gt;</code> waits until an element appears.
       </p>
       <p>
@@ -53,9 +77,10 @@ const toc = [
       <h2 id="browser">No browser was found</h2>
       <pre data-label="OUTPUT"><code>✗ Error (browser-unavailable): No usable Chromium-family browser is available for Playwright automation.</code></pre>
       <p>
-         Scans, the accessibility tree, and the simulated screen reader need Chrome, Edge,
-         Brave, or Chromium. a1 uses one that is installed on the system. On a machine with
-         none, such as a CI image, install one:
+         Scans and the accessibility tree need Chrome, Edge, Brave, or Chromium. The
+         simulated screen reader uses one too, and without one it falls back to jsdom, where
+         page scripts do not run. a1 uses a browser that is installed on the system. On a
+         machine with none, such as a CI image, install one:
       </p>
       <pre><code>npx playwright install chromium</code></pre>
    </section>
@@ -74,12 +99,27 @@ const toc = [
    </section>
 
    <section>
+      <h2 id="reader">VoiceOver or NVDA is not ready</h2>
+      <pre><code>a1 doctor --task reader</code></pre>
+      <p>
+         The report lists each thing a real screen reader session needs, with a cross (✗)
+         on what is missing and the command that fixes it under
+         <strong>Action items</strong>. Most of the time that command is
+         <code>a1 setup</code>. See
+         <a href="/guides/screen-reader#setup">set up VoiceOver or NVDA</a> for the checks
+         that setup cannot fix by itself.
+      </p>
+   </section>
+
+   <section>
       <h2 id="voiceover">VoiceOver started unexpectedly</h2>
       <p>
          Without <code>--sr</code>, <code>sr start</code> and <code>sr walk</code> use
          VoiceOver on a Mac that is set up for it. <code>sr press</code>,
          <code>sr type</code>, and <code>sr do</code> do the same when no session is active.
-         Stop it, then say which screen reader you want.
+         Stop it, then say which screen reader you want. See
+         <a href="/screen-readers#default">which screen reader runs by default</a> for the
+         full rule.
       </p>
       <pre><code>a1 sr stop
 a1 sr walk http://localhost:3000/ --sr virtual</code></pre>
@@ -128,18 +168,7 @@ a1 sr walk http://localhost:3000/ --sr virtual</code></pre>
 
    <section>
       <h2 id="codes">Exit codes</h2>
-      <dl class="defs">
-         <dt>0</dt>
-         <dd>The command ran and nothing it checked failed.</dd>
-         <dt>2</dt>
-         <dd>The command was used wrongly: an unknown command or option, a missing argument, an option value that is not allowed, or no active session.</dd>
-         <dt>3</dt>
-         <dd>The machine is not ready: no browser, or a screen reader that is not set up. A page that did not load also exits 3.</dd>
-         <dt>4</dt>
-         <dd>A check failed: a violation, or an announcement that was not made.</dd>
-         <dt>5</dt>
-         <dd>Something else went wrong.</dd>
-      </dl>
+      <ExitCodes />
       <p>
          Recording has its own list. See
          <a href="/guides/recording#problems">record a screen reader session</a>.

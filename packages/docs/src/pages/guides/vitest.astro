@@ -37,8 +37,8 @@ const browserSample = [
    `import { render } from 'vitest-browser-react';`,
    `import { PayButton } from './pay-button';`,
    '',
-   `test('announces the price', ({ sr }) => {`,
-   '   render(<PayButton amount="12.00" />);',
+   `test('announces the price', async ({ sr }) => {`,
+   '   await render(<PayButton amount="12.00" />);',
    '',
    `   sr.next('button');`,
    `   sr.expectCursorOn({ role: 'button', name: 'Pay 12.00' });`,
@@ -53,6 +53,7 @@ const toc = [
    { id: 'timeouts', label: 'Timeouts' },
    { id: 'matchers', label: 'Matchers' },
    { id: 'browser', label: 'Vitest browser mode' },
+   { id: 'next', label: 'Next steps' },
 ];
 ---
 
@@ -75,8 +76,9 @@ const toc = [
       <h2 id="example">A first test file</h2>
       <p>
          These tests run against the docs' <a href="/guides/demo">practice page</a>, a demo
-         page with a working copy and a broken copy. They use the working copy. Copy the file
-         and run <code>npx vitest</code>.
+         page with a working copy and a broken copy. They use the working copy. Copy the file,
+         raise Vitest's <code>testTimeout</code> as <a href="#timeouts">Timeouts</a> shows, and
+         run <code>npx vitest</code>.
       </p>
       <pre data-label="invite.test.ts"><code>{withPracticeURL(vitestExample, practiceURL)}</code></pre>
       <p>The three tests show the three ways to write one.</p>
@@ -151,7 +153,7 @@ const toc = [
          <dt>A check</dt>
          <dd>Checks again every 100 ms for up to 5000 ms, so a late announcement still counts. Set <code>timeoutMs</code> on the check to change it, or <code>0</code> to check once.</dd>
          <dt>A test</dt>
-         <dd>Queued commands run inside Vitest's <code>testTimeout</code>, 5000 ms by default. Raise it for a long sequence: pass a third argument to the test, or set it in <code>vitest.config.ts</code>.</dd>
+         <dd>Vitest's <code>testTimeout</code>, 5000 ms by default, covers starting the reader and every queued command. A failing check waits 5000 ms by itself, so with the default, Vitest stops the test before the check can report what the screen reader said. Set <code>testTimeout: 30_000</code> in <code>vitest.config.ts</code>, or pass a third argument to one test.</dd>
       </dl>
    </section>
 
@@ -184,6 +186,11 @@ const toc = [
          <code>a11ied/browser</code> starts the simulated screen reader on that page, so you
          mount a component and read it. There is no URL and no second page load.
       </p>
+      <p>
+         Browser mode needs the Playwright provider, and the example mounts a React component
+         with <code>vitest-browser-react</code>.
+      </p>
+      <pre><code>npm install --save-dev @vitest/browser-playwright vitest-browser-react</code></pre>
       <pre data-label="vitest.config.ts"><code>{configSample}</code></pre>
       <pre data-label="pay-button.browser.test.tsx"><code>{browserSample}</code></pre>
       <p>
@@ -200,5 +207,17 @@ const toc = [
          find. <code>top()</code> and <code>bottom()</code> then fail with
          <code>virtual-tree-edge-unavailable</code>. Use <code>readAll()</code> in its place.
       </p>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/guides/testing">Write screen reader tests</a></dt>
+         <dd>The full list of methods, and the same API for other test runners.</dd>
+         <dt><a href="/guides/ci">Run in CI</a></dt>
+         <dd>What a CI runner needs to run these tests.</dd>
+         <dt><a href="/reference/api">TypeScript API</a></dt>
+         <dd>Every export and option.</dd>
+      </dl>
    </section>
 </DocShell>

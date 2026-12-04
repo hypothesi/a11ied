@@ -1,4 +1,5 @@
 ---
+import ExitCodes from '../../components/exit-codes.astro';
 import DocShell from '../../layouts/doc-shell.astro';
 import { docsLinks } from '../../lib/nav';
 import { getPracticeURL, withPracticeURL } from '../../lib/practice';
@@ -15,6 +16,7 @@ const toc = [
    { id: 'baseline', label: 'Baselines' },
    { id: 'stdin', label: 'Test HTML without a server' },
    { id: 'reports', label: 'Report files' },
+   { id: 'next', label: 'Next steps' },
 ];
 ---
 
@@ -26,18 +28,7 @@ const toc = [
 >
    <section>
       <h2 id="exit-codes">Exit codes</h2>
-      <dl class="defs">
-         <dt>0</dt>
-         <dd>The command ran and nothing it checked failed.</dd>
-         <dt>2</dt>
-         <dd>Usage error: an unknown command or option, a missing argument, an option value that is not allowed, or an <code>sr</code> command with no active session. With <code>--json</code>, each one prints the error envelope.</dd>
-         <dt>3</dt>
-         <dd>The machine is not ready: no browser, a screen reader that failed to start, a setup step missing under <code>a1 doctor --strict</code>. A page that did not load, such as a development server that is not running, also exits 3.</dd>
-         <dt>4</dt>
-         <dd>A check failed: a violation from <code>a1 axe</code> or <code>a1 check</code>, or a failed <code>sr expect</code>, <code>sr goto</code>, <code>sr find</code>, <code>sr wait --for</code>, or <code>sr batch</code>.</dd>
-         <dt>5</dt>
-         <dd>An error a1 did not classify.</dd>
-      </dl>
+      <ExitCodes />
       <p>
          Fail a build on 4. It means the command worked and found a problem. The exit code is
          all a shell script needs:
@@ -80,8 +71,10 @@ const toc = [
       <pre><code>{jqViolations}</code></pre>
       <pre data-label="OUTPUT"><code>{'button-name (critical) 3\ncolor-contrast (serious) 4\nimage-alt (critical) 3'}</code></pre>
       <p>
-         <code>a1 check --json</code> also lists the commands to run next, one per failing
-         rule.
+         <code>a1 check --json</code> also lists the commands to run next:
+         <code>a1 wcag rule</code> for each failing rule, <code>a1 sr walk</code> when a
+         criterion needs a person to check it, and <code>a1 pattern role</code> for the
+         roles on the page.
       </p>
       <pre><code>{`a1 check ${practiceURL} --json 2>/dev/null | jq -r '.result.nextCommands[]'`}</code></pre>
       <pre data-label="OUTPUT"><code>{`a1 wcag rule button-name\na1 wcag rule color-contrast\na1 wcag rule image-alt\na1 sr walk ${practiceURL}\n...`}</code></pre>
@@ -141,5 +134,17 @@ git add a11y-baseline.json</code></pre>
          <dd><a href="https://www.w3.org/TR/EARL10-Schema/">EARL</a>, the W3C's format for test results, as JSON-LD. <code>a1 check</code> writes it too.</dd>
       </dl>
       <pre><code>a1 axe http://localhost:3000 --format sarif --out results.sarif</code></pre>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/guides/ci">Run in CI</a></dt>
+         <dd>Put these commands in a build.</dd>
+         <dt><a href="/guides/vitest">Test with Vitest</a></dt>
+         <dd>For more than a few checks, write tests.</dd>
+         <dt><a href="/reference/cli#exit-codes">Exit codes</a></dt>
+         <dd>The full list, in the CLI reference.</dd>
+      </dl>
    </section>
 </DocShell>
