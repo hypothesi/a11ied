@@ -343,10 +343,14 @@ export async function createDriverSessionContext(
          if (context.resourcesStopped) {
             throw failures;
          }
+         const failureDetails = listFailureDetails(failures),
+            reasons = failureDetails
+               .map(({ code, message }) => `${code}: ${message}`)
+               .join('; ');
          context.startupError = new CliEnvironmentError(
             'session-startup-cleanup-failed',
-            `Startup failed and cleanup is unconfirmed. Retry "a1 sr stop --session-id ${options.sessionId}".`,
-            { sessionId: options.sessionId, failures: listFailureDetails(failures) },
+            `Startup failed and cleanup is unconfirmed (${reasons}). Retry "a1 sr stop --session-id ${options.sessionId}".`,
+            { sessionId: options.sessionId, failures: failureDetails },
          );
          context.startupError.cause = failures;
          return { adapter, context };
