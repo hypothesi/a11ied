@@ -1,5 +1,13 @@
 # a11ied
 
+## 0.4.1
+
+### Patch Changes
+
+- [#13](https://github.com/hypothesi/a11ied/pull/13) [`5ac6c72`](https://github.com/hypothesi/a11ied/commit/5ac6c728bbe6b048d3111dc19d3166861f7c35ee) - The `a11ied` Agent Skill no longer gives agents an `a1 pattern pending` command that fails. The example now includes the `--selector` option the command requires. The skill also no longer says that `a1 sr stop` prints the transcript or that `a1 doctor` reports a stale session, and its command cheat sheet lists `a1 capture` and `a1 wcag understanding`.
+
+- [`3fb47c0`](https://github.com/hypothesi/a11ied/commit/3fb47c0391114a69fbf9c530c8e7c8fe0167265a) - When `a1 sr start` fails and cannot confirm cleanup, the error now says why startup and cleanup failed instead of only telling you to run `a1 sr stop`.
+
 ## 0.4.0
 
 ### Minor Changes
