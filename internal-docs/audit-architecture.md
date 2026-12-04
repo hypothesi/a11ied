@@ -71,7 +71,7 @@ Each audit is a directory, `.a11ied/audits/<id>/`:
 
 ```txt
 audit.db      SQLite database (WAL mode), the single source of truth
-evidence/     screenshots and other files, one folder per unit
+evidence/     screenshots and other files: one folder per unit, scan/<page> for the scan
 workers/      private screen reader session state, one folder per worker
 report/       generated report files
 ```
@@ -109,8 +109,8 @@ after an upgrade.
   must describe it in `confirm` or dismiss it, so the report never presents rule text as an
   auditor's reasoning. A note that refers to another page is rejected, because the report
   shows each note by itself.
-- **Changing the page set.** Adding, including, or excluding a page puts finished
-  site-wide units back in the queue, since their results compared a different set of
+- **Changing the page set.** Adding, including, or excluding a page puts finished or
+  blocked site-wide units back in the queue, since their results compared a different set of
   pages.
 - **Reopening keeps the past.** Reopening a unit moves its outcomes to `priorResults`, and
   the next worker's packet lists them with the reopen reason. A re-test starts from the

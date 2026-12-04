@@ -56,6 +56,7 @@ code or screenshots alone when the criterion is about behavior.
 - **forms**: keyboard types, autofill content types, visible and announced labels, and errors.
 - **media**: captions, transcripts, Reduce Motion, and auto-playing content.
 
-`a1 wcag <id>` prints how each criterion applies to a mobile app, from the W3C's guidance on
-applying WCAG 2.2 to mobile. Read it when a criterion's web wording does not map cleanly, such
-as 1.4.10 Reflow or 2.4.2 Page Titled.
+`a1 wcag <id>` prints how a criterion applies to a mobile app when the W3C's draft guidance on
+applying WCAG 2.2 to mobile covers it, in its Mobile section. Read it when a criterion's web
+wording does not map cleanly, such as 2.4.2 Page Titled. Some criteria, such as 1.4.10 Reflow,
+have no mobile guidance yet and print no Mobile section.

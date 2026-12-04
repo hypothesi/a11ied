@@ -6,8 +6,8 @@
 
 It does three jobs:
 
-- **Look things up**: [WCAG criteria, techniques](https://hypothesi.github.io/a11ied/reference/wcag-data/), [test methods](https://hypothesi.github.io/a11ied/test-methods/), axe rules, and ARIA patterns, pinned from the W3C sources and included in the package, so lookups work offline.
-- **Check while you build**: [axe scans](https://hypothesi.github.io/a11ied/guides/violations/), the accessibility tree, screenshots at a viewport, zoom level, or focus stop, [real screen reader sessions](https://hypothesi.github.io/a11ied/guides/screen-reader/) with VoiceOver and NVDA through Guidepup, and TalkBack on Android over adb.
+- **Look things up**: [WCAG criteria, techniques](https://hypothesi.github.io/a11ied/reference/wcag-data/), [test methods](https://hypothesi.github.io/a11ied/test-methods/), axe rules, and [ARIA patterns](https://hypothesi.github.io/a11ied/guides/patterns/), pinned from the W3C sources and included in the package, so lookups work offline.
+- **Check while you build**: [axe scans](https://hypothesi.github.io/a11ied/guides/violations/), the accessibility tree, [screenshots at a viewport, zoom level, or focus stop](https://hypothesi.github.io/a11ied/guides/visual-checks/), [real screen reader sessions](https://hypothesi.github.io/a11ied/guides/screen-reader/) with VoiceOver and NVDA through Guidepup, and [TalkBack on Android](https://hypothesi.github.io/a11ied/guides/mobile/) over adb.
 - **Audit**: run an [agent-driven WCAG audit](https://hypothesi.github.io/a11ied/guides/audit/) of a site, page, feature, or mobile app, with durable progress, parallel workers, a live dashboard, and a client-ready report.
 
 ## try it in the browser
@@ -30,7 +30,7 @@ a1 update     # install the latest version
 a1 help-all   # every command and option in one listing
 ```
 
-[Set up VoiceOver or NVDA](https://hypothesi.github.io/a11ied/screen-readers/#setup) explains what `a1 setup` and `a1 doctor` do on each platform.
+[Set up VoiceOver or NVDA](https://hypothesi.github.io/a11ied/guides/screen-reader/#setup) explains what `a1 setup` and `a1 doctor` do on each platform.
 
 ## look things up
 
@@ -47,7 +47,7 @@ a1 search "focus visible"     # WCAG and ARIA Authoring Practices, ranked in one
 a1 check http://localhost:3000            # axe, the accessibility tree, and the criteria that apply
 a1 axe http://localhost:3000 --level AA   # axe-core, filtered by WCAG level, criterion, or rule
 a1 tree http://localhost:3000             # the accessibility tree
-a1 capture http://localhost:3000 --viewport 320x640 --press "Tab*3"   # a PNG and the focused element
+a1 capture http://localhost:3000 --viewport 320x640 --press "Tab*3" --out focus.png   # a PNG and the focused element
 ```
 
 [Fix scan failures](https://hypothesi.github.io/a11ied/guides/violations/) walks through reading the results.
@@ -71,7 +71,7 @@ a1 sr stop
 
 `--sr virtual` is fast and gives the same output every run, so it suits local loops and CI. It works out what a screen reader would announce from the accessibility tree, so confirm important results with VoiceOver or NVDA. `a1 talkback` drives TalkBack on an Android device over adb.
 
-One session is active per user. `sr start` stops any session already running, and no other command takes a session id. The session state file is `~/.a11ied/state/session.json`, or the same file under `$XDG_STATE_HOME/a11ied` or `$A11IED_STATE_DIR` when either is set.
+One session is active per user. `sr start` stops any session already running, and the other `sr` commands act on that session without a session id. The session state file is `~/.a11ied/state/session.json`, or the same file under `$XDG_STATE_HOME/a11ied` or `$A11IED_STATE_DIR` when either is set.
 
 [Test with a screen reader](https://hypothesi.github.io/a11ied/guides/screen-reader/) covers sessions in depth, and [Record a screen reader session](https://hypothesi.github.io/a11ied/guides/recording/) adds video.
 
@@ -107,7 +107,7 @@ An audit is a set of pages (pages, screens, states, flows) and the success crite
 
 ## AI agents
 
-`a1 mcp` starts an MCP server with the same features as tools. The package also ships two Agent Skills in `skills/`: `a11ied` for checks during development and `a11ied-audit` for audits. [Set up an AI agent](https://hypothesi.github.io/a11ied/guides/agents/) shows how to add both to your agent, and the [MCP reference](https://hypothesi.github.io/a11ied/reference/mcp/) lists the tools.
+`a1 mcp` starts an MCP server with the same features as tools. The package also ships two Agent Skills, exported as `a11ied/skills/*`: `a11ied` for checks during development and `a11ied-audit` for audits. [Set up an AI agent](https://hypothesi.github.io/a11ied/guides/agents/) shows how to add both to your agent, and the [MCP reference](https://hypothesi.github.io/a11ied/reference/mcp/) lists the tools.
 
 ## TypeScript API
 

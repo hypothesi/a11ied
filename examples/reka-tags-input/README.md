@@ -12,7 +12,7 @@ The suite runs against the live site, so it needs the network. It uses the built
 
 ```sh
 npm run build
-npm run test:examples
+npm run test:examples -- examples/reka-tags-input
 ```
 
 ## Files

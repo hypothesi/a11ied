@@ -18,7 +18,7 @@ import {
 } from '@a11ied/wcag-engine';
 ```
 
-Most consumers should import through the top-level `a11ied` package, which re-exports the full public surface.
+Most consumers should import through the top-level `a11ied` package, which exposes these lookups as `showWcagCriterion`, `listWcagCriteria`, `searchWcagCriteria`, and `showWcagTestMethod`.
 
 ## data
 

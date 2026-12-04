@@ -10,7 +10,7 @@ The suite runs against the live site, so it needs the network. It uses the built
 
 ```sh
 npm run build
-npm run test:examples
+npm run test:examples -- examples/reka-accordion
 ```
 
 ## Files
@@ -24,7 +24,8 @@ npm run test:examples
   judgments.
 - `accordion.batch.jsonl` is the batch script. It presses Enter, Tab, Space, and
   Shift+Tab on the demo's headers and checks what the reader says after each one.
-- `../lib/run-a1.ts` spawns `a1` from this repository's `node_modules/.bin`.
+- `../lib/run-a1.ts` and `../lib/a1-results.ts` spawn `a1` from this repository's
+  `node_modules/.bin` and read its results.
 
 ## What the tests check
 

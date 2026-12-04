@@ -10,13 +10,15 @@ This is an internal package of [`a11ied`](https://www.npmjs.com/package/a11ied).
 
 ```ts
 import {
-   AxeResultSchema,
-   DriverSessionSchema,
-   WcagCriterionSchema,
+   accessibilityDriverSessionSchema,
+   axeRunResultSchema,
+   normalizedCriterionSchema,
+   type AxeRunResult,
 } from '@a11ied/contracts';
 ```
 
-All schemas are validated with [zod](https://zod.dev). Infer types with `z.infer<typeof Schema>`.
+All schemas are [zod](https://zod.dev) schemas. The package also exports the type inferred
+from each one, such as `AxeRunResult` for `axeRunResultSchema`.
 
 ## scope
 
