@@ -1,0 +1,33 @@
+Modal Dialog against [data-invite-dialog]
+example dialog, keyboard table ""
+
+Keyboard
+  Key          Result   Observed
+  Tab          changed  focus
+                        Moves focus to next focusable element inside the dialog.
+                        When focus is on the last focusable element in the
+                        dialog, moves focus to the first focusable element in
+                        the dialog.
+  Shift / Tab  changed  focus
+                        Moves focus to previous focusable element inside the
+                        dialog. When focus is on the first focusable element in
+                        the dialog, moves focus to the last focusable element in
+                        the dialog.
+  Escape       changed  focus, ariaAttributes, accessibilityTree
+                        Closes the dialog.
+
+Attributes
+  Role or attribute       Result   Observed
+  dialog                  present
+  aria-labelledby=IDREF   present  invite-title
+  aria-describedby=IDREF  absent
+  aria-modal=true         absent
+
+May not apply
+  aria-describedby is documented but never set here; rows: none
+  aria-modal is documented but never set here; rows: none
+These are hints, not findings. Decide which parts of the pattern apply.
+
+See more: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/dialog/
+
+Copyright W3C. From ARIA Authoring Practices Guide (APG), used under the W3C Software and Document License. W3C WAI resource, informative guidance that is not a W3C Recommendation. https://www.w3.org/WAI/ARIA/apg/

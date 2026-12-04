@@ -1,0 +1,16 @@
+Id                 Title                                                  Examples
+accordion          Accordion (Sections With Show/Hide Functionality)      1 example
+alert              Alert                                                  1 example
+alertdialog        Alert and Message Dialogs                              1 example
+breadcrumb         Breadcrumb                                             1 example
+button             Button                                                 1 example
+carousel           Carousel (Slide Show or Image Rotator)                 2 examples
+checkbox           Checkbox                                               2 examples
+combobox           Combobox                                               6 examples
+dialog-modal       Dialog (Modal)                                         2 examples
+...
+windowsplitter     Window Splitter                                        0 examples
+
+Run a1 pattern <id> for one pattern
+
+Copyright W3C. From ARIA Authoring Practices Guide (APG), used under the W3C Software and Document License. W3C WAI resource, informative guidance that is not a W3C Recommendation. https://www.w3.org/WAI/ARIA/apg/

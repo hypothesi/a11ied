@@ -1,0 +1,6 @@
+✓ dialog passed
+  row        key-escape[2]
+  target     PRACTICE_URLfixed/
+  element    [data-invite-dialog]
+  note       Escape closes the dialog and focus returns to Invite member.
+  written to /Users/you/my-app/.a11ied/evidence.jsonl

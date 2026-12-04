@@ -1,0 +1,7 @@
+role dialog
+Example              Pattern       Title
+combobox-datepicker  combobox      Date Picker Combobox
+datepicker-dialog    dialog-modal  Date Picker Dialog
+dialog               dialog-modal  Modal Dialog
+
+Copyright W3C. From ARIA Authoring Practices Guide (APG), used under the W3C Software and Document License. W3C WAI resource, informative guidance that is not a W3C Recommendation. https://www.w3.org/WAI/ARIA/apg/

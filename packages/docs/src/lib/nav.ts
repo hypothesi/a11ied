@@ -1,6 +1,9 @@
 interface DocLink {
    href: string;
    label: string;
+
+   /** A page with its own layout has no previous and next links, so the sequence skips it. */
+   standalone?: boolean;
 }
 
 interface DocSection {
@@ -17,16 +20,33 @@ export const docsLinks: DocSection[] = [
       links: [
          { href: '/overview', label: 'Overview' },
          { href: '/quickstart', label: 'Quickstart' },
-         { href: '/playground', label: 'Playground' },
+         { href: '/playground', label: 'Playground', standalone: true },
          { href: '/guides/demo', label: 'Practice on a broken page' },
       ],
    },
    {
-      title: 'Concepts',
+      title: 'Test from the terminal',
       links: [
-         { href: '/screen-readers', label: 'Screen readers' },
-         { href: '/test-methods', label: 'Test methods' },
-         { href: '/relevant-criteria', label: 'Relevant criteria' },
+         { href: '/guides/screen-reader', label: 'Test with a screen reader' },
+         { href: '/guides/violations', label: 'Fix scan failures' },
+         { href: '/guides/visual-checks', label: 'Check zoom, reflow, and focus' },
+         { href: '/guides/patterns', label: 'Check a widget against its ARIA pattern' },
+         { href: '/guides/recording', label: 'Record a screen reader session' },
+         { href: '/guides/mobile', label: 'Test a mobile app' },
+         { href: '/guides/troubleshooting', label: 'Troubleshooting' },
+      ],
+   },
+   {
+      title: 'Automate',
+      links: [
+         { href: '/guides/vitest', label: 'Test with Vitest' },
+         { href: '/guides/testing', label: 'Write screen reader tests' },
+         { href: '/guides/scripting', label: 'Script the CLI' },
+         { href: '/guides/ci', label: 'Run in CI' },
+         {
+            href: '/guides/compatibility-api',
+            label: 'Check screen reader support in code',
+         },
       ],
    },
    {
@@ -37,22 +57,11 @@ export const docsLinks: DocSection[] = [
       ],
    },
    {
-      title: 'Test from the terminal',
+      title: 'Concepts',
       links: [
-         { href: '/guides/screen-reader', label: 'Test with a screen reader' },
-         { href: '/guides/violations', label: 'Fix scan failures' },
-         { href: '/guides/recording', label: 'Record a screen reader session' },
-         { href: '/guides/troubleshooting', label: 'Troubleshooting' },
-      ],
-   },
-   {
-      title: 'Automate',
-      links: [
-         { href: '/guides/testing', label: 'Write screen reader tests' },
-         { href: '/guides/vitest', label: 'Test with Vitest' },
-         { href: '/guides/scripting', label: 'Script the CLI' },
-         { href: '/guides/ci', label: 'Run in CI' },
-         { href: '/guides/compatibility-api', label: 'Check support in code' },
+         { href: '/screen-readers', label: 'Screen readers' },
+         { href: '/test-methods', label: 'Test methods' },
+         { href: '/relevant-criteria', label: 'Relevant criteria' },
       ],
    },
    {

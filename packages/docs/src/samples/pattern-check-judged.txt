@@ -1,0 +1,18 @@
+...
+Attributes
+  Role or attribute       Result   Observed
+  dialog                  present
+  aria-labelledby=IDREF   present  invite-title
+  aria-describedby=IDREF  absent
+  aria-modal=true         absent
+
+May not apply
+  aria-describedby is documented but never set here; rows: none
+  aria-modal is documented but never set here; rows: none
+These are hints, not findings. Decide which parts of the pattern apply.
+
+Already judged
+  key-escape[2] passed Escape closes the dialog and focus returns to Invite member.
+  aria-describedby[2] inapplicable The dialog has no text that describes it, only form fields.
+  aria-modal[3] passed A <dialog> opened with showModal() is modal without aria-modal.
+...
