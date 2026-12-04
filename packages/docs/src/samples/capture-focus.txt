@@ -1,0 +1,15 @@
+Saved /home/you/focus-5.png
+Page: Team | Northwind (PRACTICE_URL)
+Viewport: 1280x900 at 100% zoom
+Horizontal overflow: none
+Focus: <button> "Invite member" at 962,262 size 127x41
+  in viewport: yes; covered by another element: no
+  outline: solid 2px rgb(20, 74, 158); box-shadow: none
+
+Saved /home/you/focus-5-fixed.png
+Page: Team | Northwind (PRACTICE_URLfixed/)
+Viewport: 1280x900 at 100% zoom
+Horizontal overflow: none
+Focus: <button> "All" at 379,289 size 42x36
+  in viewport: yes; covered by another element: no
+  outline: solid 2px rgb(20, 74, 158); box-shadow: none

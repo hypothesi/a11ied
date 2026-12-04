@@ -9,7 +9,7 @@ import logo from '../assets/logo.png';
 import SiteHead from '../components/site-head.astro';
 import { REPOSITORY_URL } from '../lib/nav';
 
-interface LinkItem { href: string; label: string; }
+interface LinkItem { href: string; label: string; standalone?: boolean; }
 interface LinkSection { title: string; links: LinkItem[]; }
 interface TocItem { id: string; label: string; }
 interface Props {
@@ -71,7 +71,7 @@ function isLinkActive(href: string, currentPath: string): boolean {
 }
 
 const pathname = normalizePath(Astro.url.pathname);
-const flatLinks = links.flatMap((section) => section.links);
+const flatLinks = links.flatMap((section) => section.links).filter((link) => !link.standalone);
 const activeIndex = flatLinks.findIndex((link) => isLinkActive(link.href, pathname));
 const activeSection = links.find((section) => section.links.some((link) => isLinkActive(link.href, pathname)));
 const previousLink = activeIndex > 0 ? flatLinks[activeIndex - 1] : undefined;

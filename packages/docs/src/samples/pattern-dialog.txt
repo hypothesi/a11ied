@@ -1,0 +1,33 @@
+Modal Dialog
+Dialog (Modal) pattern, example id dialog
+
+Keyboard support
+  Key          Function
+  Tab          Moves focus to next focusable element inside the dialog. When
+               focus is on the last focusable element in the dialog, moves focus
+               to the first focusable element in the dialog.
+  Shift + Tab  Moves focus to previous focusable element inside the dialog. When
+               focus is on the first focusable element in the dialog, moves
+               focus to the last focusable element in the dialog.
+  Escape       Closes the dialog.
+
+Role, property, state, and tabindex
+  Role or attribute       Set on  Usage
+  dialog                  <div>   Identifies the element that serves as the
+                                  dialog container.
+  aria-labelledby=IDREF   <div>   Gives the dialog an accessible name by
+                                  referring to the element that provides the
+                                  dialog title.
+  aria-describedby=IDREF  <div>   Gives the dialog an accessible description by
+                                  referring to the dialog content that describes
+                                  the primary message or purpose of the dialog.
+                                  Used in three of the four dialogs included in
+                                  the example. See the above accessibility
+                                  features section for an explanation.
+  aria-modal=true         <div>   Tells assistive technologies that the windows
+                                  underneath the current dialog are not
+                                  available for interaction (inert).
+
+See more: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/dialog/
+
+Copyright W3C. From ARIA Authoring Practices Guide (APG), used under the W3C Software and Document License. W3C WAI resource, informative guidance that is not a W3C Recommendation. https://www.w3.org/WAI/ARIA/apg/

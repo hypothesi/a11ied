@@ -1,0 +1,9 @@
+dialog against PRACTICE_URLfixed/
+4 rows with no recorded result
+
+  key-tab[0]
+  key-shift-tab[1]
+  dialog-role[0]
+  aria-labelledby[1]
+
+Record one with a1 pattern record <target> --pattern dialog --row <rowKey> --outcome inapplicable --note '...'

@@ -1,0 +1,278 @@
+---
+import DocShell from '../../layouts/doc-shell.astro';
+import { docsLinks } from '../../lib/nav';
+import { getPracticeURL, withPracticeURL } from '../../lib/practice';
+import captureClick from '../../samples/capture-click.txt?raw';
+import captureClickTab from '../../samples/capture-click-tab.txt?raw';
+import captureFocus from '../../samples/capture-focus.txt?raw';
+import captureHover from '../../samples/capture-hover.txt?raw';
+import captureReflow from '../../samples/capture-reflow.txt?raw';
+import captureReflowNav from '../../samples/capture-reflow-nav.txt?raw';
+import captureTextSpacing from '../../samples/capture-text-spacing.txt?raw';
+import captureZoom from '../../samples/capture-zoom.txt?raw';
+
+const practiceURL = getPracticeURL(Astro);
+const fixedURL = `${practiceURL}fixed/`;
+const toc = [
+   { id: 'reflow', label: 'Check reflow at 320 px' },
+   { id: 'zoom', label: 'Check 200% zoom' },
+   { id: 'spacing', label: 'Check text spacing' },
+   { id: 'focus', label: 'Check where focus goes and whether it is visible' },
+   { id: 'hover', label: 'Check hover content' },
+   { id: 'click', label: 'Capture a state behind a click' },
+   { id: 'next', label: 'Next steps' },
+];
+---
+
+<DocShell
+   title="Check zoom, reflow, and focus"
+   summary={`<p>A scan cannot decide whether a page still works when it is narrow, zoomed, or respaced, or whether a keyboard user can see focus. <code>a1 capture</code> puts the page in each of those conditions, saves a screenshot, and prints measurements that tell you where to look. You need a1 installed. See the <a href="/quickstart">quickstart</a>.</p>`}
+   links={docsLinks}
+   toc={toc}
+>
+   <section>
+      <h2 id="reflow">Check reflow at 320 px</h2>
+      <p>
+         Criterion 1.4.10 Reflow: at 320 CSS pixels wide, a user can read and use the page
+         without scrolling sideways. Data tables, maps, and other content that needs two
+         dimensions are allowed to scroll. The examples on this page use the docs'
+         <a href="/guides/demo">practice page</a>.
+      </p>
+      <pre><code>a1 capture {practiceURL} --viewport 320x800 --full-page --out reflow.png</code></pre>
+      <pre data-label="OUTPUT"><code>{withPracticeURL(captureReflow, practiceURL)}</code></pre>
+      <dl class="defs">
+         <dt><code>Saved</code></dt>
+         <dd>The full path of the PNG.</dd>
+         <dt><code>Page</code></dt>
+         <dd>The page title and the address the browser ended on.</dd>
+         <dt><code>Viewport</code></dt>
+         <dd>The window size in CSS pixels, before zoom, and the zoom.</dd>
+         <dt><code>Horizontal overflow</code></dt>
+         <dd>How far the page scrolls sideways, in CSS pixels. <code>none</code> means it does not scroll sideways.</dd>
+         <dt><code>Focus</code></dt>
+         <dd>The element with keyboard focus. Nothing has focus until a step moves it. See <a href="#focus">check where focus goes</a>.</dd>
+      </dl>
+      <p>
+         The practice page scrolls 248 px sideways, so it is 568 px wide in a 320 px window.
+         That number alone does not fail the page, because a data table may scroll. Open
+         <code>reflow.png</code>. With <code>--full-page</code> the picture includes what is
+         off screen to the right, and it is 568 pixels wide. It shows the members table running
+         out of its card, and the whole page scrolls with it.
+      </p>
+      <p>
+         To find out whether more than the table is too wide, move focus to an element and
+         read its position. Three Tab presses reach the Team link in the top bar.
+      </p>
+      <pre><code>a1 capture {practiceURL} --viewport 320x800 --press "Tab*3" --out reflow-nav.png</code></pre>
+      <pre data-label="OUTPUT"><code>{withPracticeURL(captureReflowNav, practiceURL)}</code></pre>
+      <p>
+         The link starts 282 px from the left and is 60 px wide, so it ends at 342 px, 22 px
+         past the edge of the window. A navigation bar is not two-dimensional content, so
+         this part fails 1.4.10. The <a href="/demo/team/fixed">fixed page</a> prints the same
+         248 px: none of its ten fixes changes the layout.
+      </p>
+      <p>
+         <code>a1 capture</code> exits 0 whatever the page shows. It measures. A person looks at
+         the picture and decides whether content or a function is lost. Without
+         <code>--full-page</code> the PNG is only the 320 by 800 window, and anything off to
+         the side is not in it. <abbr title="Web Content Accessibility Guidelines">WCAG</abbr>
+         defines 320 px as a 1280 px window at 400% zoom, so
+         <code>--zoom 4</code> with the default viewport gives the same layout and prints the
+         same 248 px.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="zoom">Check 200% zoom</h2>
+      <p>
+         Criterion 1.4.4 Resize Text: text can be zoomed to 200% without losing content or
+         functions.
+      </p>
+      <pre><code>a1 capture {practiceURL} --zoom 2 --full-page --out zoom-200.png</code></pre>
+      <pre data-label="OUTPUT"><code>{withPracticeURL(captureZoom, practiceURL)}</code></pre>
+      <p>
+         <code>--zoom 2</code> lays the page out 640 CSS pixels wide and draws it at twice the
+         pixel density. A browser does the same when you zoom a 1280 by 900 window to 200%.
+         The <code>Viewport</code> line shows the window before zoom, and the picture is 1280
+         pixels wide. Positions in the <code>Focus</code> lines are in the zoomed page's CSS
+         pixels, out of 640.
+      </p>
+      <p>
+         <code>Horizontal overflow: none</code> means nothing scrolls sideways at 640 px. Open
+         <code>zoom-200.png</code> and check that all the text is there and larger, that no
+         text is cut off or overlaps other text, and that every control is still on the page.
+         On the practice page the filter, the buttons, and the whole table fit.
+      </p>
+      <p>
+         The overflow number cannot tell you that a box with <code>overflow: hidden</code> cut
+         off its text, or that one line of text overlaps another. Only the picture shows
+         those.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="spacing">Check text spacing</h2>
+      <p>
+         Criterion 1.4.12 Text Spacing: when a user widens the spacing of text, no content or
+         function is lost. <code>--text-spacing</code> adds the values the criterion lists to
+         every element: line height 1.5 times the font size, letter spacing 0.12 times, word
+         spacing 0.16 times, and 2 times the font size after each paragraph.
+      </p>
+      <pre><code>a1 capture {practiceURL} --text-spacing --out spacing.png</code></pre>
+      <pre data-label="OUTPUT"><code>{withPracticeURL(captureTextSpacing, practiceURL)}</code></pre>
+      <p>
+         The report has no line for text spacing. <code>Horizontal overflow</code> changes only
+         if the wider text pushes the page sideways. Open <code>spacing.png</code> and look for
+         text cut off at the edge of its box, lines that overlap, and buttons whose labels no
+         longer fit. On the practice page all the text is still visible, so this is what a pass
+         looks like.
+      </p>
+      <p>
+         <a href="/guides/audit"><code>a1 audit scan</code></a> applies the same values and
+         lists elements with <code>overflow: hidden</code> whose text no longer fits, for a
+         person to check.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="focus">Check where focus goes and whether it is visible</h2>
+      <p>
+         Criterion 2.4.7 Focus Visible: a keyboard user can see which element has focus.
+         Criterion 2.4.11 Focus Not Obscured (Minimum): the focused element is not completely
+         hidden by other content on the page, such as a sticky header.
+      </p>
+      <p>
+         <code>--press</code> presses keys before the screenshot. <code>"Tab*5"</code> presses
+         Tab five times. Run the same command on both pages.
+      </p>
+      <pre><code>a1 capture {practiceURL} --press "Tab*5" --out focus-5.png
+a1 capture {fixedURL} --press "Tab*5" --out focus-5-fixed.png</code></pre>
+      <pre data-label="OUTPUT"><code>{withPracticeURL(captureFocus, practiceURL)}</code></pre>
+      <dl class="defs">
+         <dt><code>Focus</code></dt>
+         <dd>The element's tag and text, then its position from the top-left corner of the window and its width and height, in CSS pixels. The text is the <code>aria-label</code> attribute, or the element's own text when it has none. It is not always the accessible name: a field named by a <code>&lt;label&gt;</code> prints <code>""</code>. Use <a href="/reference/cli#tree"><code>a1 tree</code></a> to read names.</dd>
+         <dt><code>in viewport</code></dt>
+         <dd><code>no</code> when the element has no size, is hidden, or its center is outside the window.</dd>
+         <dt><code>covered by another element</code></dt>
+         <dd><code>yes</code> when a different element is on top at the center of the focused element.</dd>
+         <dt><code>outline</code>, <code>box-shadow</code></dt>
+         <dd>The element's computed CSS values while it has focus.</dd>
+      </dl>
+      <p>
+         Five presses reach <strong>Invite member</strong> on the broken page and the
+         <strong>All</strong> filter on the fixed page. On the broken page the three filter
+         chips are not in the tab order, which is problem 6 in the
+         <a href="/guides/demo#keyboard">practice page guide</a>. Run the command with
+         <code>"Tab*1"</code>, <code>"Tab*2"</code>, and so on to get one picture for each
+         stop. Each run loads the page again, so the count always starts from the top. Use
+         <code>Shift+Tab</code> to go backward.
+      </p>
+      <p>
+         Both stops here have a 2 px solid outline. Read the lines as a lead, not a verdict:
+      </p>
+      <ul>
+         <li>
+            <code>outline: none</code> with <code>box-shadow: none</code> does not prove the
+            indicator is missing. A page can show focus with a border, a background color, or
+            an underline, and the report does not read those.
+         </li>
+         <li>
+            An outline in the report does not prove you can see it. It can be the same color
+            as the background, or cut off by its container.
+         </li>
+         <li>
+            <code>covered</code> tests one point, the center. An element that is mostly
+            hidden can print <code>no</code>, and an element under a see-through layer prints
+            <code>yes</code>.
+         </li>
+      </ul>
+      <p>Open each picture and find the focused element yourself.</p>
+   </section>
+
+   <section>
+      <h2 id="hover">Check hover content</h2>
+      <p>
+         Criterion 1.4.13 Content on Hover or Focus: content that appears when the pointer is
+         over an element or the element has focus, such as a tooltip, can be closed without
+         moving the pointer, stays open while the pointer is over it, and stays until the user
+         closes it or moves away. <code>--hover</code> moves the pointer over an element before
+         the screenshot.
+      </p>
+      <pre><code>a1 capture {practiceURL} --hover "tbody tr:first-child .icon-button" --out hover.png</code></pre>
+      <pre data-label="OUTPUT"><code>{withPracticeURL(captureHover, practiceURL)}</code></pre>
+      <p>
+         The report has no line about hover. The picture is the only result. On the practice
+         page, nothing appears when the pointer is over the first remove button, so 1.4.13
+         does not apply to it. On a page with a tooltip, the picture shows the tooltip and what
+         it covers. For content that appears on focus, move focus with <code>--press</code>
+         instead.
+      </p>
+      <p>
+         A picture cannot test the three requirements. The steps run in a fixed order: wait,
+         click, press keys, hover, capture. So <code>a1 capture</code> cannot press Escape
+         while the pointer is over the element, cannot then move the pointer onto the tooltip,
+         and takes one picture at one moment. Test those three by hand with a mouse and a
+         keyboard.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="click">Capture a state behind a click</h2>
+      <p>
+         Menus, dialogs, and expanded panels need the same checks while they are open.
+         <code>--click</code> clicks an element before the other steps. Repeat it to click
+         several elements in order. On the practice page, the
+         <strong>Invite member</strong> button opens a dialog.
+      </p>
+      <pre><code>a1 capture {practiceURL} --click "[data-open-invite]" --out dialog.png
+a1 capture {fixedURL} --click "[data-open-invite]" --out dialog-fixed.png</code></pre>
+      <pre data-label="OUTPUT"><code>{withPracticeURL(captureClick, practiceURL)}</code></pre>
+      <p>
+         On the fixed page, opening the dialog moves focus to the email field. It prints
+         <code>""</code> because the field's name comes from its <code>&lt;label&gt;</code>. On
+         the broken page, focus stays on <strong>Invite member</strong>, which is now behind
+         the dialog's backdrop, so it prints <code>covered by another element: yes</code>.
+      </p>
+      <p>
+         Its outline is <code>none</code> because the practice page draws its focus outline
+         with <code>:focus-visible</code>, which browsers apply after a key press and not after
+         a mouse click on a button. To check the focus indicator, move focus with
+         <code>--press</code>. Add a Tab press after the click to see where focus goes next.
+      </p>
+      <pre><code>a1 capture {practiceURL} --click "[data-open-invite]" --press Tab --out dialog-tab.png
+a1 capture {fixedURL} --click "[data-open-invite]" --press Tab --out dialog-tab-fixed.png</code></pre>
+      <pre data-label="OUTPUT"><code>{withPracticeURL(captureClickTab, practiceURL)}</code></pre>
+      <p>
+         On the fixed page, Tab moves to the Role field inside the dialog. Its text is the
+         options of the <code>&lt;select&gt;</code>, not its name. On the broken page, Tab moves
+         to the first remove button in the table behind the dialog. Open
+         <code>dialog-tab.png</code>: the outline shows through the see-through backdrop, so
+         <code>covered: yes</code> does not mean the user cannot see it. The failure is that
+         focus left the dialog. That is criterion 2.4.3 Focus Order, and problem 8 on the
+         practice page.
+      </p>
+      <p>
+         To save only one element for a report, add <code>--selector</code> with a CSS
+         selector. The PNG shows that element outlined, with some of the page around it. See
+         the <a href="/reference/cli#capture"><code>a1 capture</code> reference</a> for every
+         option, including <code>--wait-for</code> and <code>--storage-state</code> for pages
+         behind a sign-in.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/guides/violations">Fix scan failures</a></dt>
+         <dd>Read and fix what <code>a1 axe</code> and <code>a1 check</code> report.</dd>
+         <dt><a href="/guides/demo">Practice on a broken page</a></dt>
+         <dd>The ten problems built into the practice page, and how to find each one.</dd>
+         <dt><a href="/guides/audit">Audit a site with AI agents</a></dt>
+         <dd>Run these checks as part of a full WCAG audit.</dd>
+         <dt><a href="/test-methods">Test methods</a></dt>
+         <dd>Why a scan alone cannot pass a criterion.</dd>
+         <dt><a href="/reference/cli#capture"><code>a1 capture</code> reference</a></dt>
+         <dd>Every option.</dd>
+      </dl>
+   </section>
+</DocShell>

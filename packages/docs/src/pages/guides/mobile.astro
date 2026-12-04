@@ -1,0 +1,252 @@
+---
+import DocShell from '../../layouts/doc-shell.astro';
+import { docsLinks } from '../../lib/nav';
+
+const toc = [
+   { id: 'limits', label: 'What a1 does on a device' },
+   { id: 'prepare', label: 'Before you start' },
+   { id: 'record', label: 'Record what TalkBack says' },
+   { id: 'result', label: 'Read the result' },
+   { id: 'agents', label: 'Use it from an AI agent' },
+   { id: 'audit', label: 'Audit a mobile app' },
+   { id: 'problems', label: 'Troubleshooting' },
+   { id: 'next', label: 'Next steps' },
+];
+---
+
+<DocShell
+   title="Test a mobile app"
+   summary={`<p>Turn TalkBack on for an Android app or a mobile web page, record what it says as focus moves, and run a <abbr title="Web Content Accessibility Guidelines">WCAG</abbr> audit of an Android or iOS app. You need adb and an Android phone or emulator for TalkBack. An audit of an iOS app needs an iOS simulator or device and the tools that operate it.</p>`}
+   links={docsLinks}
+   toc={toc}
+>
+   <section>
+      <h2 id="limits">What a1 does on a device</h2>
+      <p>
+         TalkBack is the screen reader built into Android. <code>adb</code>, the Android Debug
+         Bridge, is the command-line tool that sends commands to an Android phone or
+         emulator. An emulator is an Android device that runs on your computer, and its system
+         image is the Android version it runs.
+      </p>
+      <p>
+         Read these limits before you set anything up. They decide what you still do by hand.
+      </p>
+      <dl class="defs defs--wide">
+         <dt>a1 does</dt>
+         <dd>Turn TalkBack on and off over adb. Press a key on the device a set number of times, and print what TalkBack said after each press.</dd>
+         <dt>a1 does not perform TalkBack gestures</dt>
+         <dd>A walk presses keys: Tab, Shift+Tab, Enter, and the up and down arrow keys. Tab moves keyboard focus, and TalkBack announces the item that receives it. a1 does not perform swipe gestures. An item that keyboard focus does not stop on is not part of the walk. Check those items with swipe gestures by hand.</dd>
+         <dt>a1 does not open the app</dt>
+         <dd>Install and open the app, or open the web page in the device's browser, before you start. a1 presses keys on whatever is on the screen.</dd>
+         <dt>No iOS screen reader</dt>
+         <dd>a1 cannot turn on or record VoiceOver on an iPhone, an iPad, or the iOS simulator. For an iOS app, a1 tracks an <a href="#audit">audit</a>, and you operate the app with other tools.</dd>
+         <dt>No automated scan of an app</dt>
+         <dd><code>a1 axe</code> and <code>a1 audit scan</code> test web pages in a browser on your computer. They do not test an app.</dd>
+      </dl>
+   </section>
+
+   <section>
+      <h2 id="prepare">Before you start</h2>
+      <dl class="defs defs--wide">
+         <dt><code>adb</code> on your computer</dt>
+         <dd>a1 runs the <code>adb</code> command it finds on your <code>PATH</code>. It does not install adb.</dd>
+         <dt>A device with TalkBack</dt>
+         <dd>A physical Android phone, or an emulator that runs a Google Play system image. Google APIs system images do not include TalkBack. A phone must have USB debugging turned on before adb can list it.</dd>
+         <dt>TalkBack logs its speech</dt>
+         <dd>On the device, open TalkBack settings, then Advanced settings, then Developer settings, and set Log output level to VERBOSE. Do this once per device. a1 does not change this setting. It reads what TalkBack writes to the device log, and TalkBack writes its speech there only at the VERBOSE level.</dd>
+      </dl>
+      <p>Check that adb lists exactly one device:</p>
+      <pre><code>adb devices</code></pre>
+      <p>
+         Do this every time before a walk. When no device is listed, <code>a1 talkback
+         walk</code> waits and prints nothing. It does not time out and does not report an
+         error. Press Ctrl+C to stop it.
+      </p>
+      <p>
+         When more than one device is listed, add <code>--serial &lt;id&gt;</code> to every
+         <code>a1 talkback</code> command, with the serial number from the first column of
+         <code>adb devices</code>.
+      </p>
+      <p>
+         <code>a1 doctor</code> does not check adb, Android devices, or TalkBack. It checks the
+         browser and the screen readers on your computer.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="record">Record what TalkBack says</h2>
+      <p>Open the screen you want to test on the device. Then run:</p>
+      <pre><code>a1 talkback on
+a1 talkback walk --count 20
+a1 talkback off</code></pre>
+      <dl class="defs">
+         <dt><code>on</code></dt>
+         <dd>Checks that TalkBack is installed, turns it on, then waits four seconds for it to start.</dd>
+         <dt><code>walk</code></dt>
+         <dd>Presses Tab 20 times. After each press it waits two seconds, then reads the device log.</dd>
+         <dt><code>off</code></dt>
+         <dd>Turns TalkBack off.</dd>
+      </dl>
+      <p><code>on</code> and <code>off</code> each print one line when they succeed:</p>
+      <pre data-label="OUTPUT"><code>TalkBack is on.</code></pre>
+      <p>
+         <code>--key</code> chooses the key a walk presses: <code>next</code> (Tab, the
+         default), <code>previous</code> (Shift+Tab), <code>activate</code> (Enter),
+         <code>up</code>, or <code>down</code>. A walk presses the same key every time. To
+         open a menu and then move through it, run one walk with
+         <code>--key activate --count 1</code> and another with <code>--key next</code>. The
+         <a href="/reference/cli#talkback">CLI reference</a> lists every option.
+      </p>
+      <p>Know what these commands change on the device:</p>
+      <dl class="defs defs--wide">
+         <dt>Other accessibility services</dt>
+         <dd><code>on</code> sets TalkBack as the only enabled accessibility service. <code>off</code> clears the list. Either one turns off any other accessibility service that was on, such as Switch Access. Turn those on again in the device's settings.</dd>
+         <dt>The device log</dt>
+         <dd><code>walk</code> clears the device log before each press. Save any log you need before you run it.</dd>
+      </dl>
+   </section>
+
+   <section>
+      <h2 id="result">Read the result</h2>
+      <p>A walk prints one line per key press, in order:</p>
+      <dl class="defs">
+         <dt>Number</dt>
+         <dd>The press, counted from 1.</dd>
+         <dt>Key</dt>
+         <dd>The key name you passed: <code>next</code>, <code>previous</code>, <code>activate</code>, <code>up</code>, or <code>down</code>.</dd>
+         <dt>Speech</dt>
+         <dd>Every phrase TalkBack spoke after that press, in order, separated by <code>|</code>. <code>(silent)</code> when it spoke nothing.</dd>
+      </dl>
+      <p>A line looks like <code>3. next: </code> followed by the speech.</p>
+      <p>
+         With <code>--json</code>, the result has a <code>steps</code> list. Each step has
+         <code>step</code>, the number; <code>key</code>; and <code>spoken</code>, a list of
+         phrases that is empty when TalkBack was silent.
+      </p>
+      <p>
+         Check each line against the item that has focus on the screen. A control should be
+         announced with its name, state, and role. For example, TalkBack announces a switch as
+         "Airplane mode, OFF, Switch". A <code>(silent)</code> step means TalkBack spoke
+         nothing after that press. Look at the screen to see where focus went.
+      </p>
+      <p>
+         Feedback with no text, such as TalkBack's sounds, is not in the output.
+      </p>
+      <p>
+         a1 reads the log two seconds after each press. Speech that TalkBack logs later is
+         not in the result. When a screen announces something late, such as a message after
+         a network request, check it by listening on the device.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="agents">Use it from an AI agent</h2>
+      <p>
+         An agent that runs terminal commands uses the same <code>a1 talkback</code> commands.
+         An agent connected to the <abbr title="Model Context Protocol">MCP</abbr> server
+         calls the <code>talkback</code> tool:
+      </p>
+      <dl class="defs">
+         <dt><code>action</code></dt>
+         <dd>Required: <code>on</code>, <code>off</code>, or <code>walk</code>.</dd>
+         <dt><code>key</code></dt>
+         <dd>For <code>walk</code>. The same names as the CLI. Defaults to <code>next</code>.</dd>
+         <dt><code>count</code></dt>
+         <dd>For <code>walk</code>. From 1 to 50. Defaults to 10.</dd>
+         <dt><code>serial</code></dt>
+         <dd>The device, when more than one is attached.</dd>
+      </dl>
+      <p>
+         A walk returns the same <code>steps</code> list as <code>--json</code>. The tool has
+         the same limits as the CLI, including the wait when no device is attached. See the
+         <a href="/reference/mcp#other">MCP reference</a>.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="audit">Audit a mobile app</h2>
+      <p>
+         <code>a1 audit</code> organizes a WCAG audit. Your AI agent's workers do the testing.
+         For an app, pass <code>--platform ios</code> or <code>--platform android</code>, and
+         add each screen by hand:
+      </p>
+      <pre><code>a1 audit init "Acme Android 4.2 (build 1187)" --platform android --access "Emulator: Pixel 8, Google Play image"
+a1 audit page add "Launch > Sign in" --name "Sign in"
+a1 audit page add "Search > result > Checkout" --kind flow --name "Checkout" --notes "Stop at the payment screen."</code></pre>
+      <dl class="defs defs--wide">
+         <dt>Target</dt>
+         <dd>The app's name and the exact build, not a URL.</dd>
+         <dt>Screen</dt>
+         <dd>A page in an app audit is a screen by default. The locator is the path a worker follows to reach it. Add the important states, such as empty, error, and loading, and the flows.</dd>
+         <dt>Unit</dt>
+         <dd>One test pass on one screen, such as <code>P1.semantics</code>. The passes are the same as for a website.</dd>
+         <dt>No scan</dt>
+         <dd>Skip <code>a1 audit discover</code> and <code>a1 audit scan</code>. Every result comes from a worker that operated the app.</dd>
+      </dl>
+      <p>
+         Each worker gets a work packet with a procedure written for apps. For the semantics
+         pass, it says to turn on the platform screen reader and move through the whole
+         screen, and on Android to use <code>a1 talkback on</code> and <code>a1 talkback
+         walk</code>. Other passes ask for a hardware keyboard or Switch Access, screenshots at
+         the largest text size and in both orientations, and touch target sizes. The packet
+         also says that <code>a1 wcag &lt;id&gt;</code> prints how a criterion applies to an
+         app, when the W3C's draft guidance on applying WCAG to mobile apps covers that
+         criterion.
+      </p>
+      <p>
+         The <a href="/guides/agents#skills"><code>a11ied-audit</code> skill</a> tells a
+         worker how to operate the app. It uses a device automation tool or MCP server when
+         the agent has one. Otherwise it uses <code>xcrun simctl</code> for the iOS simulator,
+         or <code>adb</code> for Android, to launch the app and take screenshots, and reads the
+         list of elements from Accessibility Inspector or <code>adb shell uiautomator
+         dump</code>. When no tool can operate the app, the worker blocks the unit and says
+         what is missing.
+      </p>
+      <p>
+         Give each worker its own simulator, emulator, or device, and say which one in
+         <code>--access</code> or in the worker's prompt. Two workers on one device change
+         each other's screen. On Android, pass each worker its device's
+         <code>--serial</code>.
+      </p>
+      <p>
+         Claiming units, findings, and the report work the same way as for a website. A
+         finding on an app does not need a screenshot, but a worker attaches one where it
+         helps a reader see the defect. See <a href="/guides/audit">Audit a site with AI
+         agents</a> for the rest.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="problems">Troubleshooting</h2>
+      <p>
+         An error prints its code in parentheses. Errors from the device exit with code 3, and
+         errors in the options exit with code 2.
+      </p>
+      <dl class="defs defs--wide">
+         <dt><code>walk</code> prints nothing and does not finish</dt>
+         <dd>No device is attached. a1 waits for adb, and adb waits for a device. Press Ctrl+C, connect the phone or start the emulator, and check that <code>adb devices</code> lists it.</dd>
+         <dt><code>adb-failed</code></dt>
+         <dd>An adb command failed. adb is not installed or not on your <code>PATH</code>, more than one device is attached and you did not pass <code>--serial</code>, or the serial is wrong. Run <code>adb devices</code>.</dd>
+         <dt><code>talkback-missing</code></dt>
+         <dd><code>✗ Error (talkback-missing): TalkBack is not installed on this device.</code> TalkBack is not installed on the device. Google APIs emulator images do not include it. Use an emulator with a Google Play image, or a phone.</dd>
+         <dt><code>talkback-not-logging</code></dt>
+         <dd><code>✗ Error (talkback-not-logging): TalkBack did not log any speech.</code> TalkBack logged nothing during the walk. TalkBack is off, or its log output level is not VERBOSE. Run <code>a1 talkback on</code>, and set the level as described in <a href="#prepare">Before you start</a>.</dd>
+         <dt><code>invalid-key</code>, <code>invalid-count</code></dt>
+         <dd><code>--key</code> is not one of the five names, or <code>--count</code> is not a whole number above 0.</dd>
+      </dl>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/guides/audit">Audit a site with AI agents</a></dt>
+         <dd>Workers, progress, findings, and the report.</dd>
+         <dt><a href="/screen-readers">Screen readers</a></dt>
+         <dd>The screen readers a1 runs on your computer.</dd>
+         <dt><a href="/reference/cli#talkback"><code>a1 talkback</code> reference</a></dt>
+         <dd>Every option.</dd>
+         <dt><a href="/reference/mcp">MCP reference</a></dt>
+         <dd>The <code>talkback</code> tool and the <code>audit_*</code> tools.</dd>
+      </dl>
+   </section>
+</DocShell>

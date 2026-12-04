@@ -1,0 +1,7 @@
+Saved /home/you/reflow-nav.png
+Page: Team | Northwind (PRACTICE_URL)
+Viewport: 320x800 at 100% zoom
+Horizontal overflow: 248px wider than the viewport
+Focus: <a> "Team" at 282,0 size 60x55
+  in viewport: yes; covered by another element: no
+  outline: solid 2px rgb(20, 74, 158); box-shadow: none

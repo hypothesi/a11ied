@@ -1,0 +1,5 @@
+Saved /home/you/spacing.png
+Page: Team | Northwind (PRACTICE_URL)
+Viewport: 1280x900 at 100% zoom
+Horizontal overflow: none
+Focus: nothing focused
