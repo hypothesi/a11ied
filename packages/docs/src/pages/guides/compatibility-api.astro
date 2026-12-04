@@ -18,6 +18,7 @@ const toc = [
    { id: 'diagnostics', label: 'Read the diagnostics' },
    { id: 'one', label: 'Check one feature' },
    { id: 'query', label: 'Query the data' },
+   { id: 'next', label: 'Next steps' },
 ];
 ---
 
@@ -48,11 +49,13 @@ const toc = [
       <pre data-label="OUTPUT"><code>{checkOutput.trimEnd()}</code></pre>
       <p>
          Each message gives the first screen reader, browser, and operating system that
-         fails, and counts the rest. The report has four parts.
+         fails, and counts the rest. The report has five parts.
       </p>
       <dl class="defs">
+         <dt><code>browserslistQuery</code></dt>
+         <dd>The query the check used, such as <code>defaults</code> when it found no configuration.</dd>
          <dt><code>diagnostics</code></dt>
-         <dd>The problems found. This is the list a lint rule reports.</dd>
+         <dd>The problems found. This is the list to print in a build script, or to report from a lint rule you write. a11ied does not ship a lint rule.</dd>
          <dt><code>results</code></dt>
          <dd>One entry per feature, with every matched test result. See <a href="#one">check one feature</a>.</dd>
          <dt><code>targets</code></dt>
@@ -73,7 +76,7 @@ const toc = [
          <dt><code>'@checked'</code>, <code>'html:@checked'</code></dt>
          <dd>An HTML attribute.</dd>
          <dt><code>&#123; feature, element, location &#125;</code></dt>
-         <dd><code>feature</code> is one of the strings above. <code>element</code> is the markup, and <code>location</code> is a <code>file</code>, <code>line</code>, and <code>column</code>. Both are copied onto the diagnostic unchanged.</dd>
+         <dd><code>feature</code> is one of the strings above. <code>element</code> is the markup, and <code>location</code> is a <code>file</code>, <code>line</code>, and <code>column</code>, with an optional <code>endLine</code> and <code>endColumn</code>. Both are copied onto the diagnostic unchanged. An optional <code>type</code>, <code>'aria'</code> or <code>'html'</code>, replaces the type the string implies.</dd>
       </dl>
       <p>
          A feature string the data does not have gets the status <code>unknown-feature</code>. Pass
@@ -213,5 +216,17 @@ const toc = [
          The package exports the type of every value on this page, such as
          <code>CompatibilityReport</code> and <code>CompatibilityDiagnostic</code>.
       </p>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/compatibility">Screen reader compatibility</a></dt>
+         <dd>Browse the same results as tables.</dd>
+         <dt><a href="/guides/ci">Run in CI</a></dt>
+         <dd>Run a check on every build.</dd>
+         <dt><a href="/reference/api">TypeScript API</a></dt>
+         <dd>The other packages and their exports.</dd>
+      </dl>
    </section>
 </DocShell>

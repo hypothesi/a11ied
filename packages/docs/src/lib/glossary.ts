@@ -114,7 +114,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Exit code',
       definition:
-         'The number a command returns to the shell. Every <code>a1</code> command uses the same six: 0 when nothing failed, 4 when a check failed, and four more for errors. See <a href="/guides/scripting#exit-codes">exit codes</a>.',
+         'The number a command returns to the shell. Every <code>a1</code> command uses the same five: 0 when nothing failed, 4 when a check failed, and three more for errors. See <a href="/guides/scripting#exit-codes">exit codes</a>.',
    },
    {
       term: 'Finding',

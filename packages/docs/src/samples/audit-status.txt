@@ -1,0 +1,21 @@
+PRACTICE_URL (team-audit)
+Target:    PRACTICE_URL (web)
+Scope:     WCAG 2.2 AA, 55 criteria, 1 pages
+Phase:     In progress
+Units:     [..............................] 0%  0/6 done, 0 in progress, 6 queued, 0 blocked
+Criteria:  3 fail, 0 pass, 0 not applicable, 0 not verified, 48 in progress, 4 not evaluated
+Findings:  4 (2 critical, 2 serious, 0 moderate, 0 minor)
+
+Test passes
+  Pass       Done  Working  Queued  Blocked
+  semantics  0/1   0        1       0
+  keyboard   0/1   0        1       0
+  visual     0/1   0        1       0
+  media      0/1   0        1       0
+  forms      0/1   0        1       0
+  pointer    0/1   0        1       0
+
+Recent activity (UTC)
+  07:14:46 lead: Created audit team-audit: 55 criteria, WCAG 2.2 AA
+  07:14:46 lead: Added page P1: PRACTICE_URL
+  07:14:54 scan: Scanned P1: 4 automated findings

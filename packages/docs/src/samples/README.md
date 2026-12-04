@@ -12,6 +12,16 @@ result here. The simulated screen reader prints three lines after each result,
 `Keyboard focus`, `Reader cursor identity`, and `Target identity`. The samples leave
 them out, and the screen reader guide says so.
 
+The `capture-*.txt` samples replace the folder in the `Saved` line with `/home/you/`,
+because `a1 capture` prints the full path of the file it wrote. `audit-status.txt` is
+`a1 audit status` for a one-page audit of the practice page, created with
+`a1 audit init <practice page> --page --id team-audit` and scanned with `a1 audit scan`.
+
+`doctor-reader.txt` is `a1 doctor --task reader` on a Mac that is set up for VoiceOver.
+The `test-*.mjs.txt` files are the same test for Mocha, Jest, and Playwright Test. Each
+passes against the fixed practice page with the command the testing guide shows under
+it.
+
 `mcp-config.json.txt`, `github-workflow.yml.txt`, and the `*.ts.txt` files are examples
 a reader copies. The test examples pass against the practice page. Run them again
 after changing one.

@@ -1,4 +1,5 @@
 ---
+import ExitCodes from '../../components/exit-codes.astro';
 import DocShell from '../../layouts/doc-shell.astro';
 import { docsLinks } from '../../lib/nav';
 
@@ -18,7 +19,7 @@ const toc = [
    { id: 'doctor', label: 'a1 doctor' },
    { id: 'setup', label: 'a1 setup' },
    { id: 'update', label: 'a1 update' },
-   { id: 'other', label: 'a1 mcp and a1 help-all' },
+   { id: 'other', label: 'a1 mcp, a1 help-all, and a1 help' },
    { id: 'exit-codes', label: 'Exit codes' },
    { id: 'environment', label: 'Environment' },
 ];
@@ -84,12 +85,14 @@ const toc = [
       <h2 id="shared">Shared options</h2>
       <dl class="defs">
          <dt><code>--json</code></dt>
-         <dd>Print one JSON object in place of text. See <a href="/guides/scripting#json">JSON output</a>.</dd>
+         <dd>Print one JSON object in place of text. <code>a1 sr tail</code> is the exception: it prints one object per line, one for each announcement. See <a href="/guides/scripting#json">JSON output</a>.</dd>
          <dt><code>--verbose</code></dt>
          <dd>Print more detail in text output.</dd>
          <dt><code>--wcag &lt;version&gt;</code></dt>
          <dd><code>2.2</code>, the default, or <code>2.1</code>. On <code>wcag</code>, <code>axe</code>, <code>check</code>, and <code>audit init</code>.</dd>
-         <dt><code>-V</code></dt>
+         <dt><code>-h</code>, <code>--help</code></dt>
+         <dd>Print the help for the command it follows.</dd>
+         <dt><code>-V</code>, <code>--version</code></dt>
          <dd>On <code>a1</code> alone, print the version.</dd>
       </dl>
       <h3>Naming a page</h3>
@@ -161,7 +164,8 @@ a1 check --html '&lt;h1&gt;Hello&lt;/h1&gt;' --json</code></pre>
       <pre><code>a1 axe [targets...] [options]</code></pre>
       <p>
          Runs axe-core against one or more pages. With no rule options, it runs every rule
-         that maps to a WCAG criterion.
+         that maps to a WCAG criterion. Give at most one of <code>--level</code>,
+         <code>--criterion</code>, and <code>--rule</code>: two of them exit 2.
       </p>
       <h3>Choose rules</h3>
       <dl class="defs">
@@ -224,8 +228,9 @@ a1 axe http://localhost:3000 --format sarif --out results.sarif</code></pre>
 a1 tree http://localhost:3000 --name "Sign in" --json</code></pre>
       <p>
          Text output is Playwright's aria snapshot. <code>--json</code> gives
-         <code>result.nodes</code>, a tree of <code>role</code>, <code>name</code>,
-         <code>level</code>, and <code>children</code>.
+         <code>result.yaml</code>, the same snapshot, and <code>result.nodes</code>, a tree
+         of <code>role</code>, <code>name</code>, <code>level</code>, <code>text</code>, and
+         <code>children</code>.
       </p>
    </section>
 
@@ -236,7 +241,8 @@ a1 tree http://localhost:3000 --name "Sign in" --json</code></pre>
          Loads a page, puts it in a condition, and saves a screenshot. It also prints which
          element has keyboard focus, whether that element is in view or covered, its outline,
          and how far the page overflows sideways. Steps run in this order: wait, click,
-         press, hover, capture.
+         press, hover, capture. For which options test which criterion, see
+         <a href="/guides/visual-checks">check zoom, reflow, and focus</a>.
       </p>
       <dl class="defs">
          <dt><code>--viewport &lt;WxH&gt;</code></dt>
@@ -276,7 +282,7 @@ a1 capture https://example.com --press "Tab*4" --out focus-4.png</code></pre>
       <h3>Start and stop</h3>
       <dl class="defs">
          <dt><code>sr start [url]</code></dt>
-         <dd>Start a session, replacing any active one. Options below.</dd>
+         <dd>Start a session, replacing any active one. The URL must start with <code>http://</code> or <code>https://</code>. Options below.</dd>
          <dt><code>sr open &lt;url&gt;</code></dt>
          <dd>Load another page in the session.</dd>
          <dt><code>sr status</code></dt>
@@ -348,21 +354,26 @@ a1 capture https://example.com --press "Tab*4" --out focus-4.png</code></pre>
          <dt><code>sr expect &lt;text|/regex/&gt;</code></dt>
          <dd>Check that something was announced. <code>--since &lt;checkpoint&gt;</code>, <code>--not</code>. Exits 4 on failure.</dd>
          <dt><code>sr wait</code></dt>
-         <dd><code>--for &lt;text|/regex/&gt;</code> waits for an announcement and exits 4 at <code>--timeout</code>, default 5000 ms. <code>--since &lt;checkpoint&gt;</code> also counts what was announced after a checkpoint. <code>--ms</code> pauses.</dd>
+         <dd><code>--for &lt;text|/regex/&gt;</code> waits for an announcement and exits 4 at <code>--timeout</code>, default 5000 ms. <code>--since &lt;checkpoint&gt;</code> also counts what was announced after a checkpoint. Without <code>--for</code>, <code>--ms</code> pauses, 500 ms by default.</dd>
          <dt><code>sr transcript</code></dt>
          <dd>Print what was said. <code>--since</code>, <code>--tail</code>, <code>--after-index</code>, <code>--limit</code>, <code>--out</code>, <code>--format</code>.</dd>
          <dt><code>sr tail</code></dt>
          <dd>Print announcements as they happen. <code>--lines</code>, default 10, <code>--since</code>, and <code>--interval</code>, default 250 ms. Also named <code>follow</code>, <code>stream</code>, and <code>watch</code>.</dd>
          <dt><code>sr screenshot &lt;path&gt;</code></dt>
-         <dd>Save a picture of the element under the VoiceOver cursor. VoiceOver only.</dd>
+         <dd>Save a picture of the element under the VoiceOver cursor. VoiceOver only: NVDA and the simulated reader exit 2.</dd>
          <dt><code>sr batch [file]</code></dt>
-         <dd>Run steps from a file or standard input, one JSON object per line. <code>--continue</code> runs the remaining steps after a failed <code>expect</code>.</dd>
+         <dd>Run steps from a file or standard input, one JSON object per line. Without <code>--continue</code>, it stops at the first failed <code>expect</code> or action. Exits 4 when an <code>expect</code> failed, otherwise with the first failed action's code.</dd>
       </dl>
       <p>
-         Most <code>sr</code> commands also take <code>--phrase</code>, to print the
-         announcement alone, and <code>--timeout &lt;ms&gt;</code>. <code>press</code>,
-         <code>type</code>, and <code>do</code> take <code>--ephemeral</code>, to run one
-         action in a session that stops afterwards.
+         Every <code>sr</code> command takes <code>--timeout &lt;ms&gt;</code>.
+         <code>read</code>, <code>title</code>, <code>next</code>, <code>previous</code>,
+         <code>top</code>, <code>bottom</code>, <code>find</code>, <code>goto</code>,
+         <code>table</code>, <code>interact</code>, <code>stop-interacting</code>,
+         <code>activate</code>, <code>escape</code>, <code>press</code>, and
+         <code>tail</code> also take <code>--phrase</code>, to print the announcement alone.
+         <code>press</code>, <code>type</code>, and <code>do</code> take <code>--sr</code>,
+         for the session they start when none is active, and <code>--ephemeral</code>, to
+         run one action in a session that stops afterwards.
       </p>
       <p>
          <code>walk</code>, <code>press</code>, <code>type</code>, and <code>do</code> start
@@ -374,7 +385,7 @@ a1 capture https://example.com --press "Tab*4" --out focus-4.png</code></pre>
          With <code>--json</code>, every result has <code>result.state</code>:
          <code>lastSpokenPhrase</code>, <code>currentItem</code> with its role, name, value,
          and states, the <code>transcript</code> so far, and <code>observations</code> about
-         keyboard focus and the window.
+         keyboard focus, the reader cursor, and the window.
       </p>
    </section>
 
@@ -410,12 +421,14 @@ a1 sr press "VO+ArrowRight"</code></pre>
          Drives TalkBack on an Android phone, or on an emulator with a Google Play image,
          through <code>adb</code>. TalkBack has to log what it says: set TalkBack settings,
          Advanced settings, Developer settings, Log output level to VERBOSE, once per device.
+         See <a href="/guides/mobile">test a mobile app</a> for what the device needs and how
+         to read the result.
       </p>
       <dl class="defs">
          <dt><code>talkback on</code>, <code>talkback off</code></dt>
          <dd>Turn TalkBack on or off.</dd>
          <dt><code>talkback walk</code></dt>
-         <dd>Press a key several times and print what TalkBack said after each press. <code>--key</code> is <code>next</code>, <code>previous</code>, <code>activate</code>, <code>up</code>, or <code>down</code>. <code>--count</code> defaults to 10.</dd>
+         <dd>Press a key several times and print what TalkBack said after each press. <code>--key</code> is <code>next</code>, the default, <code>previous</code>, <code>activate</code>, <code>up</code>, or <code>down</code>. <code>--count</code> defaults to 10.</dd>
       </dl>
       <p>Add <code>--serial &lt;id&gt;</code> when more than one device is attached.</p>
    </section>
@@ -428,7 +441,7 @@ a1 sr press "VO+ArrowRight"</code></pre>
       </p>
       <dl class="defs">
          <dt><code>wcag</code></dt>
-         <dd>In a terminal, an interactive finder: type to search, read the criterion beside the list.</dd>
+         <dd>In a terminal, an interactive finder: type to search, read the criterion beside the list. With <code>--json</code>, or when the output is not a terminal, it prints its help.</dd>
          <dt><code>wcag &lt;criterion&gt;</code></dt>
          <dd>One criterion by number or slug: the requirement, how to test it, and what to do when it fails. Also takes a technique ID such as <code>G18</code>. <code>wcag show</code> is the same command.</dd>
          <dt><code>wcag criteria</code></dt>
@@ -453,13 +466,14 @@ a1 search "focus order"</code></pre>
          Looks up the W3C's
          <a href="https://www.w3.org/WAI/ARIA/apg/">ARIA Authoring Practices Guide</a>, which
          documents how widgets such as comboboxes and dialogs should behave, and checks a
-         live widget against it.
+         live widget against it. For a worked example, see
+         <a href="/guides/patterns">check a widget against its ARIA pattern</a>.
       </p>
       <dl class="defs">
          <dt><code>pattern</code></dt>
          <dd>List every pattern. <code>pattern list</code> does the same.</dd>
          <dt><code>pattern &lt;name&gt;</code></dt>
-         <dd>One pattern, such as <code>combobox</code>, or one of its examples, such as <code>combobox-select-only</code>, with its keyboard and attribute tables. <code>--section</code> keeps <code>about</code>, <code>keyboard</code>, <code>attributes</code>, or <code>examples</code>.</dd>
+         <dd>One pattern, such as <code>combobox</code>, or one of its examples, such as <code>combobox-select-only</code>, with its keyboard and attribute tables. <code>--section</code> keeps one or more of <code>about</code>, <code>keyboard</code>, <code>attributes</code>, and <code>examples</code>, separated by commas.</dd>
          <dt><code>pattern role &lt;role&gt;</code></dt>
          <dd>The examples that use one ARIA role.</dd>
          <dt><code>pattern attribute &lt;attribute&gt;</code></dt>
@@ -469,15 +483,17 @@ a1 search "focus order"</code></pre>
          <dt><code>pattern record &lt;target&gt;</code></dt>
          <dd>Record your judgment of one row the check could not decide. Needs <code>--pattern</code>, <code>--row</code>, <code>--selector</code>, and <code>--outcome</code>: <code>passed</code>, <code>failed</code>, <code>cantTell</code>, or <code>inapplicable</code>. <code>--note</code> says why, <code>--by</code> says who decided, and <code>--mode</code> is <code>manual</code> or <code>semiAutomatic</code>. Pass the same <code>--click</code> the check used.</dd>
          <dt><code>pattern pending &lt;target&gt;</code></dt>
-         <dd>The rows with no judgment yet. A judgment made before the widget changed no longer counts.</dd>
+         <dd>The rows with no judgment yet. Needs <code>--pattern</code> and <code>--selector</code>, and the same <code>--click</code> the check used. A judgment made before the widget changed no longer counts.</dd>
       </dl>
       <pre><code>a1 pattern combobox
 a1 pattern combobox-select-only --section keyboard
 a1 pattern check http://localhost:3000 --pattern dialog --selector '[role="dialog"]' --click '#open-settings'</code></pre>
       <p>
          <code>pattern check</code> exits 4 for two findings: a documented key that did
-         nothing, and an attribute that is missing. It prints every other key beside the
-         guide's description of what should happen, for you to judge. Judgments are kept in
+         nothing, and an attribute that refers to an <code>id</code> the page does not have.
+         It prints every other key beside the guide's description of what should happen, and
+         a missing attribute as a row to judge. A row you record as <code>passed</code> or
+         <code>inapplicable</code> no longer counts toward the exit code. Judgments are kept in
          <code>.a11ied/evidence.jsonl</code>. <code>--results &lt;path&gt;</code> on
          <code>check</code>, <code>record</code>, and <code>pending</code> names another file.
       </p>
@@ -509,13 +525,13 @@ a1 pattern check http://localhost:3000 --pattern dialog --selector '[role="dialo
       <h3>Do the work</h3>
       <dl class="defs">
          <dt><code>audit next --worker &lt;name&gt;</code></dt>
-         <dd>Claim a unit and print its work packet. <code>--pass</code>, <code>--not-pass</code>, <code>--page</code>, <code>--unit</code>, <code>--lease &lt;minutes&gt;</code>.</dd>
+         <dd>Claim a unit and print its work packet. <code>--pass</code>, <code>--not-pass</code>, <code>--page</code>, <code>--unit</code>, and <code>--lease &lt;minutes&gt;</code>, default 20.</dd>
          <dt><code>audit show &lt;unit&gt;</code></dt>
          <dd>Print a unit's packet without claiming it.</dd>
          <dt><code>audit submit &lt;unit&gt;</code></dt>
-         <dd>Submit results. Needs <code>--worker</code> and <code>--file &lt;json&gt;</code>.</dd>
+         <dd>Submit results. Needs <code>--worker</code> and <code>--file &lt;json&gt;</code>, or <code>--file -</code> for standard input.</dd>
          <dt><code>audit note &lt;unit&gt; [message]</code></dt>
-         <dd>Keep a claim alive and log progress.</dd>
+         <dd>Keep a claim alive and log progress. Needs <code>--worker</code>.</dd>
          <dt><code>audit block &lt;unit&gt; --reason</code></dt>
          <dd>Set aside a unit that needs a person. <code>--worker</code> records who blocked it.</dd>
          <dt><code>audit reopen &lt;unit&gt; --reason</code></dt>
@@ -534,11 +550,11 @@ a1 pattern check http://localhost:3000 --pattern dialog --selector '[role="dialo
          <dt><code>audit findings</code></dt>
          <dd>List findings. <code>--criterion</code>, <code>--page</code>, <code>--all</code>.</dd>
          <dt><code>audit finding show|dismiss|merge|update</code></dt>
-         <dd>Inspect or correct one finding.</dd>
+         <dd>Inspect or correct one finding. <code>show</code> prints it with its occurrences. <code>dismiss</code> needs <code>--reason</code>, and <code>--page</code> dismisses it on one page only. <code>merge &lt;into&gt; &lt;from...&gt;</code> folds duplicates into one. <code>update</code> takes <code>--title</code>, <code>--severity</code>, <code>--description</code>, <code>--impact</code>, <code>--recommendation</code>, and <code>--reason &lt;criterion=text&gt;</code>.</dd>
          <dt><code>audit signals &lt;page&gt;</code></dt>
-         <dd>The measurements the scan took for a page. <code>--kind</code> keeps one kind.</dd>
+         <dd>The measurements the scan took for a page. <code>--kind</code> keeps one kind: <code>axe</code>, <code>structure</code>, <code>keyboard</code>, <code>layout</code>, <code>media</code>, <code>forms</code>, <code>pointer</code>, or <code>navigation</code>.</dd>
          <dt><code>audit report</code></dt>
-         <dd>Write the report as HTML, Markdown, and JSON. <code>--format</code>, <code>--out &lt;dir&gt;</code>, and <code>--link-evidence</code> to link screenshots in place of embedding them.</dd>
+         <dd>Write the report as HTML, Markdown, and JSON. <code>--format</code> picks one or more of <code>html</code>, <code>md</code>, and <code>json</code>, separated by commas. <code>--out &lt;dir&gt;</code> sets the folder, <code>report/</code> in the audit by default. <code>--link-evidence</code> links screenshots in place of embedding them.</dd>
       </dl>
    </section>
 
@@ -581,7 +597,7 @@ a1 doctor --strict</code></pre>
             It offers to run the Guidepup setup that VoiceOver and NVDA sessions need. This
             changes system settings. The simulated screen reader needs no setup.
          </li>
-         <li>It runs <code>doctor</code>.</li>
+         <li>When the screen reader steps succeed, it runs <code>doctor</code>.</li>
       </ol>
       <dl class="defs">
          <dt><code>-y</code>, <code>--yes</code></dt>
@@ -623,8 +639,9 @@ a1 update --yes</code></pre>
       <h3 id="update-notice">Update notices</h3>
       <p>
          Once a day, a1 checks for a newer version in a background process. When it finds
-         one, <code>a1</code>, <code>a1 --help</code>, and <code>a1 doctor</code> print a short
-         notice at the end of their output. The notice is never printed with
+         one, <code>a1</code>, <code>--help</code> on any command, <code>a1 help</code>,
+         <code>a1 help-all</code>, and <code>a1 doctor</code> print a short notice at the end
+         of their output. The notice is never printed with
          <code>--json</code> or <code>--version</code>, when the output is not a terminal, or
          in CI. The <a href="#audit">audit dashboard</a> shows the same notice as a banner you
          can dismiss.
@@ -632,39 +649,33 @@ a1 update --yes</code></pre>
    </section>
 
    <section>
-      <h2 id="other">a1 mcp and a1 help-all</h2>
+      <h2 id="other">a1 mcp, a1 help-all, and a1 help</h2>
       <p>
          <code>a1 mcp</code> starts the <a href="/reference/mcp">MCP server</a> on standard
          input and output. It takes no options.
       </p>
       <p>
-         <code>a1 help-all</code> prints the help for every command in one response. Give it
-         to an agent that works through the terminal.
+         <code>a1 help-all</code> prints the help for every command in one response, then the
+         named commands <code>sr do</code> accepts. Give it to an agent that works through
+         the terminal. <code>a1 help &lt;command&gt;</code> prints the help for one command,
+         as <code>a1 &lt;command&gt; --help</code> does.
       </p>
    </section>
 
    <section>
       <h2 id="exit-codes">Exit codes</h2>
-      <dl class="defs">
-         <dt>0</dt>
-         <dd>The command ran and nothing it checked failed.</dd>
-         <dt>2</dt>
-         <dd>Usage error: an unknown command or option, a missing argument, an option value that is not allowed, or no active session.</dd>
-         <dt>3</dt>
-         <dd>The machine is not ready, or the page did not load.</dd>
-         <dt>4</dt>
-         <dd>A check failed.</dd>
-         <dt>5</dt>
-         <dd>An unclassified error.</dd>
-      </dl>
-      <p>See <a href="/guides/scripting#exit-codes">script the CLI</a>.</p>
+      <ExitCodes />
+      <p>
+         See <a href="/guides/scripting#exit-codes">script the CLI</a> for how to use them
+         in a script.
+      </p>
    </section>
 
    <section>
       <h2 id="environment">Environment</h2>
       <dl class="defs">
          <dt><code>A11IED_STATE_DIR</code></dt>
-         <dd>Where the active session's state is kept. Default: <code>$XDG_STATE_HOME/a11ied</code>, then <code>~/.a11ied/state</code>.</dd>
+         <dd>Where the active session's state is kept. Default: <code>$XDG_STATE_HOME/a11ied</code>, then <code>~/.a11ied/state</code>. One folder has one active session, and a second <code>sr start</code> replaces it. To run two sessions at the same time, such as one for each of two agents, give each its own folder.</dd>
          <dt><code>A11IED_AUDIT</code></dt>
          <dd>The audit that <code>a1 audit</code> commands use when <code>--audit</code> is not given.</dd>
          <dt><code>A11IED_AUDITS_DIR</code></dt>

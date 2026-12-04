@@ -129,6 +129,9 @@ const toc = [
       </dl>
       <p>
          Import only from these four. Paths inside the package change between releases.
+         The package also exports the agent skills as files, at
+         <code>a11ied/skills/ai.json</code> and <code>a11ied/skills/*</code>. They are for
+         <a href="/guides/agents#skills">installing the skills</a>, not for importing.
       </p>
    </section>
 
@@ -142,10 +145,14 @@ const toc = [
       <dl class="defs defs--wide">
          <dt><code>screenReader(options?)</code></dt>
          <dd>Starts a reader and returns a <code>ScreenReader</code>. Every method returns a promise.</dd>
-         <dt><code>queuedScreenReader(options?)</code></dt>
-         <dd>Starts a reader and returns a <code>QueuedScreenReader</code>. A call queues a command, and awaiting a call runs everything queued before it.</dd>
-         <dt><code>queueScreenReader(reader)</code></dt>
-         <dd>Wraps a <code>ScreenReader</code> that is already started.</dd>
+         <dt><code>queuedScreenReader(options?, queue?)</code></dt>
+         <dd>Starts a reader and returns a <code>QueuedScreenReader</code>. A call queues a command, and awaiting a call runs everything queued before it. <code>queue.signal</code> is an <code>AbortSignal</code> that skips every command not yet started, and <code>queue.track</code> receives one promise per command.</dd>
+         <dt><code>queueScreenReader(reader, queue?)</code></dt>
+         <dd>Wraps a <code>ScreenReader</code> that is already started. The queued reader's <code>reader</code> property returns it again, for a call that must run at once.</dd>
+         <dt><code>test</code>, <code>it</code></dt>
+         <dd>From <code>a11ied/vitest</code> and <code>a11ied/browser</code>: Vitest's <code>test</code> with an <code>sr</code> fixture, a <code>QueuedScreenReader</code> started from the <code>srOptions</code> fixture. See <a href="/guides/vitest#fixture">the sr fixture</a>.</dd>
+         <dt><code>screenReaderMatchers</code>, <code>isScreenReader</code></dt>
+         <dd>From <code>a11ied/vitest</code> and <code>a11ied/browser</code>: the three matchers those entry points add to <code>expect</code>, as an object for <code>expect.extend</code>, and the check the matchers use to tell a reader from a transcript.</dd>
          <dt><code>ScreenReaderAssertionError</code></dt>
          <dd>Thrown by the <code>expect</code> methods, <code>wait</code>, <code>find</code>, and <code>goTo</code>. Has <code>expected</code>, <code>phrases</code>, and <code>exitCode: 4</code>.</dd>
       </dl>
@@ -179,7 +186,7 @@ const toc = [
          <dt>Act</dt>
          <dd><code>activate</code>, <code>press</code>, <code>type</code>, <code>escape</code>, <code>interact</code>, <code>stopInteracting</code>, <code>perform</code>, <code>focus</code>, <code>screenshot</code></dd>
          <dt>Check</dt>
-         <dd><code>checkpoint</code>, <code>wait</code>, <code>expectSpoken</code>, <code>expectCursorOn</code>, <code>expectSpokenInOrder</code></dd>
+         <dd><code>checkpoint</code>, <code>wait</code>, <code>expectSpoken</code>, <code>expectCursorOn</code>, <code>expectSpokenInOrder</code>. A queued reader and each chain it returns also have <code>expect.spoken</code>, <code>expect.spokenInOrder</code>, and <code>expect.cursorOn</code>.</dd>
          <dt>End</dt>
          <dd><code>stop</code>, and <code>Symbol.asyncDispose</code> for <code>await using</code>. A queued reader adds <code>drain</code>.</dd>
       </dl>
@@ -190,7 +197,7 @@ const toc = [
       <pre data-label="TypeScript"><code>{axeSample}</code></pre>
       <dl class="defs defs--wide">
          <dt><code>runAxe(load, options)</code></dt>
-         <dd>Runs axe-core. <code>load</code> is <code>&#123; kind: 'goto', url &#125;</code> or <code>&#123; kind: 'html', html &#125;</code>. Give one of <code>level</code>, <code>criterion</code>, or <code>ruleIds</code>, or none to run every mapped rule. Returns <code>violations</code>, <code>passes</code>, <code>incomplete</code>, <code>inapplicable</code>, the <code>ruleIds</code> that ran, and <code>warnings</code>. The CLI and the MCP tools add the pass or fail verdict.</dd>
+         <dd>Runs axe-core. <code>load</code> is <code>&#123; kind: 'goto', url &#125;</code> or <code>&#123; kind: 'html', html &#125;</code>. <code>wcagVersion</code> is required. Give one of <code>level</code>, <code>criterion</code>, or <code>ruleIds</code>, or none to run every mapped rule. Returns <code>violations</code>, <code>passes</code>, <code>incomplete</code>, <code>inapplicable</code>, the <code>ruleIds</code> that ran, and <code>warnings</code>. The CLI and the MCP tools add the pass or fail verdict.</dd>
          <dt><code>runPageCheck(input)</code></dt>
          <dd>What <code>a1 check</code> runs: the scan, the tree summary, and the relevant criteria.</dd>
          <dt><code>resolveDocumentTarget(input)</code></dt>
@@ -225,7 +232,9 @@ const toc = [
       <pre data-label="TypeScript"><code>{relevanceSample}</code></pre>
       <p>
          <code>inspectRelevantCriteriaTarget</code> and <code>inspectCriterionTarget</code>
-         take a resolved target in place of a URL. See
+         take the input <code>resolveDocumentTarget</code> takes, such as
+         <code>&#123; html &#125;</code> or <code>&#123; target: 'page.html' &#125;</code>, in
+         place of a URL. See
          <a href="/relevant-criteria">relevant criteria</a> for the states.
       </p>
    </section>
@@ -324,7 +333,7 @@ const toc = [
          <dt><code>CliEnvironmentError</code></dt>
          <dd>A missing browser or screen reader. The CLI exits 3.</dd>
          <dt><code>DriverCommandError</code></dt>
-         <dd>A screen reader command that could not run.</dd>
+         <dd>A screen reader command that could not run. The CLI exits 2.</dd>
          <dt><code>ScreenReaderAssertionError</code></dt>
          <dd>A failed check, from <code>a11ied/test</code>.</dd>
          <dt><code>AuditError</code></dt>
@@ -336,8 +345,10 @@ const toc = [
    <section>
       <h2 id="packages">Packages</h2>
       <p>
-         Depend on <code>a11ied</code>. It re-exports what the scoped packages below provide.
-         Install one of them only for something <code>a11ied</code> does not export.
+         Depend on <code>a11ied</code>. It re-exports what you need from the scoped packages
+         below. Except for <code>@a11ied/compat</code> and <code>@a11ied/support-data</code>,
+         the scoped packages are internal: they are published because <code>a11ied</code>
+         depends on them, and their APIs can change in any release.
       </p>
       <dl class="defs">
          <dt><code>@a11ied/core</code></dt>

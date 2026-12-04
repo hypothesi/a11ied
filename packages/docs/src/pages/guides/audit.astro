@@ -2,18 +2,23 @@
 import DocShell from '../../layouts/doc-shell.astro';
 import { AUDIT_PROMPT } from '../../lib/agent-snippets';
 import { docsLinks } from '../../lib/nav';
+import { getPracticeURL, withPracticeURL } from '../../lib/practice';
+import statusSample from '../../samples/audit-status.txt?raw';
 
+const practiceURL = getPracticeURL(Astro);
 const toc = [
    { id: 'who', label: 'Who does the testing' },
-   { id: 'start', label: 'Start an audit' },
    { id: 'how', label: 'How the work is divided' },
    { id: 'scope', label: 'Choose the scope' },
+   { id: 'start', label: 'Start an audit' },
    { id: 'split', label: 'What a1 does and what a worker judges' },
    { id: 'workers', label: 'What each worker does' },
    { id: 'track', label: 'Watch progress' },
    { id: 'stuck', label: 'When something is stuck' },
+   { id: 'review', label: 'Review the findings' },
    { id: 'report', label: 'The report' },
    { id: 'mobile', label: 'Mobile apps' },
+   { id: 'next', label: 'Next steps' },
 ];
 ---
 
@@ -44,32 +49,6 @@ const toc = [
          To see what comes out, browse the <a href="/example-audit/">example report</a>. It
          is a real audit of the docs' practice page, a demo team settings screen, tested by
          three workers and edited by a lead agent.
-      </p>
-   </section>
-
-   <section>
-      <h2 id="start">Start an audit</h2>
-      <p>Install the <a href="/guides/agents#skills">agent skills</a>, then ask your agent.</p>
-      <pre data-label="AI AGENT PROMPT"><code>{AUDIT_PROMPT}</code></pre>
-      <p>The lead agent runs these commands first. You can run them yourself.</p>
-      <pre><code>a1 audit init https://example.com --rule "Do not submit the contact form"
-a1 audit discover
-a1 audit scan
-a1 audit status</code></pre>
-      <dl class="defs">
-         <dt><code>init</code></dt>
-         <dd>Creates the audit. <code>--rule</code> states something workers must not do, and every unit of work repeats it. <code>--access</code> says how to reach the target, such as where the test account is.</dd>
-         <dt><code>discover</code></dt>
-         <dd>Finds the site's pages and adds them.</dd>
-         <dt><code>scan</code></dt>
-         <dd>Runs the automated checks on every page.</dd>
-         <dt><code>status</code></dt>
-         <dd>Shows how much is done.</dd>
-      </dl>
-      <p>
-         An audit lives in <code>.a11ied/audits/&lt;id&gt;/</code>: a database, a folder of
-         screenshots, and the report. It survives a crashed agent, a closed terminal, and a
-         restart.
       </p>
    </section>
 
@@ -110,6 +89,56 @@ a1 audit status</code></pre>
       <p>
          Criteria that compare pages, such as 3.2.3 Consistent Navigation, need at least two
          pages. A one-page audit reports them as not evaluated.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="start">Start an audit</h2>
+      <p>Install the <a href="/guides/agents#skills">agent skills</a>, then ask your agent.</p>
+      <pre data-label="AI AGENT PROMPT"><code>{AUDIT_PROMPT}</code></pre>
+      <p>The lead agent runs these commands first. You can run them yourself.</p>
+      <pre><code>a1 audit init https://example.com --rule "Do not submit the contact form"
+a1 audit discover
+a1 audit scan
+a1 audit status</code></pre>
+      <dl class="defs">
+         <dt><code>init</code></dt>
+         <dd>Creates the audit. <code>--rule</code> states something workers must not do, and every unit of work repeats it. <code>--access</code> says how to reach the target, such as where the test account is.</dd>
+         <dt><code>discover</code></dt>
+         <dd>Reads the sitemap, follows links on the same site, and adds each page it finds. It stops at 50 pages unless you raise <code>--max-pages</code>. <code>--include</code> and <code>--exclude</code> filter by address, and <code>--dry-run</code> lists the pages without adding them.</dd>
+         <dt><code>scan</code></dt>
+         <dd>Runs the automated checks on every page.</dd>
+         <dt><code>status</code></dt>
+         <dd>Shows how much is done.</dd>
+      </dl>
+      <p>
+         This is <code>status</code> for a one-page audit of the docs'
+         <a href="/demo/team">practice page</a>, after the scan and before any worker has
+         started. The scan recorded four findings, and all six units are waiting for a
+         worker.
+      </p>
+      <pre data-label="OUTPUT"><code>{withPracticeURL(statusSample, practiceURL)}</code></pre>
+      <p>
+         For pages behind a sign-in, pass <code>--storage-state &lt;file&gt;</code> to both
+         <code>discover</code> and <code>scan</code>. The file is a saved Playwright sign-in
+         state. This command opens a browser, and writes the file when you sign in and
+         close the window:
+      </p>
+      <pre><code>npx playwright codegen --save-storage auth.json https://example.com/login</code></pre>
+      <p>
+         Tell workers how to sign in with <code>--access</code> on <code>init</code>, such
+         as where the test account is. Do not put a password in it, because every work
+         packet repeats the text.
+      </p>
+      <p>
+         An audit lives in <code>.a11ied/audits/&lt;id&gt;/</code>: a database, a folder of
+         screenshots, and the report. It survives a crashed agent, a closed terminal, and a
+         restart.
+      </p>
+      <p>
+         The <a href="/reference/cli#audit"><code>a1 audit</code> reference</a> lists every
+         subcommand and option, and the <a href="/reference/mcp#audit">MCP reference</a>
+         lists the matching <code>audit_*</code> tools.
       </p>
    </section>
 
@@ -162,15 +191,22 @@ a1 audit log --unit P3.forms</code></pre>
          you run an audit from a chat with your agent, the agent offers to start the
          dashboard for you and gives you its address.
       </p>
+      <p>
+         To send someone the current state,
+         <code>a1 audit dashboard --out progress.html</code> writes the same page as one file
+         and exits.
+      </p>
    </section>
 
    <section>
       <h2 id="stuck">When something is stuck</h2>
       <dl class="defs defs--wide">
+         <dt>The lead agent stopped or lost its place</dt>
+         <dd>Nothing is lost. Run <code>a1 audit status</code>, or ask the agent to. It shows what is done, in progress, queued, and blocked. Tell the agent to continue the audit: it starts workers again and they take the queued units. Start the dashboard again if you were using it.</dd>
          <dt>A worker died</dt>
          <dd>Nothing is lost. Its claim ends after 20 minutes without activity and the unit returns to the queue. A worker that returns under the same name gets its unit back.</dd>
          <dt>A unit cannot be tested</dt>
-         <dd>The worker blocks it with a reason, and work on other units continues. Fix the cause, then <code>a1 audit reopen &lt;unit&gt; --reason "..."</code>.</dd>
+         <dd>The worker blocks it with <code>a1 audit block &lt;unit&gt; --worker &lt;name&gt; --reason "..."</code>, and work on other units continues. Fix the cause, then <code>a1 audit reopen &lt;unit&gt; --reason "..."</code>.</dd>
          <dt>One criterion cannot be decided</dt>
          <dd>The worker records it as <code>cannot-tell</code> with the reason. The report lists it under Not verified.</dd>
          <dt>A rule forbids part of a test</dt>
@@ -184,6 +220,34 @@ a1 audit log --unit P3.forms</code></pre>
          <dt>A result looks wrong</dt>
          <dd><code>a1 audit reopen &lt;unit&gt;</code> queues it again. <code>a1 audit finding dismiss</code>, <code>merge</code>, and <code>update</code> correct findings.</dd>
       </dl>
+   </section>
+
+   <section>
+      <h2 id="review">Review the findings</h2>
+      <p>
+         Several workers wrote the findings, so read them as an editor before you build the
+         report. The lead agent does this when it follows the skill. You can do it
+         yourself, or check its work.
+      </p>
+      <pre><code>a1 audit findings
+a1 audit finding show F4</code></pre>
+      <dl class="defs defs--wide">
+         <dt>Two findings describe one defect</dt>
+         <dd><code>a1 audit finding merge F3 F9 F12</code></dd>
+         <dt>A finding is wrong</dt>
+         <dd><code>a1 audit finding dismiss F7 --reason "..."</code></dd>
+         <dt>A developer could not act on the wording, or the severity is off</dt>
+         <dd><code>a1 audit finding update F4 --severity serious --recommendation "..."</code></dd>
+         <dt><code>finding show</code> prints "No reason recorded"</dt>
+         <dd>No worker confirmed this automated finding, so it still has the scanner's wording. Describe it from its evidence with <code>finding update</code>, or dismiss it.</dd>
+         <dt>A unit's results look thin</dt>
+         <dd><code>a1 audit reopen &lt;unit&gt; --reason "..."</code> queues it for another worker.</dd>
+      </dl>
+      <p>
+         Compare the critical and serious findings with their screenshots. A finding
+         should say what happens for the user, and what each criterion requires that the
+         page does not do.
+      </p>
    </section>
 
    <section>
@@ -211,6 +275,11 @@ a1 audit log --unit P3.forms</code></pre>
          <dd>The pages and states tested, what was excluded, and how the testing was done.</dd>
       </dl>
       <p>
+         <code>--format html</code> writes one format, <code>--out &lt;dir&gt;</code>
+         writes to another folder, and <code>--link-evidence</code> links to the
+         screenshots, which makes the HTML file smaller but no longer self-contained.
+      </p>
+      <p>
          A report written before every unit is done is marked interim. A report never states
          conformance while a criterion is failing, unfinished, or not verified.
       </p>
@@ -222,13 +291,24 @@ a1 audit log --unit P3.forms</code></pre>
 a1 audit page add "Tab bar > Search" --name "Search"</code></pre>
       <p>
          Tracking, workers, findings, and the report work the same way. There is no automated
-         scan, and a1 does not drive the app. Workers operate it with the platform's own
+         scan, and a1 does not open or operate the app. Workers operate it with the platform's own
          tools, such as <code>xcrun simctl</code> or <code>adb</code>. Give each worker its
-         own simulator or device.
+         own simulator or device. See <a href="/guides/mobile">test a mobile app</a> for
+         what each worker needs and how to record what TalkBack says on Android.
       </p>
-      <p>
-         On Android, <a href="/reference/cli#talkback"><code>a1 talkback</code></a> prints
-         what TalkBack says at each stop.
-      </p>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/example-audit/">Example report</a></dt>
+         <dd>A finished audit of the practice page.</dd>
+         <dt><a href="/guides/agents">Set up an AI agent</a></dt>
+         <dd>Install the skills and connect the MCP server.</dd>
+         <dt><a href="/test-methods">Test methods</a></dt>
+         <dd>Why a scan alone cannot pass a criterion.</dd>
+         <dt><a href="/reference/cli#audit"><code>a1 audit</code> reference</a></dt>
+         <dd>Every subcommand and option.</dd>
+      </dl>
    </section>
 </DocShell>

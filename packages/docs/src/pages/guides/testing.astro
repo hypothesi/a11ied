@@ -4,6 +4,9 @@ import { docsLinks } from '../../lib/nav';
 import { getPracticeURL, withPracticeURL } from '../../lib/practice';
 import testExample from '../../samples/test-example.ts.txt?raw';
 import testFailure from '../../samples/test-failure.txt?raw';
+import testJest from '../../samples/test-jest.mjs.txt?raw';
+import testMocha from '../../samples/test-mocha.mjs.txt?raw';
+import testPlaywright from '../../samples/test-playwright.mjs.txt?raw';
 
 const practiceURL = getPracticeURL(Astro);
 const startSample = [
@@ -25,11 +28,13 @@ const assertSample = [
 const toc = [
    { id: 'install', label: 'Install' },
    { id: 'example', label: 'A first test' },
+   { id: 'runners', label: 'Jest, Mocha, and Playwright Test' },
    { id: 'start', label: 'Start and stop a reader' },
    { id: 'queue', label: 'Queued or awaited' },
    { id: 'methods', label: 'Move, type, and read' },
    { id: 'assert', label: 'Assertions' },
    { id: 'real', label: 'VoiceOver and NVDA' },
+   { id: 'next', label: 'Next steps' },
 ];
 ---
 
@@ -69,6 +74,46 @@ const toc = [
          Run it against the broken copy and it fails with what the screen reader said:
       </p>
       <pre data-label="OUTPUT"><code>{testFailure.trimEnd()}</code></pre>
+      <p>
+         A failing check waits 5000 ms before it throws, and starting the reader takes time
+         too. Vitest and Jest stop a test after 5000 ms by default, and Mocha after 2000 ms,
+         so raise the runner's test timeout to 30000 ms. Otherwise the runner reports a
+         timeout in place of what the screen reader said.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="runners">Jest, Mocha, and Playwright Test</h2>
+      <p>
+         The first test uses Vitest. In another runner the test body is the same, and two
+         things differ: how the reader is stopped, and how the timeout is raised. These
+         three files run the same check with <code>screenReader()</code>, where every call
+         is awaited.
+      </p>
+      <h3>Mocha</h3>
+      <pre data-label="invite.test.mjs"><code>{withPracticeURL(testMocha, practiceURL)}</code></pre>
+      <pre><code>npx mocha invite.test.mjs</code></pre>
+      <h3>Jest</h3>
+      <p>
+         a11ied is an ES module, and Jest loads ES modules only when Node.js runs with
+         <code>--experimental-vm-modules</code>.
+      </p>
+      <pre data-label="invite.test.mjs"><code>{withPracticeURL(testJest, practiceURL)}</code></pre>
+      <pre><code>NODE_OPTIONS=--experimental-vm-modules npx jest --testMatch '**/*.test.mjs'</code></pre>
+      <h3>Playwright Test</h3>
+      <p>
+         Playwright Test stops a test after 30000 ms by default, so this file sets no
+         timeout. The screen reader opens its own page. It does not use the
+         <code>page</code> fixture.
+      </p>
+      <pre data-label="invite.spec.mjs"><code>{withPracticeURL(testPlaywright, practiceURL)}</code></pre>
+      <pre><code>npx playwright test invite.spec.mjs</code></pre>
+      <dl class="defs defs--wide">
+         <dt>Stopping the reader</dt>
+         <dd><code>await using</code> stops it when the test ends. Node.js 24 runs it in a plain JavaScript file, and TypeScript compiles it from version 5.2. The Jest file above does it another way, which works in every runner: it keeps the reader in a variable and calls <code>await sr.stop()</code> in the hook that runs after each test.</dd>
+         <dt>The timeout</dt>
+         <dd>Mocha: <code>this.timeout(30_000)</code>. Jest: <code>jest.setTimeout(30_000)</code>. Vitest: <code>testTimeout: 30_000</code> in the configuration. Playwright Test: no change.</dd>
+      </dl>
    </section>
 
    <section>
@@ -143,7 +188,8 @@ const toc = [
       <p>
          <code>title()</code>, <code>table(move)</code>, <code>interact()</code>,
          <code>stopInteracting()</code>, <code>perform(command)</code>,
-         <code>screenshot(path)</code>, and <code>focus()</code> complete the set. See the
+         <code>screenshot(path)</code>, and <code>focus()</code> complete the set.
+         <code>screenshot</code> works with VoiceOver only. See the
          <a href="/reference/api#test">API reference</a>.
       </p>
    </section>
@@ -185,5 +231,17 @@ const toc = [
          <code>mode: 'broker'</code>, so that a session left behind by a crashed test can be
          stopped with <code>a1 sr stop</code>.
       </p>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/guides/vitest">Test with Vitest</a></dt>
+         <dd>Matchers and a fixture that starts and stops the screen reader for each test.</dd>
+         <dt><a href="/guides/ci">Run in CI</a></dt>
+         <dd>What a CI runner needs to run these tests.</dd>
+         <dt><a href="/reference/api">TypeScript API</a></dt>
+         <dd>Every method and option.</dd>
+      </dl>
    </section>
 </DocShell>

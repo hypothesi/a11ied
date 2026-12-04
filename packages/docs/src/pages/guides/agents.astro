@@ -6,6 +6,7 @@ import mcpConfig from '../../samples/mcp-config.json.txt?raw';
 
 const toc = [
    { id: 'what', label: 'What an agent needs' },
+   { id: 'choose', label: 'Choose a way to install' },
    { id: 'setup', label: 'Set up everything at once' },
    { id: 'plugin', label: 'Install as a plugin' },
    { id: 'skills', label: 'Install the skills' },
@@ -16,6 +17,7 @@ const toc = [
    { id: 'prompts', label: 'Prompts that work' },
    { id: 'rules', label: 'What the skills teach' },
    { id: 'mistakes', label: 'Reporting rules to give the agent' },
+   { id: 'next', label: 'Next steps' },
 ];
 ---
 
@@ -40,13 +42,31 @@ const toc = [
    </section>
 
    <section>
+      <h2 id="choose">Choose a way to install</h2>
+      <p>
+         The next four sections are three ways to install the same things. Use one, then
+         go to <a href="#first">make the first request</a>.
+      </p>
+      <dl class="defs defs--wide">
+         <dt>You want to be asked what to install</dt>
+         <dd><a href="#setup"><code>npx a11ied setup</code></a> installs the CLI, the skills, and the MCP server for the agents it finds. If you ran it in the quickstart and accepted the agent step, you are done.</dd>
+         <dt>Your agent installs plugins</dt>
+         <dd>Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, and Antigravity each <a href="#plugin">install a11ied as a plugin</a> with one or two commands.</dd>
+         <dt>Another agent, such as Cursor, or you want one part only</dt>
+         <dd><a href="#skills">Install the skills</a>, then <a href="#connect">install the CLI or connect the MCP server</a>.</dd>
+      </dl>
+   </section>
+
+   <section>
       <h2 id="setup">Set up everything at once</h2>
       <pre><code>npx a11ied setup</code></pre>
       <p>
          Setup offers to install <code>a1</code> globally, then finds the coding agents on
          your machine. Check the skills, the MCP server, or both, and the agents that get
-         them. They are installed for every project. Restart the agent so it loads them.
-         The sections below do the same steps one at a time.
+         them. They are installed for every project. Last, it offers to set up VoiceOver on
+         macOS or NVDA on Windows, which changes system settings. The simulated screen
+         reader needs no setup. Restart the agent so it loads the skills and the MCP server.
+         The sections below do the agent steps one at a time.
       </p>
    </section>
 
@@ -170,6 +190,14 @@ copilot plugin install a11ied@a11ied</code></pre>
          Tell the agent to stop the session. A VoiceOver or NVDA session keeps control of the
          screen reader until something stops it.
       </p>
+      <p>
+         Two agents that work at the same time share one session by default, and a session
+         one of them starts replaces the other's. Give each agent its own session by setting
+         <a href="/reference/cli#environment"><code>A11IED_STATE_DIR</code></a> to a
+         different folder in each agent's environment. An
+         <a href="/guides/audit">audit</a> does this for its workers: each work packet
+         tells the worker which folder to set.
+      </p>
    </section>
 
    <section>
@@ -219,5 +247,17 @@ copilot plugin install a11ied@a11ied</code></pre>
          <a href="/llms.txt"><code>llms.txt</code></a> lists every page, and
          <a href="/llms-full.txt"><code>llms-full.txt</code></a> has all of them in one file.
       </p>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/guides/audit">Audit a site with AI agents</a></dt>
+         <dd>Have the agent test every page of a site against WCAG and write a report.</dd>
+         <dt><a href="/guides/demo#agent">Practice on a broken page</a></dt>
+         <dd>A prompt that sends the agent through a page with ten known problems.</dd>
+         <dt><a href="/reference/mcp">MCP reference</a></dt>
+         <dd>Every tool, its arguments, and what it returns.</dd>
+      </dl>
    </section>
 </DocShell>

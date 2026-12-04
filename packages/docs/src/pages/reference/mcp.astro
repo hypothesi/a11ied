@@ -71,8 +71,8 @@ const toc = [
          <code>sr_session</code> to start, <code>sr_action</code> with
          <code>read-all</code>, then <code>sr_transcript</code>. For <code>a1 sr batch</code>,
          call <code>sr_action</code> once per step. <code>a1 sr tail</code>,
-         <code>a1 setup</code>, and <code>a1 audit dashboard</code> run until stopped or
-         change the machine, so they stay in the terminal.
+         <code>a1 setup</code>, <code>a1 update</code>, and <code>a1 audit dashboard</code>
+         run until stopped or change the machine, so they stay in the terminal.
       </p>
       <p>
          Tools that take <code>version</code> default to WCAG <code>2.2</code>. The other value
@@ -97,7 +97,7 @@ const toc = [
          <dd><code>url</code> and <code>out</code> are required. Also <code>viewport</code>, <code>zoom</code>, <code>textSpacing</code>, <code>click</code>, <code>press</code>, <code>hover</code>, <code>selector</code>, <code>fullPage</code>, <code>waitFor</code>, <code>storageStatePath</code>, <code>timeoutMs</code>.</dd>
       </dl>
       <p>
-         <code>check</code> and <code>run_axe</code> return <code>verdict</code> and
+         <code>check</code> and <code>run_axe</code> return <code>result.verdict</code> and
          <code>exitCode</code>: 4 when a violation at or above <code>failOn</code> is not in
          <code>baseline</code>, otherwise 0. <code>baseline</code> is
          <code>&#123; acceptedFindings: [...] &#125;</code>, the content of a CLI baseline file.
@@ -127,7 +127,7 @@ const toc = [
          <dt><code>pattern_find</code></dt>
          <dd>One of <code>role</code> or <code>attribute</code>.</dd>
          <dt><code>pattern_check</code></dt>
-         <dd><code>pattern</code> and <code>selector</code>, required, plus <code>target</code> or <code>html</code>. <code>click</code> opens the widget first. <code>setup</code> and <code>table</code> reach a later state. Returns <code>exitCode</code> 4 for a documented key that did nothing or a missing attribute.</dd>
+         <dd><code>pattern</code> and <code>selector</code>, required, plus <code>target</code> or <code>html</code>. <code>click</code> opens the widget first. <code>setup</code> and <code>table</code> reach a later state. Returns <code>exitCode</code> 4 for a documented key that did nothing or an attribute that refers to an id the page does not have. A documented attribute the widget never sets is listed in <code>applicabilityHints</code>, not failed.</dd>
          <dt><code>pattern_record</code></dt>
          <dd><code>pattern</code>, <code>row</code>, <code>selector</code>, and <code>outcome</code>, required. <code>outcome</code> is <code>passed</code>, <code>failed</code>, <code>cantTell</code>, or <code>inapplicable</code>. Give the reason in <code>note</code>.</dd>
          <dt><code>pattern_pending</code></dt>
@@ -142,7 +142,7 @@ const toc = [
          <dt><code>action</code></dt>
          <dd>Required: <code>start</code>, <code>open</code>, <code>stop</code>, or <code>status</code>.</dd>
          <dt><code>target</code></dt>
-         <dd>On <code>start</code>: <code>voiceover</code>, <code>nvda</code>, or <code>virtual</code>.</dd>
+         <dd>On <code>start</code>: <code>voiceover</code>, <code>nvda</code>, or <code>virtual</code>. Without it, the session uses VoiceOver on macOS or NVDA on Windows when that screen reader is set up, and <code>virtual</code> otherwise.</dd>
          <dt><code>allowVirtual</code></dt>
          <dd>On <code>start</code>: must be <code>true</code> to use <code>virtual</code> on a machine where VoiceOver or NVDA is the default. It makes the agent state that it accepts a simulation.</dd>
          <dt><code>url</code></dt>
@@ -167,6 +167,13 @@ const toc = [
          <code>title</code>, <code>transcript</code>. <code>next</code> and
          <code>previous</code> take <code>&#123; kind, level?, times? &#125;</code> to jump by
          heading, link, and so on.
+      </p>
+      <p>
+         The tool also accepts the action names in its own description:
+         <code>navigate</code> runs <code>goto</code>, <code>act</code> and
+         <code>click</code> run <code>activate</code>, <code>stopInteracting</code> runs
+         <code>stop-interacting</code>, and <code>takeSnapshot</code> runs
+         <code>screenshot</code>.
       </p>
       <dl class="defs">
          <dt><code>press</code></dt>
@@ -197,8 +204,9 @@ const toc = [
       <p>
          Every response has <code>state</code>, with the announcement, the current element,
          and the transcript so far. A VoiceOver session adds <code>axFocusedElement</code>,
-         the element that has keyboard focus. <code>goto</code>, <code>find</code>, and
-         <code>wait</code> add <code>exitCode</code>: 4 when nothing matched.
+         the element that has keyboard focus. Every response also has
+         <code>exitCode</code>: 4 when <code>goto</code>, <code>find</code>, or
+         <code>wait</code> matched nothing, otherwise 0.
       </p>
       <h3>sr_expect, sr_transcript, sr_list</h3>
       <dl class="defs">
@@ -235,9 +243,9 @@ const toc = [
          <dt><code>audit_limitation</code></dt>
          <dd>Record something the whole audit could not test.</dd>
          <dt><code>audit_status</code>, <code>audit_signals</code></dt>
-         <dd>Progress, and the scan's measurements for a page.</dd>
+         <dd>Progress, and the scan's measurements for a page. <code>units: true</code> lists every unit, and <code>log: true</code> returns the activity log, as <code>a1 audit log</code> does.</dd>
          <dt><code>audit_findings</code>, <code>audit_finding</code></dt>
-         <dd>List findings, and dismiss, merge, or rewrite one.</dd>
+         <dd>List findings, or show one with its occurrences when <code>finding</code> is given. Dismiss, merge, or rewrite one.</dd>
          <dt><code>audit_report</code></dt>
          <dd>Write the report files.</dd>
       </dl>
@@ -274,14 +282,16 @@ const toc = [
       <dl class="defs">
          <dt>Lookup tools, <code>pattern_show</code>, <code>pattern_find</code></dt>
          <dd>Read files in the package. Nothing else.</dd>
-         <dt>Page tools, <code>pattern_check</code>, <code>audit_scan</code></dt>
-         <dd>Open the page in a headless browser. <code>pattern_check</code> presses keys in it. <code>capture</code> writes an image file.</dd>
+         <dt>Page tools, <code>pattern_check</code>, <code>audit_discover</code>, <code>audit_scan</code></dt>
+         <dd>Open the page in a headless browser. <code>pattern_check</code> presses keys in it. <code>capture</code> writes an image file. <code>audit_submit</code> also opens the page when a finding has a <code>screenshot</code> spec.</dd>
          <dt><code>sr_*</code> with <code>virtual</code></dt>
          <dd>Run a headless browser until the session stops.</dd>
          <dt><code>sr_*</code> with <code>voiceover</code> or <code>nvda</code></dt>
          <dd>Take control of the screen reader and a browser window on this machine, until <code>sr_session</code> is called with <code>stop</code>.</dd>
          <dt><code>audit_*</code>, <code>pattern_record</code></dt>
          <dd>Write to the <code>.a11ied</code> folder in the working directory.</dd>
+         <dt><code>talkback</code></dt>
+         <dd>Turns TalkBack on or off and presses keys on the Android device attached over adb.</dd>
       </dl>
    </section>
 </DocShell>

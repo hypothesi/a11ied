@@ -1,0 +1,21 @@
+import { screenReader } from 'a11ied/test';
+
+describe('invite dialog', function () {
+   let sr;
+
+   this.timeout(30_000);
+
+   afterEach(async () => {
+      await sr?.stop();
+   });
+
+   it('announces its name', async () => {
+      sr = await screenReader({ url: 'PRACTICE_URLfixed/' });
+
+      await sr.goTo({ role: 'button', name: 'Invite member' });
+      await sr.checkpoint('opened');
+      await sr.activate();
+      await sr.expectSpoken('dialog, Invite member', { since: 'opened' });
+      await sr.expectCursorOn({ role: 'textbox', name: 'Email address' });
+   });
+});

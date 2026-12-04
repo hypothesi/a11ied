@@ -10,6 +10,7 @@ import next from '../../samples/sr-next.txt?raw';
 import readFull from '../../samples/sr-read-full.txt?raw';
 import start from '../../samples/sr-start.txt?raw';
 import transcriptDialog from '../../samples/sr-transcript-dialog.txt?raw';
+import doctorReader from '../../samples/doctor-reader.txt?raw';
 import walkFixed from '../../samples/sr-walk-fixed.txt?raw';
 
 const practiceURL = getPracticeURL(Astro);
@@ -32,9 +33,11 @@ const toc = [
    { id: 'transcript', label: 'Save the transcript' },
    { id: 'batch', label: 'Run steps from a file' },
    { id: 'commands', label: 'Screen reader commands' },
+   { id: 'setup', label: 'Set up VoiceOver or NVDA' },
    { id: 'native', label: 'VoiceOver and NVDA' },
    { id: 'stop', label: 'Stop the session' },
    { id: 'browser-support', label: 'Readers and browsers' },
+   { id: 'next', label: 'Next steps' },
 ];
 ---
 
@@ -67,7 +70,8 @@ const toc = [
       <p class="note">
          Without <code>--sr</code>, <code>sr start</code> uses VoiceOver or NVDA when the
          machine is set up for it, and the simulated screen reader otherwise. Pass
-         <code>--sr</code> every time so you know which one you get.
+         <code>--sr</code> every time so you know which one you get. See
+         <a href="/screen-readers#default">which screen reader runs by default</a>.
       </p>
       <p>
          See <a href="/screen-readers">screen readers</a> for how the three differ and when to
@@ -144,7 +148,7 @@ a1 sr find "Marcus"</code></pre>
          <dt><code>sr title</code></dt>
          <dd>Print the page title. On VoiceOver and NVDA this is the window title the screen reader reports.</dd>
          <dt><code>sr table &lt;move&gt;</code></dt>
-         <dd>Inside a table, move with <code>next-cell</code>, <code>previous-cell</code>, <code>next-row</code>, <code>previous-row</code>, <code>next-column</code>, or <code>previous-column</code>. <code>row-header</code> and <code>column-header</code> print the headers of the current cell on the simulated screen reader. VoiceOver has no row-header command, and NVDA speaks headers as the cursor enters a cell, so those moves exit 2 there.</dd>
+         <dd>Inside a table, move with <code>next-cell</code>, <code>previous-cell</code>, <code>next-row</code>, <code>previous-row</code>, <code>next-column</code>, or <code>previous-column</code>. <code>row-header</code> and <code>column-header</code> print the headers of the current cell on the simulated screen reader. VoiceOver reads the column header and has no row-header command. NVDA has neither command, because it speaks headers as the cursor enters a cell. A move a screen reader does not have exits 2.</dd>
          <dt><code>sr open &lt;url&gt;</code></dt>
          <dd>Load another page in the same session.</dd>
       </dl>
@@ -243,7 +247,10 @@ a1 sr expect dialog --since opened</code></pre>
       </dl>
       <p>
          <code>a1 sr tail</code> prints announcements as they happen, like
-         <code>tail -f</code>. Run it in a second terminal while you work in the first.
+         <code>tail -f</code>. Run it in a second terminal while you work in the first. It
+         is useful with VoiceOver or NVDA when you operate the page by hand: start the
+         session with <code>a1 sr start</code>, use the keyboard as a user would, and read
+         what was announced as text in the second terminal.
       </p>
    </section>
 
@@ -257,8 +264,22 @@ a1 sr expect dialog --since opened</code></pre>
       <pre><code>{batchInput}</code></pre>
       <pre data-label="OUTPUT"><code>{batch.trimEnd()}</code></pre>
       <p>
-         Each line is the JSON the MCP <code>sr_action</code> tool takes, or an
-         <code>expect</code>. Lines that start with <code>#</code> are comments.
+         Each line is a JSON object with an <code>action</code> and a <code>payload</code>.
+         The action is the name of an <code>a1 sr</code> subcommand, such as
+         <code>next</code>, <code>goto</code>, <code>press</code>, <code>type</code>,
+         <code>checkpoint</code>, <code>wait</code>, or <code>expect</code>, and the payload
+         has that command's arguments. Lines that start with <code>#</code> are comments.
+      </p>
+      <pre data-label="steps.jsonl"><code>{`{"action":"next","payload":{"kind":"heading"}}
+{"action":"press","payload":{"keys":["Tab","Tab"]}}
+{"action":"type","payload":{"text":"test@example.com"}}
+{"action":"checkpoint","payload":{"label":"submitted"}}
+{"action":"wait","payload":{"for":"/saved/i","timeoutMs":3000}}
+{"action":"expect","payload":{"match":"Profile saved","since":"submitted"}}
+{"action":"expect","payload":{"match":"error","not":true}}`}</code></pre>
+      <p>
+         These are the same objects the MCP <code>sr_action</code> tool takes. The
+         <a href="/reference/mcp#sr">MCP reference</a> lists every action and its payload.
       </p>
    </section>
 
@@ -285,6 +306,52 @@ a1 sr press "VO+ArrowRight"</code></pre>
       <p>
          The simulated screen reader takes the portable commands only: the ones that also
          exist as an <code>a1 sr</code> subcommand, such as <code>next-heading</code>.
+      </p>
+   </section>
+
+   <section>
+      <h2 id="setup">Set up VoiceOver or NVDA</h2>
+      <p>
+         Everything above works with the simulated screen reader and no setup. A real
+         screen reader needs one setup run per machine. On Linux there is none to set up.
+      </p>
+      <pre><code>a1 setup</code></pre>
+      <p>
+         Setup asks before each step. You can decline the global install and the agent step
+         if you have done them. The last question is
+         "Set up the real screen reader on this machine? It changes system settings."
+         Answer yes. What happens next depends on the operating system.
+      </p>
+      <dl class="defs defs--wide">
+         <dt>macOS</dt>
+         <dd>Two steps. "Grant VoiceOver automation permissions" turns on VoiceOver's setting that lets scripts control it, and stops VoiceOver's welcome dialog from opening at the start of a session. It starts VoiceOver once to create its preferences. "Install the Guidepup VoiceOver preferences bundle" adds the VoiceOver preferences that automation uses.</dd>
+         <dt>Windows</dt>
+         <dd>One step, "Install the Guidepup NVDA build". It downloads a copy of NVDA that a1 uses for automation.</dd>
+      </dl>
+      <p>
+         <a href="https://www.guidepup.dev/">Guidepup</a> is the open-source library a1 uses
+         to drive both screen readers, and these steps are its setup. When they finish,
+         setup runs the readiness check. Run it yourself at any time:
+      </p>
+      <pre><code>a1 doctor --task reader</code></pre>
+      <pre data-label="OUTPUT"><code>{doctorReader.trimEnd()}</code></pre>
+      <p>
+         This is a Mac that is ready. Each line under the target is one thing setup
+         configured. A line with a cross (✗) says what is missing, and
+         <strong>Action items</strong> at the end of the report gives the command that
+         fixes it.
+      </p>
+      <dl class="defs defs--wide">
+         <dt>"AppleScript control confirmed by macOS" fails after setup</dt>
+         <dd>Open VoiceOver Utility and turn on "Allow VoiceOver to be controlled with AppleScript", then run the check again. Guidepup's <a href="https://www.guidepup.dev/docs/guides/manual-voiceover-setup">manual VoiceOver setup</a> shows where the setting is.</dd>
+         <dt>"VoiceOver local preferences writable" fails</dt>
+         <dd>Give the terminal or editor you run <code>a1</code> from Full Disk Access, in System Settings, Privacy &amp; Security, Full Disk Access.</dd>
+         <dt>One step failed and you want to run only the other</dt>
+         <dd><code>a1 setup --skip-setup</code> runs only the install step, and <code>a1 setup --skip-install</code> runs only the permission step.</dd>
+      </dl>
+      <p>
+         To record the screen during a session, the app you run <code>a1</code> from also
+         needs permission. See <a href="/guides/recording">record a screen reader session</a>.
       </p>
    </section>
 
@@ -319,7 +386,8 @@ a1 sr start --sr voiceover --app Calendar</code></pre>
       </p>
       <p>
          On VoiceOver, <code>a1 sr screenshot &lt;path&gt;</code> saves a picture of the
-         element under the cursor.
+         element under the cursor. Attach it to a bug report next to the transcript line, so
+         a developer can see which element the announcement belongs to.
       </p>
    </section>
 
@@ -367,5 +435,19 @@ a1 sr start --sr voiceover --app Calendar</code></pre>
          is installed. It does not show that a site works with a screen reader in that
          browser. Test the build you care about and keep the transcript.
       </p>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/guides/recording">Record a screen reader session</a></dt>
+         <dd>Save a video and transcript of a VoiceOver or NVDA session.</dd>
+         <dt><a href="/guides/vitest">Test with Vitest</a></dt>
+         <dd>Write the checks on this page as tests.</dd>
+         <dt><a href="/guides/scripting">Script the CLI</a></dt>
+         <dd>Use <code>a1 sr</code> output and exit codes in a shell script.</dd>
+         <dt><a href="/reference/cli#sr"><code>a1 sr</code> reference</a></dt>
+         <dd>Every subcommand and option.</dd>
+      </dl>
    </section>
 </DocShell>

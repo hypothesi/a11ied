@@ -21,6 +21,7 @@ const toc = [
    { id: 'status', label: 'Check that a confirmation is announced' },
    { id: 'agent', label: 'Give the same tests to an AI agent' },
    { id: 'fixes', label: 'How each problem is fixed' },
+   { id: 'next', label: 'Next steps' },
 ];
 ---
 
@@ -65,8 +66,8 @@ const toc = [
          <li>The three avatar images have no <code>alt</code> attribute.</li>
          <li>The three remove buttons contain an icon and no text.</li>
          <li>
-            The three last-active dates and the Pending status are gray on white at about
-            2.3:1. The requirement is 4.5:1.
+            The three last-active dates and the Pending status are light gray, at about
+            2.3:1 and 2.2:1. The requirement is 4.5:1.
          </li>
       </ol>
       <p>
@@ -109,7 +110,7 @@ const toc = [
       </p>
       <pre><code>a1 tree '{practiceURL}#invite' --role dialog
 a1 tree '{fixedURL}#invite' --role dialog</code></pre>
-      <pre data-label="OUTPUT"><code>{'- dialog\n\n- dialog "Invite member"'}</code></pre>
+      <pre data-label="OUTPUT"><code>{'Accessibility tree\n- dialog\n\nAccessibility tree\n- dialog "Invite member"'}</code></pre>
    </section>
 
    <section>
@@ -125,6 +126,17 @@ a1 tree '{fixedURL}#invite' --role dialog</code></pre>
       </p>
       <pre><code>a1 sr start --sr virtual {practiceURL}
 a1 sr press Tab --phrase</code></pre>
+      <p>
+         For the fixed page's column, run both lines again with
+         <code>{fixedURL}</code>. Starting a session on another address replaces the
+         session you had.
+      </p>
+      <p class="note">
+         The <code>a1 sr</code> commands from here to the end of the page use the session
+         you just started. If it has ended, start it again before you go on. With no
+         session, <code>sr press</code> starts one by itself, and on a Mac that is set up
+         for VoiceOver it starts VoiceOver.
+      </p>
       <div class="table-wrap">
          <table>
             <thead>
@@ -160,7 +172,10 @@ a1 sr press Tab --phrase</code></pre>
 
    <section>
       <h2 id="dialog">Open the dialog with a screen reader</h2>
-      <p>Move to the Invite member button, press it, and read where the cursor is.</p>
+      <p>
+         In the same session, move to the Invite member button, press it, and read where
+         the cursor is.
+      </p>
       <pre><code>a1 sr goto --role button --name "Invite member"
 a1 sr activate
 a1 sr read --phrase</code></pre>
@@ -199,16 +214,20 @@ a1 sr read --phrase</code></pre>
          <code>axeVerdict: "pass"</code>.
       </p>
       <p>
-         Press Tab four times on the broken page and the screen reader announces
-         <code>searchbox, placeholder Filter members</code>: a field with a hint and no name. The hint disappears when the user types. The fix is
-         a visible <code>&lt;label&gt;</code>.
+         You have already heard this field. It is press 4 in the
+         <a href="#keyboard">Tab table</a>: on the broken page the screen reader announces
+         <code>searchbox, placeholder Filter members</code>, a field with a hint and no
+         name. The hint disappears when the user types. On the fixed page the same press
+         announces <code>searchbox, Filter members, placeholder Filter members</code>. The
+         fix is a visible <code>&lt;label&gt;</code>.
       </p>
    </section>
 
    <section>
       <h2 id="status">Check that a confirmation is announced</h2>
       <p>
-         With the dialog open, fill in the form and send it. The checkpoint marks the
+         Continue in the same session, with the dialog still open from
+         <a href="#dialog">the dialog section</a>. Fill in the form and send it. The checkpoint marks the
          transcript so that <code>sr expect</code> reads only what came after it. The first
          line moves to the email field. The broken page needs it, because focus is not in the
          dialog.
@@ -294,5 +313,19 @@ a1 sr expect "Invitation sent" --since invite</code></pre>
          <code>a1 tree</code> for names and roles, then <code>a1 sr</code> for what neither
          can report.
       </p>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/guides/screen-reader">Test with a screen reader</a></dt>
+         <dd>Every <code>a1 sr</code> command used here, in detail.</dd>
+         <dt><a href="/guides/visual-checks">Check zoom, reflow, and focus</a></dt>
+         <dd>See the contrast, focus, and layout problems in screenshots.</dd>
+         <dt><a href="/guides/patterns">Check a widget against its ARIA pattern</a></dt>
+         <dd>Test this page's dialog against the keys a dialog should support.</dd>
+         <dt><a href="/guides/vitest">Test with Vitest</a></dt>
+         <dd>Turn the dialog and confirmation checks into tests.</dd>
+      </dl>
    </section>
 </DocShell>

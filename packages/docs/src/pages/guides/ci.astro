@@ -10,6 +10,7 @@ const toc = [
    { id: 'baseline', label: 'Start on a site with existing problems' },
    { id: 'sr', label: 'Check an announcement' },
    { id: 'tests', label: 'Run a test suite' },
+   { id: 'next', label: 'Next steps' },
 ];
 ---
 
@@ -22,16 +23,20 @@ const toc = [
    <section>
       <h2 id="needs">What a runner needs</h2>
       <dl class="defs">
+         <dt>a11ied in the project</dt>
+         <dd>Add it as a development dependency, so that <code>npm ci</code> installs it and <code>npx a1</code> runs your project's copy. In a project without it, <code>npx a1</code> downloads an unrelated npm package that is also named <code>a1</code>. The package needs Node.js 24 or later.</dd>
          <dt>A browser</dt>
          <dd>Scans and the simulated screen reader run in Chrome, Edge, Brave, or Chromium. An image without one needs <code>npx playwright install chromium</code>.</dd>
          <dt><code>--sr virtual</code></dt>
-         <dd>VoiceOver and NVDA do not run unattended. Pass <code>--sr virtual</code> to <code>sr start</code> and <code>sr walk</code>, or a macOS runner may try to start VoiceOver.</dd>
+         <dd>VoiceOver and NVDA do not run unattended. Pass <code>--sr virtual</code> to <code>sr start</code> and <code>sr walk</code>, or a macOS runner may try to start VoiceOver. See <a href="/screen-readers#default">which screen reader runs by default</a>.</dd>
          <dt>A running app</dt>
-         <dd>Start your server before the checks, or test files directly with a path.</dd>
+         <dd>Start your server and wait until it answers before the checks, or test files directly with a path. A scan of a server that is not listening yet exits 3.</dd>
       </dl>
+      <pre><code>npm install --save-dev a11ied</code></pre>
       <p>
-         <code>a1 wcag</code>, <code>a1 pattern</code>, and <code>a1 search</code> read data
-         that ships in the package. They need no browser and no network.
+         <code>a1 wcag</code>, <code>a1 search</code>, and the <code>a1 pattern</code>
+         lookups read data that ships in the package. They need no browser and no network.
+         <code>a1 pattern check</code> loads a page, so it needs a browser.
       </p>
    </section>
 
@@ -39,6 +44,8 @@ const toc = [
       <h2 id="workflow">A GitHub Actions job</h2>
       <pre data-label=".github/workflows/accessibility.yml"><code>{workflow.trimEnd()}</code></pre>
       <dl class="defs defs--wide">
+         <dt><code>curl --retry 30 --retry-connrefused ...</code></dt>
+         <dd>Requests the app once a second, for up to 30 seconds, until it answers. Without this step the first scan can run before the server is listening.</dd>
          <dt><code>a1 doctor --strict</code></dt>
          <dd>Exits 3 when something is missing and prints the command that fixes it. Run it first, so a missing browser fails here with a clear message.</dd>
          <dt><code>a1 axe ... --fail-on serious</code></dt>
@@ -64,10 +71,16 @@ const toc = [
    <section>
       <h2 id="baseline">Start on a site with existing problems</h2>
       <p>
-         Commit a <a href="/guides/scripting#baseline">baseline</a> of the current
-         violations. CI then fails only on a new one, and you fix the old ones over time.
+         A <a href="/guides/scripting#baseline">baseline</a> is a file of the violations
+         the page has today. Write it once on your machine and commit it.
       </p>
-      <pre><code>a1 axe http://localhost:3000/checkout --level AA --baseline a11y-baseline.json</code></pre>
+      <pre><code>a1 axe http://localhost:3000/checkout --level AA --baseline a11y-baseline.json --update-baseline
+git add a11y-baseline.json</code></pre>
+      <p>
+         In the workflow, run the same scan without <code>--update-baseline</code>. CI then
+         fails only on a new violation, and you fix the old ones over time.
+      </p>
+      <pre><code>npx a1 axe http://localhost:3000/checkout --level AA --baseline a11y-baseline.json</code></pre>
    </section>
 
    <section>
@@ -90,5 +103,17 @@ a1 sr stop</code></pre>
          <a href="/guides/testing"><code>a11ied/test</code></a>. They run in the same
          <code>npm test</code> step as the rest of your suite and need the same browser.
       </p>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/guides/scripting">Script the CLI</a></dt>
+         <dd>Read results as JSON, and write SARIF or EARL report files.</dd>
+         <dt><a href="/guides/vitest">Test with Vitest</a></dt>
+         <dd>Write the screen reader checks as tests.</dd>
+         <dt><a href="/guides/troubleshooting">Troubleshooting</a></dt>
+         <dd>What each error and exit code means.</dd>
+      </dl>
    </section>
 </DocShell>

@@ -13,8 +13,10 @@ const toc = [
    { id: 'fix', label: 'Find the fix' },
    { id: 'impact', label: 'Decide what to fix first' },
    { id: 'verify', label: 'Confirm the fix' },
+   { id: 'state', label: 'Scan the state or the part you need' },
    { id: 'unmapped', label: 'Rules with no criterion' },
    { id: 'act', label: 'How the scan is tested' },
+   { id: 'next', label: 'Next steps' },
 ];
 ---
 
@@ -89,8 +91,8 @@ const toc = [
    <section>
       <h2 id="impact">Decide what to fix first</h2>
       <p>
-         Impact comes from axe. Each rule has one fixed impact. It describes how bad that
-         kind of failure is, not how many people meet it on your page.
+         axe sets the impact for each rule. It describes how bad that kind
+         of failure is, not how many people meet it on your page.
       </p>
       <dl class="defs">
          <dt><code>critical</code></dt>
@@ -124,6 +126,45 @@ a1 sr stop</code></pre>
    </section>
 
    <section>
+      <h2 id="state">Scan the state or the part you need</h2>
+      <p>
+         A scan tests the page as it is when the command runs. These <code>a1 axe</code>
+         options change what it tests. Of these, <code>a1 check</code> takes
+         <code>--click</code>, <code>--wait-for</code>, and <code>--html</code>.
+      </p>
+      <dl class="defs defs--wide">
+         <dt>Content that appears after a click</dt>
+         <dd><code>--click &lt;selector&gt;</code> clicks one element after the page loads, such as the button that opens a dialog.</dd>
+         <dt>Content that loads late</dt>
+         <dd><code>--wait-for &lt;css&gt;</code> waits until an element is on the page.</dd>
+         <dt>One component</dt>
+         <dd><code>--selector &lt;css&gt;</code> scans only the matching elements, and <code>--exclude &lt;css&gt;</code> leaves some out, such as a third-party widget you cannot change.</dd>
+         <dt>A narrow screen</dt>
+         <dd><code>--viewport 375x800</code> sets the browser window size.</dd>
+         <dt>A page behind a sign-in</dt>
+         <dd><code>--cookie 'name=value'</code> and <code>--header 'Name: value'</code> send what your server expects. <code>a1 check</code> also takes <code>--storage-state &lt;file&gt;</code>, a saved Playwright sign-in state.</dd>
+         <dt>Markup with no server</dt>
+         <dd>Pass a file path, or <code>--html '&lt;button&gt;&lt;/button&gt;'</code>. See <a href="/guides/scripting#stdin">test HTML without a server</a>.</dd>
+      </dl>
+      <p>
+         On the practice page, the dialog is not on the page until the
+         <strong>Invite member</strong> button is clicked. This scan clicks it first, then
+         runs one rule.
+      </p>
+      <pre><code>a1 axe {practiceURL} --click '[data-open-invite]' --rule aria-dialog-name</code></pre>
+      <p>
+         It reports one failing element, <code>.modal</code>: the dialog has no accessible
+         name. Without <code>--click</code> the same command reports nothing, because the
+         dialog is not there to test.
+      </p>
+      <p>
+         To scan several pages in one run, list them. Each page gets its own report, and
+         the command exits 4 when any page has a violation.
+      </p>
+      <pre><code>a1 axe {practiceURL} {practiceURL}fixed/ --rule button-name</code></pre>
+   </section>
+
+   <section>
       <h2 id="unmapped">Rules with no criterion</h2>
       <pre><code>a1 wcag rule heading-order</code></pre>
       <pre data-label="OUTPUT"><code>{ruleHeadingOrder.trimEnd()}</code></pre>
@@ -145,5 +186,17 @@ a1 sr stop</code></pre>
          <a href="/act/a11ied-earl-report.json">EARL report</a>, the format the W3C reads to
          list ACT implementations.
       </p>
+   </section>
+
+   <section>
+      <h2 id="next">Next steps</h2>
+      <dl class="defs">
+         <dt><a href="/guides/screen-reader">Test with a screen reader</a></dt>
+         <dd>Find the problems no scan rule reports.</dd>
+         <dt><a href="/guides/visual-checks">Check zoom, reflow, and focus</a></dt>
+         <dd>Test the visual criteria a scan cannot decide.</dd>
+         <dt><a href="/guides/ci">Run in CI</a></dt>
+         <dd>Fail a build on a new violation.</dd>
+      </dl>
    </section>
 </DocShell>
