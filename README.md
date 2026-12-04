@@ -2,8 +2,8 @@
 
 `a11ied` is a CLI-first accessibility toolkit. The [docs site](https://hypothesi.github.io/a11ied/) has the guides and reference, starting with the [quickstart](https://hypothesi.github.io/a11ied/quickstart/). It does three jobs:
 
-- **Look things up**: [WCAG criteria, techniques](https://hypothesi.github.io/a11ied/reference/wcag-data/), [test methods](https://hypothesi.github.io/a11ied/test-methods/), and ARIA patterns, pinned from the W3C sources.
-- **Check while you build**: [axe scans](https://hypothesi.github.io/a11ied/guides/violations/), the accessibility tree, screenshots at a viewport or focus stop, [real screen reader sessions](https://hypothesi.github.io/a11ied/guides/screen-reader/) with VoiceOver and NVDA through Guidepup, and TalkBack on Android over adb.
+- **Look things up**: [WCAG criteria, techniques](https://hypothesi.github.io/a11ied/reference/wcag-data/), [test methods](https://hypothesi.github.io/a11ied/test-methods/), and [ARIA patterns](https://hypothesi.github.io/a11ied/guides/patterns/), pinned from the W3C sources.
+- **Check while you build**: [axe scans](https://hypothesi.github.io/a11ied/guides/violations/), the accessibility tree, [screenshots at a viewport or focus stop](https://hypothesi.github.io/a11ied/guides/visual-checks/), [real screen reader sessions](https://hypothesi.github.io/a11ied/guides/screen-reader/) with VoiceOver and NVDA through Guidepup, and [TalkBack on Android](https://hypothesi.github.io/a11ied/guides/mobile/) over adb.
 - **Audit**: run an [agent-driven WCAG audit](https://hypothesi.github.io/a11ied/guides/audit/) of a site, page, feature, or mobile app, with durable progress, parallel workers, a live dashboard, and a client-ready report.
 
 ## try it in the browser
@@ -41,7 +41,7 @@ a1 check http://localhost:3000  # scan one page while you build
 a1 help-all
 ```
 
-The [CLI reference](https://hypothesi.github.io/a11ied/reference/cli/) describes every command. [Set up VoiceOver or NVDA](https://hypothesi.github.io/a11ied/screen-readers/#setup) explains what `a1 setup` and `a1 doctor` do on each platform.
+The [CLI reference](https://hypothesi.github.io/a11ied/reference/cli/) describes every command. [Set up VoiceOver or NVDA](https://hypothesi.github.io/a11ied/guides/screen-reader/#setup) explains what `a1 setup` and `a1 doctor` do on each platform.
 
 ## audit a site, page, or app
 

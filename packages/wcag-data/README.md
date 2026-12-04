@@ -9,9 +9,9 @@ This package is responsible for:
 - keeping raw upstream sync inputs under `data/raw/`
 - keeping committed generated artifacts under `data/generated/`
 - emitting a committed `generated-provenance.json` manifest for the normalized outputs
-- exposing the shared package paths that later sync and engine code will use
+- exporting the functions that sync, normalize, and validate that data, and `getWcagDataDirectories()`, which returns the paths of those folders
 
-Current scaffold commands:
+Commands:
 
 ```sh
 npm run sync --workspace @a11ied/wcag-data
@@ -26,7 +26,7 @@ npm run standards
 
 ## update workflow
 
-Use this package from the repo root. The boring path is the right path:
+Run these from the repo root, in this order:
 
 ```sh
 npm run wcag:sync
@@ -45,16 +45,16 @@ npm run standards
 What to review after a sync:
 
 - `mobile-guidance.json` should keep an entry for every criterion WCAG2Mobile covers; entries move from `placeholder` to `guidance` as the task force writes them, never back
-- `apg-patterns.json` should keep 28 patterns and 68 examples, and 8 of those examples have no tables because the APG documents the landmarks with prose alone
-- raw inputs should change only under `packages/wcag-data/data/raw/`
+- `apg-patterns.json` should keep 30 patterns (28 of them have examples) and 68 examples, and 8 of those examples have no tables because the APG documents the landmarks with prose alone
+- raw inputs, which Git ignores, should appear only under `packages/wcag-data/data/raw/`
 - committed normalized artifacts should change only under `packages/wcag-data/data/generated/`
 - `generated-provenance.json` should point back to the approved WCAG, ACT, Quickref, APG, and `axe-core` sources
 - regression fixtures and tests should still agree on representative criteria like `1.3.1`, `2.4.3`, `3.3.8`, and `4.1.3`
 
 ## notes
 
-- Raw synced inputs are committed under `packages/wcag-data/data/raw/` and should only change when re-running the data sync scripts.
-- Generated artifacts are intentionally not ignored, because later normalization output and provenance manifests are meant to be committed.
+- Raw synced inputs go under `packages/wcag-data/data/raw/`. Git ignores them, so they exist only after you run `npm run wcag:sync`, and `npm run wcag:validate` checks the committed generated artifacts alone on a fresh checkout.
+- Git does not ignore generated artifacts. The normalized output and the provenance manifest are committed.
 - The generated layer currently emits:
    - `criteria.<version>.json`
    - `criteria-by-level.<version>.json`

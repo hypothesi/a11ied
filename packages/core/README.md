@@ -25,4 +25,6 @@ import {
 
 ## targets
 
-Resolves browser and screen reader targets automatically. Override with `resolveDefaultTarget` or `resolveDocumentTarget`.
+`resolveDefaultTarget` and `resolveAvailableDefaultTarget` pick the screen reader a session
+uses when none is given. `resolveDocumentTarget` turns a URL, a file path, `-` for standard
+input, or inline HTML into a page to load.

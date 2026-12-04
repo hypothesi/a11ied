@@ -109,7 +109,7 @@ hint, not a finding: it usually means the widget is in a different state or is a
 When you decide a row does not apply, record it, so the next run does not ask again:
 
 ```txt
-a1 pattern pending http://localhost:3000 --pattern combobox-select-only
+a1 pattern pending http://localhost:3000 --pattern combobox-select-only --selector '#fruit'
 a1 pattern record http://localhost:3000 --pattern combobox-select-only \
    --row 'combobox-key-home[5]' --selector '#fruit' \
    --outcome inapplicable --note 'this combobox filters in place and has no popup'
@@ -153,7 +153,7 @@ a1 sr stop
 - `sr elements <kind>` lists every heading, link, landmark, or control of one kind, the rotor view.
 - `sr goto --role <role> --name <text>` moves the cursor to the first item that matches.
 - `sr next [kind]`, `sr previous [kind]`, `sr interact`, `sr activate`, `sr press <chord>`, and `sr type <text>` operate the page like a person would.
-- `sr stop` ends the session and prints its transcript. Always the last command.
+- `sr stop` ends the session. `--out <file.json|file.md>` also writes its transcript. Always the last command.
 
 `a1 sr --help` groups the subcommands into the same 6 task groups the registry uses:
 
@@ -214,7 +214,7 @@ the action requires missing permission, block that action. A diagnostic check do
 
 Stop only the session this task owns before it ends: `a1 sr stop`, or `sr_session` with `action: "stop"` over MCP. A session
 left open keeps the screen reader under automation and, for a real target, keeps controlling the machine's speech. `a1 sr
-status` shows whether one is still active. `a1 doctor` also flags a stale session under Action items.
+status` shows whether one is still active.
 
 ## MCP tool names
 

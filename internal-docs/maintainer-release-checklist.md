@@ -78,9 +78,12 @@ If a publish fails with a 404 or "not found" on `PUT`, npm did not accept the jo
 trusted publisher. Compare the package's trusted publisher with the workflow file name,
 the environment name, and `repository.url` in its `package.json`.
 
-After publishing, publish the docs from `packages/docs/dist/`, and ship
-`packages/skills/skills/a11ied/` and `packages/skills/skills/a11ied-audit/` only after the skill text
-matches the released CLI and MCP behavior. The agent plugins install those skills from
+The `deploy-docs` workflow (`.github/workflows/deploy-docs.yml`) builds `packages/docs/dist/`
+and publishes it to GitHub Pages on each push to `master` that changes `packages/docs/`, and
+after each `act-conformance` run on `master`. A release alone does not trigger it, so run it by
+hand if the docs must match the new version. Ship `packages/skills/skills/a11ied/` and
+`packages/skills/skills/a11ied-audit/` only after the skill text matches the released CLI and
+MCP behavior. The agent plugins install those skills from
 `master`: Claude Code, Codex, and Copilot CLI through `.claude-plugin/marketplace.json`, and
 Antigravity from `packages/skills`. Their pinned `version` tells the agent when to update.
 Gemini CLI installs from the newest GitHub release instead. The `publish` job attaches

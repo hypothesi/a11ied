@@ -15,10 +15,11 @@ a1 setup
 `doctor --task scan` checks browser prerequisites. `--task reader --sr voiceover`
 checks that reader; use `nvda` or `virtual` for the other targets. `--task audit`
 checks desktop assessment prerequisites. Add `--recording` only when recording is
-requested. `--strict` exits 3 when a required
-step is missing. `setup` runs the Guidepup install and OS permission steps `doctor`
-lists, then re-checks. MCP tool: `doctor` (no `--strict` equivalent, so check the
-`ready` field in its result instead). MCP accepts `task`, `target`, and `recording`.
+requested. `--strict` exits 3 when a required step is missing. `setup` runs the
+Guidepup install and OS permission steps `doctor` lists, then re-checks. It also offers
+to install `a1` globally and to add the a11ied skills and MCP server to the AI coding
+agents it finds. MCP tool: `doctor` (no `--strict` equivalent, so check the `ready`
+field in its result instead). MCP accepts `task`, `target`, and `recording`.
 
 ## WCAG lookup
 
@@ -34,6 +35,7 @@ a1 wcag rule color-contrast
 | Command                                          | MCP tool        | Arguments                                      |
 | ------------------------------------------------ | --------------- | ---------------------------------------------- |
 | `wcag <id-or-slug>` / `wcag show <id-or-slug>`   | `wcag_show`     | `criterion` (required), `version`              |
+| `wcag understanding <id-or-slug>`                | `wcag_show`     | `criterion` (required), `includeUnderstanding` |
 | `wcag criteria [--level A\|AA\|AAA] [--summary]` | `wcag_criteria` | `level`, `summary`, `version`                  |
 | `search <query> [--kind k] [--limit n]`          | `search`        | `query` (required), `kind`, `limit`, `version` |
 | `wcag rule <axe-rule-id>`                        | `wcag_rule`     | `ruleId` (required), `version`                 |
@@ -57,7 +59,7 @@ a1 pattern check http://localhost:3000 --pattern combobox-select-only --selector
 | `pattern attribute <attribute>`                                | `pattern_find`    | `attribute`                                                       |
 | `pattern check <target> --pattern --selector`                  | `pattern_check`   | `target`/`html`, `pattern`, `selector`, `click`, `table`, `setup` |
 | `pattern record <target> --pattern --row --selector --outcome` | `pattern_record`  | plus `click`, `note`, `mode`, `pointer`, `assertedBy`             |
-| `pattern pending <target> --pattern`                           | `pattern_pending` | `target`/`html`, `pattern`                                        |
+| `pattern pending <target> --pattern --selector`                | `pattern_pending` | `target`/`html`, `pattern`, `selector`, `click`                   |
 
 `pattern check` exits 4 on a key the example declares that changed nothing, and on an
 attribute pointing at an id the document does not have. Everything else it prints is an
@@ -81,7 +83,8 @@ a1 check http://localhost:3000/checkout
 | ---------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `axe <target>`   | `run_axe` | `target`/`html`, `criterion`/`level`/`ruleIds` (at most one), `selector`, `exclude`, `waitFor`, `click`, `viewport`, `headers`, `cookies`, `failOn`, `baseline`, `version` |
 | `tree <target>`  | `tree`    | `target`/`html`, `role`, `name`, `click`                                                                                                                                   |
-| `check <target>` | `check`   | `target`/`html`, `failOn`, `baseline`, `version`                                                                                                                           |
+| `check <target>` | `check`   | `target`/`html`, `level`, `failOn`, `baseline`, `storageStatePath`, `version`                                                                                              |
+| `capture <url>`  | `capture` | `url`, `out` (both required), `viewport`, `zoom`, `textSpacing`, `click`, `press`, `hover`, `selector`, `fullPage`, `waitFor`, `storageStatePath`                          |
 
 `axe` and `check` exit 4 on a violation at or above `--fail-on` (default `minor`) not
 covered by `--baseline`. The MCP tools return the matching `verdict` and `exitCode`.
@@ -159,31 +162,31 @@ a1 sr expect --since before-submit "Order placed"
 Every row below is one `sr_action` call: `{ action: "<name>", payload: {...} }`. Actions
 with no payload column take none.
 
-| Command                           | `sr_action` action | Payload                                                             |
-| --------------------------------- | ------------------ | ------------------------------------------------------------------- |
-| `sr read`                         | `read`             | none                                                                |
-| `sr title`                        | `title`            | none                                                                |
-| `sr next [kind]`                  | `next`             | `{ kind?, level?, times? }`                                         |
-| `sr previous [kind]`              | `previous`         | `{ kind?, level?, times? }`                                         |
-| `sr interact`                     | `interact`         | none                                                                |
-| `sr stop-interacting`             | `stop-interacting` | none                                                                |
-| `sr activate`                     | `activate`         | none                                                                |
-| `sr top`                          | `top`              | none                                                                |
-| `sr bottom`                       | `bottom`           | none                                                                |
-| `sr escape`                       | `escape`           | none                                                                |
-| `sr find <text>`                  | `find`             | `{ text }`                                                          |
-| `sr table <move>`                 | `table`            | `{ move }`                                                          |
-| `sr goto --role r --name n`       | `goto`             | `{ role?, name?, max? }`                                            |
-| `sr elements <kind>`              | `elements`         | `{ kind, max? }`                                                    |
-| `sr read-all`                     | `read-all`         | `{ max? }`                                                          |
-| `sr press <chord...>`             | `press`            | `{ keys }`                                                          |
-| `sr type <text>`                  | `type`             | `{ text }`                                                          |
-| `sr do <command>`                 | `perform`          | `{ command, commandSet? }`                                          |
-| `sr focus --app name`             | `focus`            | `{ appName? \| bundleId? \| processName? \| pid? \| windowTitle? }` |
-| `sr screenshot <path>`            | `screenshot`       | `{ path }`                                                          |
-| `sr wait --for text`              | `wait`             | `{ for?, since?, ms?, timeoutMs? }`                                 |
-| `sr checkpoint <label>`           | `checkpoint`       | `{ label }`                                                         |
-| `sr transcript` (raw, unfiltered) | `transcript`       | none                                                                |
+| Command                     | `sr_action` action | Payload                                                                     |
+| --------------------------- | ------------------ | --------------------------------------------------------------------------- |
+| `sr read`                   | `read`             | none                                                                        |
+| `sr title`                  | `title`            | none                                                                        |
+| `sr next [kind]`            | `next`             | `{ kind?, level?, times? }`                                                 |
+| `sr previous [kind]`        | `previous`         | `{ kind?, level?, times? }`                                                 |
+| `sr interact`               | `interact`         | none                                                                        |
+| `sr stop-interacting`       | `stop-interacting` | none                                                                        |
+| `sr activate`               | `activate`         | none                                                                        |
+| `sr top`                    | `top`              | none                                                                        |
+| `sr bottom`                 | `bottom`           | none                                                                        |
+| `sr escape`                 | `escape`           | none                                                                        |
+| `sr find <text>`            | `find`             | `{ text }`                                                                  |
+| `sr table <move>`           | `table`            | `{ move }`                                                                  |
+| `sr goto --role r --name n` | `goto`             | `{ role?, name?, max? }`                                                    |
+| `sr elements <kind>`        | `elements`         | `{ kind, max? }`                                                            |
+| `sr read-all`               | `read-all`         | `{ max? }`                                                                  |
+| `sr press <chord...>`       | `press`            | `{ keys }`                                                                  |
+| `sr type <text>`            | `type`             | `{ text }`                                                                  |
+| `sr do <command>`           | `perform`          | `{ command, commandSet? }`                                                  |
+| `sr focus --app name`       | `focus`            | `{ appName? \| bundleId? \| processName? \| pid? \| windowTitle?, match? }` |
+| `sr screenshot <path>`      | `screenshot`       | `{ path }`                                                                  |
+| `sr wait --for text`        | `wait`             | `{ for?, since?, ms?, timeoutMs? }`                                         |
+| `sr checkpoint <label>`     | `checkpoint`       | `{ label }`                                                                 |
+| `sr transcript`             | `transcript`       | `{ since?, tail?, afterIndex?, limit? }`                                    |
 
 `find`, `goto`, and `wait` return `exitCode` 4 when they did not match.
 

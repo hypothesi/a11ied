@@ -51,8 +51,9 @@ Two ways to load a fixture, and the difference matters:
 
 Copies of ARIA Authoring Practices Guide examples, used as known-good pages. A finding
 against one of these is a false positive in a11ied rather than a bug in the page, which is
-what `src/testing/apg-fixtures.test.ts` holds them to. `npm run wcag:sync` refreshes them, so
-an upstream fix arrives as a reviewable diff instead of going stale.
+what `src/testing/apg-fixtures.test.ts` holds them to. No script refreshes them: to pick up
+an upstream change, copy the example again from `w3c/aria-practices` and remove the two
+things described below.
 
 They keep the upstream directory depth, so each example's own `css/` and `js/` paths resolve
 unchanged. Two things are removed from each page's head: the stylesheet hosted on w3.org, so

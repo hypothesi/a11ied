@@ -30,9 +30,10 @@ The [agent guide](https://hypothesi.github.io/a11ied/guides/agents/#plugin) has 
 commands for Codex, GitHub Copilot CLI, Gemini CLI, and Antigravity.
 
 The plugin needs Node.js 24 or later. Scans open pages in a Chromium-based browser
-already installed on the computer, such as Chrome or Edge. Screen reader sessions need VoiceOver on macOS, NVDA on
+already installed on the computer, such as Chrome or Edge. The simulated screen reader
+needs nothing more. A real screen reader session needs VoiceOver on macOS, NVDA on
 Windows, or an Android device with TalkBack connected over adb. Run `npx a11ied setup`
-to set them up.
+to set up VoiceOver or NVDA.
 
 ## What it runs and what it sends
 
