@@ -4,7 +4,7 @@
       "a11ied": {
          "type": "stdio",
          "command": "npx",
-         "args": ["-y", "a11ied@0.4.0", "mcp"]
+         "args": ["-y", "a11ied@0.4.1", "mcp"]
       }
    }
 }
