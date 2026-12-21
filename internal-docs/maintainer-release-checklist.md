@@ -66,7 +66,9 @@ The `release` workflow (`.github/workflows/release.yml`) runs on every push to `
 `npx -y a11ied@<version> mcp` command that the Claude plugin manifest,
 `packages/skills/mcp.json`, `packages/skills/mcp_config.json`, and
 `gemini-extension.json` run, because Anthropic's
-plugin directory refuses an `npx` command without an exact version. The version pull request shows those changes next to the changelogs.
+plugin directory refuses an `npx` command without an exact version. It sets the same version in
+the `npx -y a11ied@<version>` commands in `packages/skills/skills/a11ied/SKILL.md` and
+`packages/skills/skills/a11ied-audit/SKILL.md`. The version pull request shows those changes next to the changelogs.
 
 The `publish` job holds no npm token. It uses
 [npm trusted publishing](https://docs.npmjs.com/trusted-publishers): npm checks that the

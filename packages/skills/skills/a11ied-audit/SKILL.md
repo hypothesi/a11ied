@@ -18,7 +18,8 @@ worker, and you follow it yourself when you cannot start workers. For a mobile a
 The audit runs the same way through the `a1` CLI or the a11ied MCP server. Use whichever you have. Neither needs the
 other, and a lead and its workers can mix them: both read and write the same audit.
 
-- **CLI.** Run `a1 audit ...` in a shell. When `a1` is not on the PATH, run `npx -y a11ied audit ...`.
+- **CLI.** Run `a1 audit ...` in a shell. When `a1` is not on the PATH, ask the user before the first download, then
+  run `npx -y a11ied@0.4.0 audit ...`.
 - **MCP.** When the server is connected, call the `audit_*` tool in place of the command.
 
 This skill and the worker guide write each step as a CLI command. Over MCP, use this table.
@@ -155,7 +156,7 @@ If they want it:
 - Give them the address it prints, `http://127.0.0.1:4173/` by default. The page is served
   from the machine that runs `a1`. Say so when the user reaches that machine remotely.
 - With no shell, give them the command to run in their own terminal:
-  `npx -y a11ied audit dashboard`.
+  `npx -y a11ied@0.4.0 audit dashboard`.
 - Leave it running while they read the report, and stop it when they are done with it.
 
 If they decline, report progress from `a1 audit status` when they ask.

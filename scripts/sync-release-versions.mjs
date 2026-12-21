@@ -1,8 +1,9 @@
 /**
  * Copies the `a11ied` version into the files that name it outside npm: the MCP Registry
  * entry, the agent plugin and extension manifests and the `npx a11ied@<version>` commands
- * they run, and the Docker image. `npm run version-packages` runs it, so the version pull
- * request updates them together with the changelogs.
+ * they run, the `npx -y a11ied@<version>` commands in the skills, and the Docker image.
+ * `npm run version-packages` runs it, so the version pull request updates them together
+ * with the changelogs.
  *
  * It edits the version strings in place instead of rewriting the files, so their
  * formatting stays as oxfmt left it.
@@ -16,6 +17,10 @@ const VERSION_FIELD = /("version": ")[^"]+(")/gu;
 
 // The Claude directory refuses an `npx` command without an exact version.
 const NPX_PACKAGE = /("a11ied@)[^"]+(")/gu;
+
+// The skills tell the agent to run this when `a1` is not installed.
+// An exact version keeps the agent from running whatever npm publishes next.
+const SKILL_NPX_COMMAND = /(npx -y a11ied@)[^\s`]+()/gu;
 
 const TARGETS = [
    { path: 'server.json', replacements: [{ pattern: VERSION_FIELD, expected: 2 }] },
@@ -48,6 +53,14 @@ const TARGETS = [
          { pattern: VERSION_FIELD, expected: 1 },
          { pattern: NPX_PACKAGE, expected: 1 },
       ],
+   },
+   {
+      path: 'packages/skills/skills/a11ied/SKILL.md',
+      replacements: [{ pattern: SKILL_NPX_COMMAND, expected: 1 }],
+   },
+   {
+      path: 'packages/skills/skills/a11ied-audit/SKILL.md',
+      replacements: [{ pattern: SKILL_NPX_COMMAND, expected: 2 }],
    },
    {
       path: 'Dockerfile',

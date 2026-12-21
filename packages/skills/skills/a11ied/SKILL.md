@@ -12,7 +12,8 @@ the `@a11ied/mcp-server` MCP server, or the `a11ied` TypeScript package.
 
 Everything in this skill works two ways. Use whichever you have. Neither needs the other.
 
-- **CLI.** Run `a1` in a shell. When `a1` is not on the PATH, run `npx -y a11ied <command>`.
+- **CLI.** Run `a1` in a shell. When `a1` is not on the PATH, ask the user before the first download, then run
+  `npx -y a11ied@0.4.0 <command>`.
 - **MCP.** When the a11ied MCP server is connected, your tool list has `check`, `run_axe`, `sr_session`, and the other
   tools in the table under [MCP tool names](#mcp-tool-names). Call the tool in place of the command. A tool that checks
   something returns the `exitCode` the command would have exited with.
