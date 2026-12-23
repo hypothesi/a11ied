@@ -6,6 +6,7 @@ import {
    parseJsonOutput,
    EXIT_ASSERTION,
    EXIT_SUCCESS,
+   EXIT_USAGE,
    TEST_TIMEOUT_LONG,
    useTestServer,
    type CliResult,
@@ -179,7 +180,19 @@ async function assertWaitCatchesAPhraseFromAnotherProcess(): Promise<void> {
    });
 }
 
+async function assertExpectWithoutSession(): Promise<void> {
+   const run = await runCli(['sr', 'expect', 'About us', '--json']);
+   expect(run.status).toBe(EXIT_USAGE);
+   expect(parseJsonOutput(run.stdout)).toMatchObject({
+      ok: false,
+      errors: [{ code: 'missing-session' }],
+   });
+}
+
 describe('cli sr expect and wait', () => {
+   it('reports missing-session and exits 2 when expect runs without a session', () =>
+      withStateDir(tempRoots, assertExpectWithoutSession));
+
    it(
       'checks the transcript with text, regex, --since, and --not',
       withSession(assertExpect),

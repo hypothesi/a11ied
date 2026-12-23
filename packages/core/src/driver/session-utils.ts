@@ -11,7 +11,7 @@ import {
 } from '@a11ied/contracts';
 
 import { resolveStateRoot } from './environment.js';
-import { CliEnvironmentError } from '../errors/cli-errors.js';
+import { CliEnvironmentError, CliUsageError } from '../errors/cli-errors.js';
 import { withPathLock, writeAtomic } from '../files/store.js';
 
 const SESSION_ID_BYTES = 6;
@@ -65,9 +65,9 @@ export async function writeSessionMetadata(
    );
 }
 
-export function createMissingSessionError(): CliEnvironmentError {
-   return new CliEnvironmentError(
-      'session-not-found',
+export function createMissingSessionError(): CliUsageError {
+   return new CliUsageError(
+      'missing-session',
       'No active screen reader session. Start one with "a1 sr start".',
    );
 }

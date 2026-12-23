@@ -1,7 +1,8 @@
-import type {
-   AccessibilityDriverSession,
-   Platform,
-   VirtualEngine,
+import {
+   cliExitCodes,
+   type AccessibilityDriverSession,
+   type Platform,
+   type VirtualEngine,
 } from '@a11ied/contracts';
 import { ignoreError, isVoiceOverRunning, type DriverAdapter } from '@a11ied/guidepup';
 
@@ -211,8 +212,9 @@ export async function requestInProcess(
       return {
          ok: false,
          error: {
-            code: 'session-not-found',
+            code: 'missing-session',
             message: `Session "${sessionId}" is not running here.`,
+            exitCode: cliExitCodes.usage,
          },
       };
    }
