@@ -23,7 +23,6 @@ export interface ReaderState {
    readonly item: {
       readonly role?: string;
       readonly name?: string;
-      readonly states: readonly string[];
       readonly phrase?: string;
    };
    readonly position: string;
@@ -67,7 +66,6 @@ function isReaderState(value: unknown): value is ReaderState {
       isRecord(value) &&
       Array.isArray(value.phrases) &&
       isRecord(value.item) &&
-      Array.isArray(value.item.states) &&
       typeof value.position === 'string' &&
       typeof value.atEnd === 'boolean'
    );
