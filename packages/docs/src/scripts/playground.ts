@@ -134,13 +134,17 @@ function renderAvailability(parts: Parts): void {
       'read-all': !state.atEnd,
       activate: state.canActivate,
    };
+   // Copying does not use the reader, so it does not wait for it.
+   const copyable: Record<string, boolean> = {
+      'copy-commands': true,
+      'copy-log': state.entries.length > 0,
+   };
 
    for (const control of parts.root.querySelectorAll('[data-pg-action]')) {
       if (control instanceof HTMLButtonElement) {
-         const action = control.dataset.pgAction ?? '',
-            isAlwaysOn = action.startsWith('copy-');
+         const action = control.dataset.pgAction ?? '';
 
-         control.disabled = !isAlwaysOn && !(isIdle && (allowed[action] ?? true));
+         control.disabled = !(copyable[action] ?? (isIdle && (allowed[action] ?? true)));
       }
    }
 }
@@ -205,7 +209,6 @@ function renderRow(parts: Parts, entry: LogEntry, position: number): void {
    const tag = row.querySelector('[data-row-tag]');
    const cells: ReadonlyArray<readonly [selector: string, text: string]> = [
       ['[data-row-step]', entry.kind === 'mark' ? '' : String(position)],
-      ['[data-row-command]', entry.command],
       ['[data-row-text]', entry.text],
    ];
 
@@ -258,7 +261,7 @@ function renderChecks(parts: Parts): void {
       state.hasReachedEnd && (!isInteractive || state.activatedAt !== undefined);
 
    if (result instanceof HTMLElement) {
-      result.textContent = isComplete ? `Result: ${graded.outcome}` : '';
+      result.textContent = isComplete ? graded.outcome : '';
       result.className = `ws-result ws-result--${graded.outcome}`;
    }
    parts.checkList.replaceChildren(
@@ -299,12 +302,11 @@ function renderChecks(parts: Parts): void {
    );
 }
 
-/** Shows the empty hint before anything is said, and the cursor line and checks after. */
+/** Shows the empty hint before anything is said, and the checks after. */
 function renderPanels(parts: Parts): void {
    const hasSpoken = state.entries.length > 0;
 
    setShown(parts, '[data-pg-log-empty]', !hasSpoken);
-   setShown(parts, '[data-pg-now]', hasSpoken);
    setShown(parts, '[data-pg-checks]', hasSpoken && state.mode === 'cases');
    parts.commands.textContent = state.commands.join('\n');
 }
@@ -397,10 +399,6 @@ async function sync(
    if (fresh.length === 0) {
       showStatus(parts, 'Nothing new was announced.');
    }
-   const name = item.name ? ` "${item.name}"` : '',
-      states = item.states.length > 0 ? ` (${item.states.join(', ')})` : '';
-
-   setText(parts, '[data-pg-now]', `Cursor: ${item.role ?? 'item'}${name}${states}`);
    showCursor(parts, reader.box);
    renderPosition(parts);
    return reader;
@@ -509,7 +507,6 @@ function resetSession(parts: Parts): void {
    parts.log.replaceChildren();
    parts.cursor.hidden = true;
    setShown(parts, '[data-pg-blocked]', false);
-   setText(parts, '[data-pg-now]', '');
    renderPanels(parts);
    renderChecks(parts);
    renderPosition(parts);
@@ -646,12 +643,6 @@ function setMode(parts: Parts, mode: Mode): void {
    for (const button of parts.root.querySelectorAll('[data-pg-mode]')) {
       if (button instanceof HTMLElement) {
          button.setAttribute('aria-pressed', String(button.dataset.pgMode === mode));
-      }
-   }
-   // Moving around is the whole point of the open mode, so its extra keys start open.
-   for (const more of parts.root.querySelectorAll('[data-pg-more]')) {
-      if (more instanceof HTMLDetailsElement) {
-         more.open = mode === 'explore';
       }
    }
 }
