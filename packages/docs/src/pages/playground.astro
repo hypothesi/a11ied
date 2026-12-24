@@ -309,7 +309,9 @@ function getShortTitle(title: string): string {
    .ws { display: grid; grid-template-columns: 16rem minmax(0, 1fr) minmax(20rem, 25rem); height: calc(100dvh - var(--top)); min-height: 34rem; border-block-end: 3px solid var(--ink); }
    .ws-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--paper-light); }
    .ws-pane + .ws-pane { border-inline-start: 3px solid var(--ink); }
+   /* The list of cases is hidden here, so the stage is the first pane. */
    [data-mode="explore"] .ws { grid-template-columns: minmax(0, 1fr) minmax(20rem, 28rem); }
+   [data-mode="explore"] .ws-stage { border-inline-start: 0; }
    .ws-head-text { display: flex; align-items: center; gap: var(--sm); }
    /* The numbered head of each pane is the instruction for that step. */
    .ws-pane-head { display: flex; align-items: center; gap: var(--sm); padding: 0.6rem var(--md); border: 0; border-bottom: var(--rule); margin: 0; background: var(--paper); font: 700 1.05rem/1.2 var(--display); letter-spacing: 0.02em; text-transform: none; }
@@ -440,13 +442,15 @@ function getShortTitle(title: string): string {
    /* Narrower windows: the output moves under the other two panes, then everything stacks. */
    @media (max-width: 1180px) {
       .ws { grid-template-columns: 14rem minmax(0, 1fr); height: auto; }
+      [data-mode="explore"] .ws { grid-template-columns: minmax(0, 1fr); }
       .ws-cases, .ws-stage { height: calc(100dvh - var(--top)); min-height: 32rem; }
-      .ws-output { grid-column: 1 / -1; height: 30rem; border-inline-start: 0; border-top: 3px solid var(--ink); }
+      .ws-pane + .ws-output { grid-column: 1 / -1; height: 30rem; border-inline-start: 0; border-top: 3px solid var(--ink); }
    }
    @media (max-width: 760px) {
       .ws { grid-template-columns: minmax(0, 1fr); }
       .ws-cases { height: 16rem; min-height: 0; }
-      .ws-stage { height: auto; min-height: 0; border-inline-start: 0; border-top: 3px solid var(--ink); }
+      .ws-pane + .ws-stage { height: auto; min-height: 0; border-inline-start: 0; }
+      [data-mode="cases"] .ws-stage { border-top: 3px solid var(--ink); }
       .ws-browser { flex: none; height: 14rem; }
       .ws-extras { max-height: none; }
    }
