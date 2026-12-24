@@ -233,16 +233,16 @@ function getShortTitle(title: string): string {
             <section class="ws-pane ws-output" aria-labelledby="ws-output-heading">
                <div class="ws-pane-head">
                   <h2 id="ws-output-heading" class="ws-head-title">
-                     <span class="ws-head-text" data-when="cases"><span class="ws-step">3</span> Read what it said</span>
-                     <span class="ws-head-text" data-when="explore"><span class="ws-step">2</span> Read what it said</span>
+                     <span class="ws-head-text" data-when="cases"><span class="ws-step">3</span> Check the output</span>
+                     <span class="ws-head-text" data-when="explore"><span class="ws-step">2</span> Check the output</span>
                   </h2>
                   <button type="button" class="ws-link" data-pg-action="restart">Start over</button>
                   <button type="button" class="ws-link" data-pg-action="copy-log" aria-label="Copy the log">Copy</button>
                </div>
                <ol class="ws-log" data-pg-log role="log" aria-live="polite" aria-label="Screen reader output" tabindex="0"></ol>
                <div class="ws-log-empty" data-pg-log-empty>
-                  <p data-when="cases">Nothing yet. Press <strong>Run the test</strong> and the screen reader's words appear here.</p>
-                  <p data-when="explore">Nothing yet. Press <strong>Next</strong> and the screen reader's words appear here.</p>
+                  <p data-when="cases">Nothing yet. Press <strong>Run the test</strong> and the screen reader's output appears here.</p>
+                  <p data-when="explore">Nothing yet. Press <strong>Next</strong> and the screen reader's output appears here.</p>
                </div>
 
                <div class="ws-checks" data-pg-checks hidden>
