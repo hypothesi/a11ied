@@ -52,6 +52,21 @@ export function listAuditDirs(root = resolveAuditsRoot()): string[] {
  * then the only audit in the workspace. With several audits and no selection it refuses
  * to guess, because recording work against the wrong audit is hard to undo.
  */
+const FOLDER_NAME = /^\w[\w.-]*$/u;
+
+/**
+ * An audit id and a worker name each become a folder name. A path separator or a leading
+ * dot in one would put that folder outside the audits folder.
+ */
+export function assertFolderName(kind: 'audit id' | 'worker name', value: string): void {
+   if (!FOLDER_NAME.test(value)) {
+      throw new AuditError(
+         'invalid-name',
+         `The ${kind} "${value}" is not allowed. Use letters, digits, ".", "-", and "_", and start with a letter or a digit.`,
+      );
+   }
+}
+
 export function resolveAuditDir(selection?: string, root = resolveAuditsRoot()): string {
    const chosen = selection ?? env[AUDIT_ENV_VAR];
    if (chosen) {

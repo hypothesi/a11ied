@@ -13,6 +13,7 @@ import { unitRowSchema } from './rows.js';
 import type { Unit } from './schema.js';
 import { SITE_PAGE_ID } from './pages.js';
 import { resetUnit } from './reopen.js';
+import { assertFolderName } from './workspace.js';
 
 /** How long a claim lasts without any sign of life from its worker. */
 export const DEFAULT_LEASE_MINUTES = 20;
@@ -179,6 +180,7 @@ function assertClaimable(unit: Unit, request: ClaimRequest): void {
  * so a worker that lost its context resumes instead of starting something new.
  */
 export function claimNext(audit: Audit, request: ClaimRequest): Unit | undefined {
+   assertFolderName('worker name', request.worker);
    return transact(audit, () => {
       recoverExpiredLeases(audit);
       const units = listUnits(audit);

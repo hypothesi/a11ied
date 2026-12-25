@@ -3,7 +3,7 @@ import { addEvent, createAudit, type Audit, type OpenAuditOptions } from './db.j
 import type { ConformanceLevel, Platform } from './schema.js';
 import { plural } from './report/wording.js';
 import { resolveScopeCriteria } from './scope.js';
-import { resolveAuditsRoot, slugify } from './workspace.js';
+import { assertFolderName, resolveAuditsRoot, slugify } from './workspace.js';
 
 export interface StartAuditInput {
    /** A URL, an app name, or a short description of what is being audited. */
@@ -41,6 +41,7 @@ export function startAudit(
    const id =
       input.id ??
       `${slugify(input.name ?? input.target)}-${now.toISOString().slice(0, DATE_LENGTH)}`;
+   assertFolderName('audit id', id);
    const audit = createAudit(
       join(input.root ?? resolveAuditsRoot(), id),
       {

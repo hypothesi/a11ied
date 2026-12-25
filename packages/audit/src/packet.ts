@@ -344,7 +344,7 @@ function renderEnvironment(packet: WorkPacket): string[] {
    }
    return [
       '',
-      `Before using a1 sr, run: export A11IED_STATE_DIR=${packet.stateDir}`,
+      `Before using a1 sr, run: export A11IED_STATE_DIR="${packet.stateDir}"`,
       'That gives you a private screen reader session that other workers cannot disturb.',
    ];
 }
