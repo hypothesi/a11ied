@@ -96,11 +96,10 @@ async function executeStopAction(options: StopActionOptions): Promise<CommandExe
    if (options.sessionId === undefined) {
       await requireActiveSession();
    }
-   if (options.out) {
-      const core = await import('#core');
-      core.resolveTranscriptFormat(options.out, options.format);
-   }
    const core = await import('#core');
+   if (options.out) {
+      await core.assertTranscriptPathWritable(options.out, options.format);
+   }
    const result = await core.stopDriverSession({
       timeoutMs: parseTimeoutMs(options.timeout),
       sessionId: options.sessionId,

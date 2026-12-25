@@ -1,5 +1,7 @@
 import { writeAtomic } from '../files/store.js';
-import { extname, resolve } from 'node:path';
+import { constants } from 'node:fs';
+import { access, mkdir, stat } from 'node:fs/promises';
+import { dirname, extname, resolve } from 'node:path';
 
 import {
    driverTranscriptFormatSchema,
@@ -151,6 +153,45 @@ export async function writeDriverTranscript(args: {
       path = resolve(args.cwd ?? process.cwd(), args.outPath);
    await writeAtomic(path, formatTranscript(args.transcript, format));
    return { path, format };
+}
+
+async function isFolder(path: string): Promise<boolean> {
+   try {
+      const stats = await stat(path);
+      return stats.isDirectory();
+   } catch {
+      return false;
+   }
+}
+
+/**
+ * Refuses a transcript path that cannot be written. Stopping a session discards its
+ * transcript, so the check has to run while the session still has it.
+ */
+export async function assertTranscriptPathWritable(
+   outPath: string,
+   format?: string,
+   cwd: string = process.cwd(),
+): Promise<void> {
+   resolveTranscriptFormat(outPath, format);
+   const path = resolve(cwd, outPath);
+   if (await isFolder(path)) {
+      throw new CliUsageError(
+         'validation-error',
+         `The transcript path "${outPath}" is a folder. Give the path of a file.`,
+         { field: 'out', value: outPath },
+      );
+   }
+   try {
+      await mkdir(dirname(path), { recursive: true });
+      await access(dirname(path), constants.W_OK);
+   } catch (error) {
+      throw new CliUsageError(
+         'validation-error',
+         `Cannot write a transcript to "${outPath}": ${error instanceof Error ? error.message : String(error)}`,
+         { field: 'out', value: outPath },
+      );
+   }
 }
 
 /** The Markdown transcript that sits next to a recording file. */

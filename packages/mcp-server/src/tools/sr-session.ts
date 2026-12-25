@@ -15,7 +15,7 @@ import {
    writeDriverTranscript,
    buildDriverTranscript,
    resolveRecordingTranscriptPath,
-   resolveTranscriptFormat,
+   assertTranscriptPathWritable,
 } from '@a11ied/core';
 import { generateSrSessionDescription } from '@a11ied/guidepup';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -238,7 +238,7 @@ async function handleStop(
       await requireActiveSession();
    }
    if (input.out) {
-      resolveTranscriptFormat(input.out, input.format);
+      await assertTranscriptPathWritable(input.out, input.format);
    }
    const result = await stopDriverSession({
          timeoutMs: input.timeoutMs,

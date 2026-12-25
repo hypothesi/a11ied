@@ -179,6 +179,7 @@ export {
    buildDriverTranscript,
    formatTranscript,
    resolveRecordingTranscriptPath,
+   assertTranscriptPathWritable,
    resolveTranscriptFormat,
    selectTranscriptEntries,
    writeDriverTranscript,
