@@ -119,9 +119,10 @@ a1 audit status</code></pre>
       </p>
       <pre data-label="OUTPUT"><code>{withPracticeURL(statusSample, practiceURL)}</code></pre>
       <p>
-         For pages behind a sign-in, pass <code>--storage-state &lt;file&gt;</code> to both
-         <code>discover</code> and <code>scan</code>. The file is a saved Playwright sign-in
-         state. This command opens a browser, and writes the file when you sign in and
+         For pages behind a sign-in, pass <code>--storage-state &lt;file&gt;</code> to
+         <code>discover</code>, <code>scan</code>, and each worker's <code>submit</code>.
+         Without it, a <code>submit</code> whose screenshot would show the sign-in page is
+         rejected. The file is a saved Playwright sign-in state. This command opens a browser, and writes the file when you sign in and
          close the window:
       </p>
       <pre><code>npx playwright codegen --save-storage auth.json https://example.com/login</code></pre>

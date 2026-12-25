@@ -38,6 +38,11 @@ export interface CapturePageOptions {
    waitFor?: string | undefined;
    storageStatePath?: string | undefined;
    timeoutMs?: number | undefined;
+   /**
+    * Fail when the address loads a page at another path, as a page behind a sign-in does.
+    * The picture would otherwise be filed as a picture of the page that was asked for.
+    */
+   rejectOtherPage?: boolean | undefined;
 }
 
 /** What had keyboard focus when the picture was taken. */
@@ -220,6 +225,19 @@ async function takeScreenshot(page: Page, options: CapturePageOptions): Promise<
    await page.screenshot({ path });
 }
 
+/** The host is left out, so a redirect to a `www` host or to HTTPS is the same page. */
+function getPagePath(address: string): string {
+   return new URL(address).pathname.replace(/\/+$/u, '');
+}
+
+function assertSamePage(requested: string, loaded: string): void {
+   if (getPagePath(requested) !== getPagePath(loaded)) {
+      throw new Error(
+         `${requested} redirected to ${loaded}, so the picture would show another page. For a page behind a sign-in, pass a storage-state file.`,
+      );
+   }
+}
+
 /** `capturePage` in a fresh context of a browser the caller owns and closes. */
 export async function captureWithBrowser(
    browser: Browser,
@@ -243,6 +261,9 @@ export async function captureWithBrowser(
       await gotoSettled(page, parseHttpUrl(url).href, {
          timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
       });
+      if (options.rejectOtherPage) {
+         assertSamePage(url, page.url());
+      }
       await preparePage(page, options);
       const capture = async (): Promise<
          Pick<CaptureResult, 'horizontalOverflowPx' | 'focused'>

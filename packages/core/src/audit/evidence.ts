@@ -70,6 +70,7 @@ async function captureAll(input: {
                   press: spec?.press,
                   hover: spec?.hover,
                   storageStatePath: input.storageStatePath,
+                  rejectOtherPage: true,
                });
                return { evidence: relative, problem: undefined };
             } catch (error) {

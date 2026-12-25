@@ -330,7 +330,17 @@ function registerWorkTools(server: McpServer): void {
             'Hand in a unit: an outcome and note for every criterion, any findings, the states tested, and any ' +
             'dismissals. A finding with a screenshot spec gets a cropped picture of its element as evidence. Accepted or ' +
             'rejected as a whole; a rejection lists every problem. Matches the CLI audit submit command.',
-         inputSchema: { ...workerRef, ...unitRef, submission: submissionSchema },
+         inputSchema: {
+            ...workerRef,
+            ...unitRef,
+            submission: submissionSchema,
+            storageStatePath: z
+               .string()
+               .optional()
+               .describe(
+                  'A Playwright storage-state file, to take the screenshots of a page behind a sign-in.',
+               ),
+         },
          annotations: activeAnnotations,
       },
       async (input) =>
@@ -340,6 +350,7 @@ function registerWorkTools(server: McpServer): void {
                   unitId: input.unit,
                   worker: input.worker,
                   submission: input.submission,
+                  storageStatePath: input.storageStatePath,
                });
                return {
                   receipt: submitUnit(audit, {

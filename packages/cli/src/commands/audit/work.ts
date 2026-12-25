@@ -154,46 +154,56 @@ function registerSubmit(parent: Command): void {
          .requiredOption(
             '--file <path>',
             'JSON file with the submission, or - for stdin.',
+         )
+         .option(
+            '--storage-state <file>',
+            'A Playwright storage-state file, to take the screenshots of a page behind a sign-in.',
          ),
-   ).action(async (unitId: string, options: WorkerOptions & { file: string }) => {
-      await runAuditCommand({
-         subcommand: 'submit',
-         options,
-         work: async (audit) => {
-            const { captureSubmissionEvidence } = await import('#core');
-            const { submission, problems } = await captureSubmissionEvidence(audit, {
-               unitId,
-               worker: options.worker,
-               submission: readSubmission(options.file),
-            });
-            const receipt = submitUnit(audit, {
-               unitId,
-               worker: options.worker,
-               submission,
-               problems,
-            });
-            return { receipt, units: getAuditStatus(audit, 1).units };
-         },
-         text: ({ receipt, units }) =>
-            [
-               `Accepted ${receipt.unit.id}.`,
-               ...(receipt.created.length > 0
-                  ? [`New findings: ${receipt.created.join(', ')}`]
-                  : []),
-               ...(receipt.attached.length > 0
-                  ? [`Added occurrences to: ${receipt.attached.join(', ')}`]
-                  : []),
-               ...(receipt.confirmed.length > 0
-                  ? [`Described in your words: ${receipt.confirmed.join(', ')}`]
-                  : []),
-               ...(receipt.dismissed.length > 0
-                  ? [`Dismissed here: ${receipt.dismissed.join(', ')}`]
-                  : []),
-               `Audit progress: ${String(units.done)}/${String(units.total)} units done.`,
-               `Get your next unit: a1 audit next --worker ${options.worker}`,
-            ].join('\n'),
-      });
-   });
+   ).action(
+      async (
+         unitId: string,
+         options: WorkerOptions & { file: string; storageState?: string },
+      ) => {
+         await runAuditCommand({
+            subcommand: 'submit',
+            options,
+            work: async (audit) => {
+               const { captureSubmissionEvidence } = await import('#core');
+               const { submission, problems } = await captureSubmissionEvidence(audit, {
+                  unitId,
+                  worker: options.worker,
+                  submission: readSubmission(options.file),
+                  storageStatePath: options.storageState,
+               });
+               const receipt = submitUnit(audit, {
+                  unitId,
+                  worker: options.worker,
+                  submission,
+                  problems,
+               });
+               return { receipt, units: getAuditStatus(audit, 1).units };
+            },
+            text: ({ receipt, units }) =>
+               [
+                  `Accepted ${receipt.unit.id}.`,
+                  ...(receipt.created.length > 0
+                     ? [`New findings: ${receipt.created.join(', ')}`]
+                     : []),
+                  ...(receipt.attached.length > 0
+                     ? [`Added occurrences to: ${receipt.attached.join(', ')}`]
+                     : []),
+                  ...(receipt.confirmed.length > 0
+                     ? [`Described in your words: ${receipt.confirmed.join(', ')}`]
+                     : []),
+                  ...(receipt.dismissed.length > 0
+                     ? [`Dismissed here: ${receipt.dismissed.join(', ')}`]
+                     : []),
+                  `Audit progress: ${String(units.done)}/${String(units.total)} units done.`,
+                  `Get your next unit: a1 audit next --worker ${options.worker}`,
+               ].join('\n'),
+         });
+      },
+   );
 }
 
 function registerNote(parent: Command): void {

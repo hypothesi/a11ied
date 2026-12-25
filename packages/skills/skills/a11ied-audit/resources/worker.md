@@ -149,7 +149,8 @@ A new finding needs:
   failing state: `viewport` such as `320x800`, `zoom`, `textSpacing`, `click` (a list, in order),
   `press` such as `["Tab*4"]`, and `hover`. On submit, a1 loads the page, does those steps, and
   saves a crop of the element with an outline around it. On a web page every occurrence needs
-  this or an `evidence` image.
+  this or an `evidence` image. For a page behind a sign-in, add `--storage-state <file>` to
+  `a1 audit submit`; without it the page redirects and the submission is rejected.
 - **evidence**: images you saved yourself under the packet's evidence directory, for states the
   screenshot steps cannot reach. A transcript excerpt can go in `detail`.
 
@@ -168,7 +169,8 @@ rejected whole. A rejection lists every problem: fix them all and submit again. 
 - An automated finding marked "SCANNER WORDING" is in neither `confirm` nor `dismiss`.
 - A note refers to another page. Say what you observed on this one.
 - A finding on a web page has neither `screenshot` nor `evidence`, or its screenshot could not
-  be taken (the selector matched nothing, or the element was hidden in that state).
+  be taken (the selector matched nothing, the element was hidden in that state, or the page
+  redirected to another page such as a sign-in page).
 - A state from "States to cover" is not in any state's `covers`.
 
 ## When you cannot do the unit
