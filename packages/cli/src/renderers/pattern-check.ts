@@ -192,6 +192,6 @@ export function renderPatternPendingText(
       '',
       ...result.pending.map((rowKey) => `  ${code(rowKey)}`),
       '',
-      `${dim('Record one with')} a1 pattern record <target> --pattern ${result.exampleId} --row <rowKey> --outcome inapplicable --note '...'`,
+      `${dim('Record one with')} a1 pattern record <target> --pattern ${result.exampleId} --selector <css> --row <rowKey> --outcome inapplicable --note '...'`,
    ].join('\n');
 }

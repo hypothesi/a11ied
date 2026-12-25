@@ -60,6 +60,28 @@ describe('buildNextCommands', () => {
       expect(commands).toContain('a1 sr walk https://example.com');
    });
 
+   it('quotes a URL the shell would otherwise split at &', () => {
+      const commands = buildNextCommands({
+         axe: buildAxeResult([]),
+         criteria: [buildCriterion({ relevance: 'relevant', testMethod: 'manual' })],
+         target: 'https://example.com/search?q=shoes&page=2',
+      });
+
+      expect(commands).toContain(
+         "a1 sr walk 'https://example.com/search?q=shoes&page=2'",
+      );
+   });
+
+   it('skips the walk command for a target that sr walk cannot open', () => {
+      const commands = buildNextCommands({
+         axe: buildAxeResult([]),
+         criteria: [buildCriterion({ relevance: 'relevant', testMethod: 'manual' })],
+         target: 'inline-html',
+      });
+
+      expect(commands).toEqual([]);
+   });
+
    it('skips the walk command when no relevant criterion needs a person', () => {
       const commands = buildNextCommands({
          axe: buildAxeResult([]),

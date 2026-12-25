@@ -147,7 +147,7 @@ export {
    withInteractiveBrowserPage,
    type WithBrowserPageOptions,
 } from './browser/shared-browser.js';
-export { buildNextCommands } from './check/next-commands.js';
+export { buildNextCommands, buildPageFollowUpCommands } from './check/next-commands.js';
 export {
    getCriterionOutcome,
    type CheckCriterion,

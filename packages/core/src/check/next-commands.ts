@@ -1,7 +1,36 @@
 import type { AxeRunResult } from '@a11ied/contracts';
 import { findApgExamplesByRole } from '@a11ied/wcag-engine';
 
+import { isPageUrl } from '../driver/virtual-playwright-host.js';
+import { isHttpUrl } from '../targets/parse.js';
 import type { CheckCriterion } from './criteria-rollup.js';
+
+const SHELL_SAFE_ARGUMENT = /^[\w@%+=:,./~-]+$/u;
+
+/**
+ * Quotes a value for a POSIX shell when it has a character the shell acts on, such as the
+ * `&` in a URL's query string. A printed command is pasted into a shell as it is.
+ */
+function quoteShellArgument(value: string): string {
+   return SHELL_SAFE_ARGUMENT.test(value)
+      ? value
+      : `'${value.replaceAll("'", String.raw`'\''`)}'`;
+}
+
+/**
+ * The commands that continue from a checked page. A command is left out when it cannot
+ * open the page: `a1 sr walk` takes only an http(s) URL, and inline HTML has no address.
+ */
+export function buildPageFollowUpCommands(target: string): {
+   audit?: string;
+   walk?: string;
+} {
+   const quoted = quoteShellArgument(target);
+   return {
+      ...(isPageUrl(target) ? { audit: `a1 audit init ${quoted} --page` } : {}),
+      ...(isHttpUrl(target) ? { walk: `a1 sr walk ${quoted}` } : {}),
+   };
+}
 
 /** How many pattern suggestions to add, so the list stays short enough to read. */
 const MAX_PATTERN_SUGGESTIONS = 3;
@@ -48,8 +77,9 @@ export function buildNextCommands(args: {
       (ruleId) => `a1 wcag rule ${ruleId}`,
    );
 
-   if (needsManualEvidence(args.criteria)) {
-      commands.push(`a1 sr walk ${args.target}`);
+   const { walk } = buildPageFollowUpCommands(args.target);
+   if (walk !== undefined && needsManualEvidence(args.criteria)) {
+      commands.push(walk);
    }
 
    commands.push(...buildPatternCommands(args.roles ?? []));

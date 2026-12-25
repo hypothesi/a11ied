@@ -1,5 +1,9 @@
 import type { CliOutputEnvelope } from '#contracts';
-import { getCriterionOutcome, type CheckCriterion } from '#core';
+import {
+   buildPageFollowUpCommands,
+   getCriterionOutcome,
+   type CheckCriterion,
+} from '#core';
 import {
    badge,
    code,
@@ -199,6 +203,19 @@ function manualCriterionLines(entries: CriterionRollupEntry[]): string[] {
    ];
 }
 
+function followUpLines(url: string): string[] {
+   const { audit, walk } = buildPageFollowUpCommands(url),
+      lines = [
+         ...(walk === undefined
+            ? []
+            : [`${dim('Read the page as a screen reader does:')}  ${code(walk)}`]),
+         ...(audit === undefined
+            ? []
+            : [`${dim('Judge these criteria and get a report:')}  ${code(audit)}`]),
+      ];
+   return lines.length > 0 ? ['', ...lines] : [];
+}
+
 /** What automation could not settle, and the command that helps settle it. */
 function renderByHandSection(report: CheckReport): string[] {
    const manual = manualCriterionLines(manualCriteria(report)),
@@ -212,9 +229,7 @@ function renderByHandSection(report: CheckReport): string[] {
       ...undecided,
       ...spacer,
       ...manual,
-      '',
-      `${dim('Read the page as a screen reader does:')}  ${code(`a1 sr walk ${report.axe.url}`)}`,
-      `${dim('Judge these criteria and get a report:')}  ${code(`a1 audit init ${report.axe.url} --page`)}`,
+      ...followUpLines(report.axe.url),
    ]);
 }
 

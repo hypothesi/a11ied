@@ -195,10 +195,11 @@ const toc = [
          same widget.
       </p>
       <p>
-         Record one row with <code>pattern record</code>. The suggested command at the end
-         of the output above leaves out <code>--selector</code>, which is required, so add
-         it. Put the row key in quotes, because zsh reads square brackets as a file name
-         pattern.
+         Record one row with <code>pattern record</code>. In the suggested command at the
+         end of the output above, replace <code>&lt;target&gt;</code> and
+         <code>&lt;css&gt;</code> with the address and selector of the check, and add the
+         same <code>--click</code>. Put the row key in quotes, because zsh reads square
+         brackets as a file name pattern.
       </p>
       <pre><code>{`a1 pattern record ${fixedURL} --pattern dialog ${widget} --row 'key-escape[2]' --outcome passed --note 'Escape closes the dialog and focus returns to Invite member.'`}</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(patternRecord, practiceURL)}</code></pre>

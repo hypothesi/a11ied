@@ -30,7 +30,7 @@ export function parseHttpUrl(url: string, field = 'target'): URL {
    return parsedUrl;
 }
 
-function isHttpUrl(value: string): boolean {
+export function isHttpUrl(value: string): boolean {
    return value.startsWith('http://') || value.startsWith('https://');
 }
 

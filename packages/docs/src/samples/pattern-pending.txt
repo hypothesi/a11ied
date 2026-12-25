@@ -9,4 +9,4 @@ dialog against PRACTICE_URLfixed/
   aria-describedby[2]
   aria-modal[3]
 
-Record one with a1 pattern record <target> --pattern dialog --row <rowKey> --outcome inapplicable --note '...'
+Record one with a1 pattern record <target> --pattern dialog --selector <css> --row <rowKey> --outcome inapplicable --note '...'
