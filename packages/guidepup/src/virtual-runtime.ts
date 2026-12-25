@@ -6,6 +6,7 @@ import type {
 } from '@a11ied/contracts';
 
 import { virtualPortableSteps } from './portable-commands-virtual.js';
+import { leaveHiddenNode } from './virtual-hidden-cursor.js';
 import { readVirtualItem } from './virtual-item.js';
 import { getVirtualPositionToken } from './virtual-position.js';
 import type { VirtualReader, VirtualWindow } from './virtual-reader.js';
@@ -112,6 +113,16 @@ export function createVirtualRuntime(options: VirtualRuntimeOptions): VirtualRun
       container: state.container,
       window: options.getWindow(),
    });
+   /*
+    * Only a command that moves the cursor or sends input leaves a hidden item first.
+    * Leaving it is spoken, and a read must not add speech: a test that asserts a page
+    * change was silent reads the speech log.
+    */
+   const moveContext = async (): Promise<VirtualStepContext> => {
+      const current = await context();
+      await leaveHiddenNode(current);
+      return current;
+   };
    return {
       async start(): Promise<void> {
          const virtual = await options.getVirtual(),
@@ -155,15 +166,18 @@ export function createVirtualRuntime(options: VirtualRuntimeOptions): VirtualRun
          return isElementNode(node) ? node : (node.parentElement ?? undefined);
       },
       runPortable: async (verb) =>
-         runVirtualStep(await context(), virtualPortableSteps[verb]),
-      navigate: async (request) => runVirtualNavigation(await context(), request),
-      press: async (keys) => pressVirtualKeys(await options.getVirtual(), keys),
+         runVirtualStep(await moveContext(), virtualPortableSteps[verb]),
+      navigate: async (request) => runVirtualNavigation(await moveContext(), request),
+      press: async (keys) => {
+         const { virtual } = await moveContext();
+         await pressVirtualKeys(virtual, keys);
+      },
       type: async (text) => {
-         const virtual = await options.getVirtual();
+         const { virtual } = await moveContext();
          await virtual.type(text);
       },
       readTitle: async () => readVirtualTitle(await context()),
-      findText: async (text) => findVirtualText(await context(), text),
-      moveInTable: async (move) => moveInVirtualTable(await context(), move),
+      findText: async (text) => findVirtualText(await moveContext(), text),
+      moveInTable: async (move) => moveInVirtualTable(await moveContext(), move),
    };
 }

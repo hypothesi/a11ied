@@ -96,6 +96,26 @@ describe('guidepup virtual driver adapter', () => {
       await adapter.stop();
    });
 
+   it('moves the cursor to the start of the page when its dialog is hidden', async () => {
+      const adapter = createDriverAdapter('virtual');
+      await adapter.attachDocument({
+         html: '<h1>Team</h1><div role="dialog" aria-modal="true" aria-label="Invite"><button>Send</button></div>',
+         url: 'about:dialog',
+      });
+      await adapter.navigate({ kind: 'button', direction: 'next' });
+      const inDialog = await adapter.readState([]);
+      const dialog = document.querySelector('[role="dialog"]');
+
+      dialog?.setAttribute('hidden', '');
+      await adapter.performPortable('next');
+      const after = await adapter.readState([]);
+
+      expect(inDialog.lastSpokenPhrase).toBe('button, Send');
+      expect(after.lastSpokenPhrase).toBe('heading, Team, level 1');
+
+      await adapter.stop();
+   });
+
    it('accepts the interaction verbs on the virtual target', async () => {
       const adapter = createDriverAdapter('virtual');
       await adapter.start();
