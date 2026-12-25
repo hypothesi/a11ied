@@ -171,16 +171,34 @@ describe('audit report navigation and evidence', () => {
    it('writes Markdown whose finding and evidence links work from the report folder', () => {
       const audit = start(['2.4.7']);
       addPage(audit, { locator: 'https://example.test/', name: 'Home' });
+      addPage(audit, {
+         locator: 'https://example.test/account',
+         name: '[Sign in](https://other.example)',
+      });
       failFocus(audit, 'w1');
 
       const { files } = writeAuditReport(audit, { formats: ['md'] });
       const markdown = readFileSync(files[0] ?? '', 'utf8');
+
+      expect(markdown).toContain(String.raw`\[Sign in\](https://other.example)`);
+      expect(markdown).not.toContain('[Sign in](https://other.example)');
 
       expect(markdown).toContain('<a id="F1"></a>');
       expect(markdown).toContain(String.raw`**Problem:** The \<Menu\> button`);
       expect(markdown).toContain(
          '* Home: `Header > Menu (button.nav)` Evidence: [P1.keyboard.png](<../evidence/P1.keyboard.png>)',
       );
+   });
+});
+
+describe('JSON audit report', () => {
+   it("leaves the folder on the auditor's machine out of the file", () => {
+      const audit = start(['2.4.7']);
+      addPage(audit, { locator: 'https://example.test/', name: 'Home' });
+
+      const { files } = writeAuditReport(audit, { formats: ['json'] });
+
+      expect(readFileSync(files[0] ?? '', 'utf8')).not.toContain(audit.dir);
    });
 });
 

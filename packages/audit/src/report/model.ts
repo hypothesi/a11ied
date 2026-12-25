@@ -109,7 +109,7 @@ export interface AuditReport {
    /** True when every unit is done. Otherwise the report is interim. */
    final: boolean;
    verdict: ReportVerdict;
-   status: AuditStatus;
+   status: ReportStatus;
    findings: ReportFinding[];
    criteria: ReportCriterion[];
    gaps: ReportGap[];
@@ -307,6 +307,17 @@ function toReportPage(
    };
 }
 
+/**
+ * Progress without `dir`. A report goes to other people, and the audit folder is a path
+ * on the auditor's machine.
+ */
+type ReportStatus = Omit<AuditStatus, 'dir'>;
+
+function toReportStatus(status: AuditStatus): ReportStatus {
+   const { dir: _dir, ...shared } = status;
+   return shared;
+}
+
 function resolveVerdict(status: AuditStatus): ReportVerdict {
    if (status.criteria.fail > 0) {
       return 'fails';
@@ -350,7 +361,7 @@ export function buildAuditReport(audit: Audit): AuditReport {
       generatedAt: audit.now().toISOString(),
       final: status.phase === 'complete',
       verdict: resolveVerdict(status),
-      status,
+      status: toReportStatus(status),
       findings,
       criteria,
       gaps: [

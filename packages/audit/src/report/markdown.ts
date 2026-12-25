@@ -41,10 +41,12 @@ export interface MarkdownReportOptions {
 
 /**
  * Auditors write markup such as `<label>` in plain text. Escaping the angle brackets
- * keeps a Markdown viewer from treating it as HTML and hiding it.
+ * keeps a Markdown viewer from treating it as HTML and hiding it. Escaping the square
+ * brackets keeps a page title such as `[Sign in](https://other.example)` from becoming a
+ * link in a report that the audited site did not write.
  */
 function text(value: string): string {
-   return value.replaceAll('<', String.raw`\<`).replaceAll('>', String.raw`\>`);
+   return value.replaceAll(/[<>[\]]/gu, String.raw`\$&`);
 }
 
 /** A selector or location as a code span, as the HTML report shows it. */
