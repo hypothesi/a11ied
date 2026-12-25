@@ -25,39 +25,112 @@ import {
    activeAnnotations,
    createToolResponse,
    ensureVirtualTargetAllowed,
+   parseToolInput,
    resolvePageTarget,
    describePageReportTarget,
    type ToolResponse,
 } from '../lib/shared.js';
 
-const srSessionStartInputSchema = z.object({
-   action: z.literal('start'),
-   target: platformSchema.optional(),
-   allowVirtual: z.boolean().optional(),
-   url: z.string().url().optional(),
-   app: z.string().min(1).optional(),
-   browser: z.string().min(1).optional(),
-   recording: z.string().min(1).optional(),
-   idleTimeoutMinutes: z.number().int().nonnegative().optional(),
-   nativeInput: nativeInputPolicySchema.optional(),
-   timeoutMs: z.number().int().positive().optional(),
+const SR_SESSION_ACTIONS = ['start', 'open', 'stop', 'status'] as const;
+
+const srSessionFieldsSchema = z.object({
+   target: platformSchema
+      .optional()
+      .describe(
+         'start: voiceover, nvda, or virtual. Default: the real screen reader this machine is set up for, else virtual.',
+      ),
+   allowVirtual: z
+      .boolean()
+      .optional()
+      .describe(
+         'start: must be true to use virtual where VoiceOver or NVDA is the default.',
+      ),
+   url: z.url().optional().describe('start, open: the page to load. Required for open.'),
+   app: z
+      .string()
+      .min(1)
+      .optional()
+      .describe('start: a native app that is already open, to read instead of a page.'),
+   browser: z
+      .string()
+      .min(1)
+      .optional()
+      .describe(
+         'start: open the URL in this browser: chrome, edge, brave, chromium, or an app name such as Safari.',
+      ),
+   recording: z
+      .string()
+      .min(1)
+      .optional()
+      .describe(
+         'start: write one screen recording to this .mov or .mp4 path when the target supports it.',
+      ),
+   idleTimeoutMinutes: z
+      .number()
+      .int()
+      .nonnegative()
+      .optional()
+      .describe(
+         'start: stop the session after this many idle minutes. 0 disables. Defaults to 30.',
+      ),
+   nativeInput: nativeInputPolicySchema
+      .optional()
+      .describe(
+         'start: guarded (default) checks the observed foreground target. require-binding refuses unavailable binding. development bypasses target checks.',
+      ),
+   sessionId: z
+      .string()
+      .min(1)
+      .optional()
+      .describe('stop: the session to stop when a stop failed earlier.'),
+   out: z
+      .string()
+      .min(1)
+      .optional()
+      .describe('stop: a .json or .md file path to write the transcript to.'),
+   format: z
+      .enum(['json', 'md'])
+      .optional()
+      .describe('stop: the format of out when its extension does not say.'),
+   timeoutMs: z
+      .number()
+      .int()
+      .positive()
+      .optional()
+      .describe('Time allowed for the action, in milliseconds.'),
 });
-const srSessionOpenInputSchema = z.object({
-   action: z.literal('open'),
-   url: z.string().url(),
-   timeoutMs: z.number().int().positive().optional(),
+
+/**
+ * The schema `tools/list` publishes. The MCP SDK publishes parameters only for an object
+ * schema, so the rules for each action are in `srSessionInputSchema`, which the handler
+ * applies.
+ */
+const srSessionPublishedInputSchema = srSessionFieldsSchema.extend({
+   action: z.enum(SR_SESSION_ACTIONS).describe('What to do with the session.'),
 });
-const srSessionStopInputSchema = z.object({
-   action: z.literal('stop'),
-   sessionId: z.string().min(1).optional(),
-   out: z.string().min(1).optional(),
-   format: z.enum(['json', 'md']).optional(),
-   timeoutMs: z.number().int().positive().optional(),
-});
-const srSessionStatusInputSchema = z.object({
-   action: z.literal('status'),
-   timeoutMs: z.number().int().positive().optional(),
-});
+
+const srSessionStartInputSchema = srSessionFieldsSchema
+   .pick({
+      target: true,
+      allowVirtual: true,
+      url: true,
+      app: true,
+      browser: true,
+      recording: true,
+      idleTimeoutMinutes: true,
+      nativeInput: true,
+      timeoutMs: true,
+   })
+   .extend({ action: z.literal('start') });
+const srSessionOpenInputSchema = srSessionFieldsSchema
+   .pick({ timeoutMs: true })
+   .extend({ action: z.literal('open'), url: z.url() });
+const srSessionStopInputSchema = srSessionFieldsSchema
+   .pick({ sessionId: true, out: true, format: true, timeoutMs: true })
+   .extend({ action: z.literal('stop') });
+const srSessionStatusInputSchema = srSessionFieldsSchema
+   .pick({ timeoutMs: true })
+   .extend({ action: z.literal('status') });
 
 const srSessionInputSchema = z.discriminatedUnion('action', [
    srSessionStartInputSchema,
@@ -187,7 +260,10 @@ async function handleStatus(
    );
 }
 
-async function dispatchSrSession(input: SrSessionInput): Promise<SrSessionResponse> {
+async function dispatchSrSession(
+   published: z.infer<typeof srSessionPublishedInputSchema>,
+): Promise<SrSessionResponse> {
+   const input: SrSessionInput = parseToolInput(srSessionInputSchema, published);
    if (input.action === 'start') {
       return handleStart(input);
    }
@@ -208,7 +284,7 @@ export function registerSrSessionTool(server: McpServer): void {
       {
          title: 'Screen reader session',
          description: SR_SESSION_DESCRIPTION,
-         inputSchema: srSessionInputSchema,
+         inputSchema: srSessionPublishedInputSchema,
          annotations: activeAnnotations,
       },
       dispatchSrSession,

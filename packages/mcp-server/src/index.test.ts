@@ -8,11 +8,13 @@ import { describe, expect, it } from 'vitest';
 import {
    BASIC_PAGE,
    BUTTON_NAME_FAILURE,
+   getInvalidContentText,
    ONE_MINUTE_MS,
    withHarness,
 } from './testing/harness.js';
 
 const CLI_EXIT_ASSERTION = 4;
+const TOOLS_WITHOUT_INPUT = ['audit_list'];
 
 describe('wcag show tool', () => {
    it('matches the CLI wcag show command, test method included', async () => {
@@ -333,4 +335,46 @@ describe('tool metadata', () => {
          expect(sessionTool?.description).toContain('targetType');
       });
    });
+
+   it('publishes the parameters of every tool that takes input', async () => {
+      await withHarness(async (harness) => {
+         const { tools } = await harness.client.listTools(),
+            toolsByName = new Map(
+               tools.map((tool) => [tool.name, tool.inputSchema.properties ?? {}]),
+            ),
+            withoutParameters = tools
+               .filter(
+                  (tool) => Object.keys(tool.inputSchema.properties ?? {}).length === 0,
+               )
+               .map((tool) => tool.name);
+
+         expect(withoutParameters).toEqual(TOOLS_WITHOUT_INPUT);
+         expect(toolsByName.get('sr_session')).toMatchObject({
+            action: { enum: ['start', 'open', 'stop', 'status'] },
+            target: { enum: expect.arrayContaining(['voiceover', 'nvda', 'virtual']) },
+         });
+         expect(toolsByName.get('sr_action')).toMatchObject({
+            action: { enum: expect.arrayContaining(['press', 'goto', 'navigate']) },
+            payload: { type: 'object' },
+         });
+      });
+   });
+
+   it.each([
+      { name: 'sr_session', arguments: { action: 'open' }, missing: 'url' },
+      { name: 'sr_action', arguments: { action: 'find' }, missing: 'payload' },
+   ])(
+      'rejects $name input that lacks a field its action requires',
+      async ({ name, arguments: toolArguments, missing }) => {
+         await withHarness(async (harness) => {
+            const result = await harness.client.callTool({
+               name,
+               arguments: toolArguments,
+            });
+
+            expect(result.isError).toStrictEqual(true);
+            expect(getInvalidContentText(result.content)).toContain(missing);
+         });
+      },
+   );
 });

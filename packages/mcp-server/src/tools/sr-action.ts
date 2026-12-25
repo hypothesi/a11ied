@@ -13,6 +13,7 @@ import { z } from 'zod';
 import {
    activeAnnotations,
    createToolResponse,
+   parseToolInput,
    type ToolResponse,
 } from '../lib/shared.js';
 
@@ -28,7 +29,28 @@ export const srActionInputSchema = z.object({
          'Optional action payload (e.g. kind, keys, text, command, role, name, max, path).',
       ),
 });
-const srActionToolInputSchema = srActionInputSchema.or(driverActionRequestSchema);
+function listDriverRequestActions(): string[] {
+   return driverActionRequestSchema.options.flatMap((variant) => {
+      const { action } = variant.shape;
+      return action instanceof z.ZodEnum ? action.options : [...action.values];
+   });
+}
+
+/**
+ * The schema `tools/list` publishes. The MCP SDK publishes parameters only for an object
+ * schema, so the handler checks the payload each action takes.
+ */
+const srActionPublishedInputSchema = z.object({
+   action: z
+      .enum([...new Set([...SR_ACTION_ENUM_VALUES, ...listDriverRequestActions()])])
+      .describe('The action to run. Actions not listed under payload take none.'),
+   payload: z
+      .record(z.string(), z.unknown())
+      .optional()
+      .describe(
+         'Fields for the action. next, previous: { kind?, level?, times? }. press: { keys: string[] }. type: { text }. goto, navigate: { role?, name?, max? }. find: { text }. elements: { kind, max? }. read-all: { max? }. table: { move }. checkpoint: { label }. wait: { for?, since?, ms?, timeoutMs? }. perform: { command, commandSet? }. screenshot, takeSnapshot: { path }. transcript: { since?, tail? }. focus: { appName?, windowTitle? }.',
+      ),
+});
 
 export const SR_ACTION_DESCRIPTION = generateSrActionDescription();
 
@@ -91,14 +113,20 @@ function normalizeActionInput(rawInput: unknown): DriverActionRequest {
 }
 
 async function handleSrAction(
-   input: unknown,
+   published: z.infer<typeof srActionPublishedInputSchema>,
 ): Promise<ToolResponse<Record<string, unknown>>> {
-   const normalized = normalizeActionInput(input);
+   // One schema per call, not a union of the two, so a rejection says which field is wrong.
+   const isDescribedAction = srActionEnum.safeParse(published.action).success,
+      normalized = normalizeActionInput(
+         parseToolInput(
+            isDescribedAction ? srActionInputSchema : driverActionRequestSchema,
+            published,
+         ),
+      );
    const result = driverActionResultSchema.parse(
       await runDriverSessionAction(normalized),
    );
-   const requestedAction = (input as { action?: string })?.action ?? normalized.action;
-   return createToolResponse({ ...attachExitCode(requestedAction, result) });
+   return createToolResponse({ ...attachExitCode(published.action, result) });
 }
 
 export function registerSrActionTool(server: McpServer): void {
@@ -107,7 +135,7 @@ export function registerSrActionTool(server: McpServer): void {
       {
          title: 'Screen reader action',
          description: SR_ACTION_DESCRIPTION,
-         inputSchema: srActionToolInputSchema,
+         inputSchema: srActionPublishedInputSchema,
          annotations: activeAnnotations,
       },
       handleSrAction,

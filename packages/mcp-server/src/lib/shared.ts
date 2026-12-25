@@ -6,6 +6,7 @@ import type {
    Platform,
 } from '@a11ied/contracts';
 import {
+   CliUsageError,
    DEFAULT_FAIL_ON_IMPACT,
    describeResolvedTarget,
    listWcagCriteria,
@@ -103,6 +104,22 @@ export function createToolResponse<TPayload>(
       structuredContent: payload,
       content: [{ type: 'text', text: summary ?? toJsonText(payload) }],
    };
+}
+
+/**
+ * Applies a tool's rules for each action. A tool that takes a different set of fields for
+ * each action publishes one object schema, because the MCP SDK publishes parameters only
+ * for an object, and checks the input against its union of actions here.
+ */
+export function parseToolInput<TSchema extends z.ZodType>(
+   schema: TSchema,
+   input: unknown,
+): z.output<TSchema> {
+   const parsed = schema.safeParse(input);
+   if (!parsed.success) {
+      throw new CliUsageError('validation-error', z.prettifyError(parsed.error));
+   }
+   return parsed.data;
 }
 
 export function createJsonResource(uri: string, payload: unknown): JsonResource {
