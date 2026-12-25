@@ -452,6 +452,34 @@ describe('automated findings', () => {
    });
 });
 
+describe('a scan finding on a page limited to other passes', () => {
+   it('fails its criterion in the report', () => {
+      const store = start({ target: 'x', criteria: ['2.1.1', '4.1.2'] });
+      addPage(store, { locator: 'https://example.test/', passes: ['keyboard'] });
+      recordAutomatedFinding(store, {
+         pageId: 'P1',
+         criterion: '4.1.2',
+         key: 'axe:button-name',
+         title: 'Buttons must have discernible text',
+         severity: 'critical',
+         description: 'd',
+         impact: 'i',
+         recommendation: 'r',
+         source: 'axe',
+         location: 'button',
+         detail: '',
+      });
+      const unit = claim(store, 'w1');
+      submitUnit(store, { unitId: unit.id, worker: 'w1', submission: passAll(unit) });
+      const report = buildAuditReport(store);
+
+      expect(report.verdict).toBe('fails');
+      expect(report.criteria.find((each) => each.info.id === '4.1.2')?.standing).toBe(
+         'fail',
+      );
+   });
+});
+
 describe('stale workers', () => {
    it('rejects a submission from a worker that no longer holds the unit', () => {
       const store = start({ target: 'x', criteria: ['2.4.7'] });

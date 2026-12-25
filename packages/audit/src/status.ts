@@ -158,19 +158,24 @@ function rollUp(outcomes: readonly PageOutcome[]): CriterionStanding {
    return order.find((standing) => present.has(standing)) ?? 'not-evaluated';
 }
 
-/** Rolls page outcomes up to one standing per criterion in scope. */
+/**
+ * Rolls page outcomes up to one standing per criterion in scope. An open finding fails
+ * its criterion even on a page with no unit for that criterion, such as a page limited to
+ * other passes that the scan still checked.
+ */
 export function listCriterionRollups(audit: Audit): CriterionRollup[] {
    const outcomes = listPageOutcomes(audit);
    const findings = listFindings(audit);
    return getConfig(audit).criteria.map((criterion) => {
-      const pages = outcomes.filter((each) => each.criterion === criterion);
-      return {
-         criterion,
-         standing: rollUp(pages),
-         pages,
-         findingIds: findings
+      const findingIds = findings
             .filter((finding) => failsCriterion(finding, criterion))
             .map((finding) => finding.id),
+         pages = outcomes.filter((each) => each.criterion === criterion);
+      return {
+         criterion,
+         standing: findingIds.length > 0 ? 'fail' : rollUp(pages),
+         pages,
+         findingIds,
       };
    });
 }
