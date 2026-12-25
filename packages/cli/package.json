@@ -1,6 +1,6 @@
 {
    "name": "a11ied",
-   "version": "0.4.1",
+   "version": "0.4.2",
    "description": "Accessibility testing from the terminal: WCAG lookup, axe scans, and VoiceOver, NVDA, or simulated screen reader sessions, as the a1 CLI, a test API, and an MCP server.",
    "keywords": [
       "a11y",
@@ -69,10 +69,10 @@
       "typecheck": "tsc -p tsconfig.json --noEmit"
    },
    "dependencies": {
-      "@a11ied/audit": "0.4.1",
-      "@a11ied/contracts": "0.4.1",
-      "@a11ied/core": "0.4.1",
-      "@a11ied/mcp-server": "0.4.1",
+      "@a11ied/audit": "0.4.2",
+      "@a11ied/contracts": "0.4.2",
+      "@a11ied/core": "0.4.2",
+      "@a11ied/mcp-server": "0.4.2",
       "@a1st/aix-core": "0.11.0",
       "@clack/prompts": "1.9.0",
       "@guidepup/record": "^0.1.0",
@@ -91,7 +91,7 @@
       "wrap-ansi": "10.0.1"
    },
    "devDependencies": {
-      "@a11ied/guidepup": "0.4.1",
+      "@a11ied/guidepup": "0.4.2",
       "@guidepup/virtual-screen-reader": "^0.32.1",
       "@modelcontextprotocol/sdk": "^1.32.0",
       "@types/react": "19.2.18",
