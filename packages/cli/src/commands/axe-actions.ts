@@ -1,7 +1,6 @@
 import {
    axeFailOnImpactSchema,
    cliExitCodes,
-   type AxeBaseline,
    type AxeFailOnImpact,
    type AxeRunResult,
    type AxeVerdict,
@@ -91,31 +90,6 @@ function parseFailOn(failOn: string | undefined): AxeFailOnImpact {
    return parseChoiceOption(axeFailOnImpactSchema, failOn, 'fail-on') ?? 'minor';
 }
 
-async function resolveBaseline(
-   core: typeof Core,
-   violations: AxeRunResult['violations'],
-   options: AxeActionOptions,
-): Promise<AxeBaseline | undefined> {
-   if (!options.baseline) {
-      if (options.updateBaseline) {
-         throw new core.CliUsageError(
-            'missing-baseline-path',
-            '--update-baseline requires --baseline <file>.',
-         );
-      }
-      return undefined;
-   }
-
-   const { readAxeBaseline, writeAxeBaseline } = await import('./axe-baseline.js');
-   if (options.updateBaseline) {
-      const baseline = core.buildBaselineFromViolations(violations);
-      await writeAxeBaseline(options.baseline, baseline);
-      return baseline;
-   }
-
-   return readAxeBaseline(options.baseline);
-}
-
 interface AxeTargetScan {
    target: { kind: string; value: string };
    result: AxeRunResult;
@@ -157,13 +131,23 @@ export async function handleAxeTargets(
    targets: ReadonlyArray<string | undefined>,
    options: AxeActionOptions,
 ): Promise<AxeTargetOutcome[]> {
-   const core = await import('#core');
-   const failOn = parseFailOn(options.failOn);
-   const scans = await Promise.all(
-      targets.map((target) => scanAxeTarget(target, options)),
-   );
-   const baseline = await resolveBaseline(
+   const [
       core,
+      { assertBaselineOptions, resolveAxeBaseline },
+      { withCriterionSuggestions },
+   ] = await Promise.all([
+      import('#core'),
+      import('./axe-baseline.js'),
+      import('../lib/lookup-suggestions.js'),
+   ]);
+   const failOn = parseFailOn(options.failOn);
+   assertBaselineOptions(options);
+   const scans = await withCriterionSuggestions(
+      core,
+      { lookupKey: options.criterion ?? '', version: options.wcag },
+      () => Promise.all(targets.map((target) => scanAxeTarget(target, options))),
+   );
+   const baseline = await resolveAxeBaseline(
       scans.flatMap((scan) => scan.result.violations),
       options,
    );

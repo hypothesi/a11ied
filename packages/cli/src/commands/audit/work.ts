@@ -20,6 +20,7 @@ import {
    plural,
 } from '@a11ied/audit';
 import type { Command } from 'commander';
+import { readInputFile } from '../../lib/read-input-file.js';
 import {
    addAuditOptions,
    runAuditCommand,
@@ -125,7 +126,7 @@ function registerShow(parent: Command): void {
 }
 
 function readSubmission(file: string): unknown {
-   const text = readFileSync(file === '-' ? STDIN_FD : file, 'utf8');
+   const text = file === '-' ? readFileSync(STDIN_FD, 'utf8') : readInputFile(file);
    try {
       const parsed: unknown = JSON.parse(text);
       return parsed;

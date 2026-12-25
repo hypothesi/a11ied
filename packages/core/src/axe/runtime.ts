@@ -13,6 +13,7 @@ import {
    type RawAxeResults,
 } from './scan.js';
 import {
+   assertKnownAxeRules,
    resolveCriterionSelection,
    resolveAllSelection,
    resolveLevelSelection,
@@ -99,6 +100,9 @@ export async function runAxe(
    options: AxeRunOptions,
 ): Promise<AxeRunResult> {
    const resolved = resolveAxeInput(options);
+   if (resolved.selection.kind === 'rule') {
+      await assertKnownAxeRules(resolved.ruleIds);
+   }
    const { raw, warnings } = await executeAxeScan(load, resolved.ruleIds, options);
    return buildParsedAxeResult({
       reportUrl: describeLoad(load),

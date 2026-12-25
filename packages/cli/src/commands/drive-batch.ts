@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-
 import type { Command } from 'commander';
 import { driverBatchStepSchema, type DriverBatchStep } from '#contracts';
 import { CliUsageError } from '#core';
@@ -10,6 +8,7 @@ import {
    type DriveActionOptions,
 } from './drive-options.js';
 import { parseTimeoutMs } from '../lib/parse-options.js';
+import { readInputFile } from '../lib/read-input-file.js';
 
 interface BatchOptions extends DriveActionOptions {
    continue?: boolean;
@@ -27,7 +26,7 @@ const BATCH_EXAMPLES = [
 
 async function readBatchSource(file: string | undefined): Promise<string> {
    if (file !== undefined) {
-      return readFile(file, 'utf8');
+      return readInputFile(file);
    }
    const chunks: string[] = [];
    for await (const chunk of process.stdin) {

@@ -10,10 +10,13 @@ import {
    addWaitForOption,
    addWcagVersionOption,
 } from '../lib/options.js';
+import { toChoiceParser } from '../lib/parse-options.js';
 import { handleCheckAction, type CheckActionOptions } from './check-actions.js';
 
+const CHECK_FORMATS = ['text', 'json', 'earl'] as const;
+
 interface CheckCommandOptions extends CheckActionOptions {
-   format?: string;
+   format?: (typeof CHECK_FORMATS)[number];
    out?: string;
 }
 
@@ -72,6 +75,7 @@ function buildCheckCommand(program: Command): Command {
                                     '--format <format>',
                                     'Output format: text, json, or earl. Defaults to text ' +
                                        '(json with --json).',
+                                    toChoiceParser(CHECK_FORMATS, 'format'),
                                  )
                                  .option(
                                     '--out <file>',

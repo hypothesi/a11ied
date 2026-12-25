@@ -54,11 +54,11 @@ function buildCriterionNotFound(
  * Runs a criterion lookup. A key that names no criterion fails with the closest ids, so a
  * typo such as 1.4.33 or contrast-minimun points at the criterion that was meant.
  */
-export async function withCriterionSuggestions(
+export async function withCriterionSuggestions<Result = LookupResult>(
    core: CoreModule,
    lookup: { lookupKey: string; version: string },
-   build: () => LookupResult | Promise<LookupResult>,
-): Promise<LookupResult> {
+   build: () => Result | Promise<Result>,
+): Promise<Result> {
    try {
       return await build();
    } catch (error) {

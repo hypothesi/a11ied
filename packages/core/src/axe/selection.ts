@@ -2,6 +2,7 @@ import type { AxeRunResult, WcagLevel, WcagVersion } from '@a11ied/contracts';
 import { getTestMethod, listCriteriaByLevel } from '@a11ied/wcag-engine';
 
 import { CliUsageError } from '../errors/cli-errors.js';
+import { normalizeEngineError } from '../errors/engine-errors.js';
 
 const LEVEL_ORDER_AA = 2;
 const LEVEL_ORDER_AAA = 3;
@@ -45,7 +46,11 @@ function resolveLevelRuleIds(level: WcagLevel, version: WcagVersion): string[] {
 }
 
 function resolveCriterionRuleIds(criterion: string, version: WcagVersion): string[] {
-   return getTestMethod(criterion, { version }).testMethod.axeRuleIds;
+   try {
+      return getTestMethod(criterion, { version }).testMethod.axeRuleIds;
+   } catch (error) {
+      return normalizeEngineError(error);
+   }
 }
 
 function resolveAllRuleIds(version: WcagVersion): string[] {
@@ -134,4 +139,19 @@ export function resolveRuleSelection(ruleIds: string[]): {
       },
       ruleIds: uniqueRuleIds,
    };
+}
+
+/** Rejects a rule id the installed axe-core does not have, before a browser starts. */
+export async function assertKnownAxeRules(ruleIds: readonly string[]): Promise<void> {
+   const { default: axeCore } = await import('axe-core');
+   const known = new Set(axeCore.getRules().map((rule) => rule.ruleId));
+   const unknown = ruleIds.filter((ruleId) => !known.has(ruleId));
+
+   if (unknown.length > 0) {
+      throw new CliUsageError(
+         'axe-rule-not-found',
+         `axe-core has no rule named ${unknown.map((ruleId) => `"${ruleId}"`).join(', ')}. Rule ids look like image-alt or color-contrast.`,
+         { ruleIds: unknown },
+      );
+   }
 }

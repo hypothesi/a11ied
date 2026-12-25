@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
-import { axeBaselineSchema, type AxeBaseline } from '#contracts';
-import { CliEnvironmentError, CliUsageError } from '#core';
+import { axeBaselineSchema, type AxeBaseline, type AxeRunResult } from '#contracts';
+import { buildBaselineFromViolations, CliEnvironmentError, CliUsageError } from '#core';
 import { writeOutputFile } from '../lib/write-output-file.js';
 
 const BASELINE_INDENT = 2;
@@ -67,4 +67,40 @@ export async function writeAxeBaseline(
          { path, cause: toCauseMessage(error) },
       );
    }
+}
+
+interface BaselineOptions {
+   baseline?: string | undefined;
+   updateBaseline?: boolean | undefined;
+}
+
+/** Call before the scan, so a missing --baseline is reported without waiting for it. */
+export function assertBaselineOptions(options: BaselineOptions): void {
+   if (options.updateBaseline && !options.baseline) {
+      throw new CliUsageError(
+         'missing-baseline-path',
+         '--update-baseline requires --baseline <file>.',
+      );
+   }
+}
+
+/**
+ * Reads the baseline file, or with `--update-baseline` writes one that accepts every
+ * given violation. Returns nothing when no baseline file was given.
+ */
+export async function resolveAxeBaseline(
+   violations: AxeRunResult['violations'],
+   options: BaselineOptions,
+): Promise<AxeBaseline | undefined> {
+   assertBaselineOptions(options);
+   if (!options.baseline) {
+      return undefined;
+   }
+   if (!options.updateBaseline) {
+      return readAxeBaseline(options.baseline);
+   }
+
+   const baseline = buildBaselineFromViolations(violations);
+   await writeAxeBaseline(options.baseline, baseline);
+   return baseline;
 }

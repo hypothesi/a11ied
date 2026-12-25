@@ -144,3 +144,21 @@ export function parseChoiceOption<Choice extends string>(
       { field, value, supportedValues: [...schema.options] },
    );
 }
+
+/**
+ * Builds a Commander option parser that accepts only the listed values, for an option
+ * whose value selects a code path before the shared output envelope exists.
+ */
+export function toChoiceParser<Choice extends string>(
+   choices: readonly Choice[],
+   field: string,
+): (value: string) => Choice {
+   const schema: ChoiceSchema<Choice> = {
+      options: choices,
+      safeParse: (value) => {
+         const match = choices.find((choice) => choice === value);
+         return match === undefined ? { success: false } : { success: true, data: match };
+      },
+   };
+   return toOptionParser((value) => parseChoiceOption(schema, value, field));
+}

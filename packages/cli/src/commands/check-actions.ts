@@ -18,35 +18,19 @@ export interface CheckActionOptions {
    storageState?: string;
 }
 
-async function resolveBaseline(
-   core: typeof Core,
-   report: PageCheck,
-   options: CheckActionOptions,
-): Promise<ReturnType<typeof core.buildBaselineFromViolations> | undefined> {
-   if (!options.baseline) {
-      return undefined;
-   }
-
-   const { readAxeBaseline, writeAxeBaseline } = await import('./axe-baseline.js');
-   if (!options.updateBaseline) {
-      return readAxeBaseline(options.baseline);
-   }
-
-   const baseline = core.buildBaselineFromViolations(report.axe.violations);
-   await writeAxeBaseline(options.baseline, baseline);
-   return baseline;
-}
-
 async function buildVerdict(
    core: typeof Core,
    report: PageCheck,
    options: CheckActionOptions,
 ): Promise<AxeVerdict> {
-   const { axeFailOnImpactSchema } = await import('#contracts');
+   const [{ axeFailOnImpactSchema }, { resolveAxeBaseline }] = await Promise.all([
+      import('#contracts'),
+      import('./axe-baseline.js'),
+   ]);
    const failOn =
       parseChoiceOption(axeFailOnImpactSchema, options.failOn, 'fail-on') ??
       core.DEFAULT_FAIL_ON_IMPACT;
-   const baseline = await resolveBaseline(core, report, options);
+   const baseline = await resolveAxeBaseline(report.axe.violations, options);
 
    return core.evaluateAxeVerdict({
       violations: report.axe.violations,
@@ -71,11 +55,18 @@ export async function runCheck(
    target: string | undefined,
    options: CheckActionOptions,
 ): Promise<CheckRun> {
-   const [{ resolvePageTarget }, { buildPageTargetInput }, core] = await Promise.all([
+   const [
+      { resolvePageTarget },
+      { buildPageTargetInput },
+      core,
+      { assertBaselineOptions },
+   ] = await Promise.all([
       import('../lib/execute.js'),
       import('../lib/target-input.js'),
       import('#core'),
+      import('./axe-baseline.js'),
    ]);
+   assertBaselineOptions(options);
    const resolved = await resolvePageTarget(
       buildPageTargetInput(target, options, 'check'),
    );

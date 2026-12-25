@@ -7,7 +7,10 @@ import {
    addVerboseOption,
    addWcagVersionOption,
 } from '../lib/options.js';
+import { toChoiceParser } from '../lib/parse-options.js';
 import { handleAxeAction, type AxeActionOptions } from './axe-actions.js';
+
+const AXE_FORMATS = ['text', 'json', 'sarif', 'earl'] as const;
 
 const AXE_GROUPS = {
    rules: 'Choose rules:',
@@ -85,6 +88,7 @@ function addAxeOutputOptions(command: Command): Command {
       .option(
          '--format <format>',
          'Output format: text, json, sarif, or earl. Defaults to text (json with --json).',
+         toChoiceParser(AXE_FORMATS, 'format'),
       )
       .option('--out <file>', 'Write the report to this file instead of stdout.');
 }
@@ -114,7 +118,7 @@ function buildAxeCommand(program: Command): Command {
 }
 
 interface AxeCommandOptions extends AxeActionOptions {
-   format?: string;
+   format?: (typeof AXE_FORMATS)[number];
    out?: string;
 }
 

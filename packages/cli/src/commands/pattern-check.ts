@@ -35,9 +35,10 @@ function buildCheckCommand(patternCommand: Command): Command {
                      .summary('Check a page against one ARIA pattern example.')
                      .description(
                         'Press every key the APG example declares and check its documented ' +
-                           'attributes against the page. Reports a declared key that does ' +
-                           'nothing and an attribute that is missing; prints every other key ' +
-                           "next to the guide's own description for a person to judge.",
+                           'attributes against the page. Fails for a declared key that does ' +
+                           'nothing and an attribute that refers to an id the page does not ' +
+                           'have; prints every other key and attribute next to the ' +
+                           "guide's own description for a person to judge.",
                      )
                      .requiredOption(
                         '--pattern <exampleId>',
