@@ -95,17 +95,17 @@ async function executeBatchAction(
    file: string | undefined,
    options: BatchOptions,
 ): Promise<CommandExecution> {
-   const core = await import('#core');
+   const [core, { createNoSessionError }] = await Promise.all([
+      import('#core'),
+      import('../lib/execute.js'),
+   ]);
    const steps = parseBatchSteps(await readBatchSource(file));
    if (steps.length === 0) {
       throw new CliUsageError('validation-error', 'The batch has no actions.', { file });
    }
    const session = await core.getActiveDriverSession();
    if (!session) {
-      throw new CliUsageError(
-         'missing-session',
-         'No active screen reader session. Start one with "a1 sr start".',
-      );
+      throw createNoSessionError();
    }
    const batch = await core.runDriverSessionBatch({
       steps,

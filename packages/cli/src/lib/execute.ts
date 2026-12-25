@@ -11,6 +11,7 @@ import {
 import {
    CliUsageError,
    getActiveDriverSession,
+   MISSING_SESSION_MESSAGE,
    resolveAvailableDefaultTarget,
    resolveDriverMode,
    runDriverSessionAction,
@@ -152,10 +153,7 @@ export async function executeCommand(
 
 /** Raised by every sr verb that needs a session when none is active. */
 export function createNoSessionError(): CliUsageError {
-   return new CliUsageError(
-      'missing-session',
-      'No active screen reader session. Start one with "a1 sr start".',
-   );
+   return new CliUsageError('missing-session', MISSING_SESSION_MESSAGE);
 }
 
 /** Builds the warnings that explain which screen reader was chosen when --sr was omitted. */

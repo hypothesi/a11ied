@@ -20,6 +20,8 @@ function quoteShellArgument(value: string): string {
 /**
  * The commands that continue from a checked page. A command is left out when it cannot
  * open the page: `a1 sr walk` takes only an http(s) URL, and inline HTML has no address.
+ * The walk uses the simulated reader, because without --sr the command starts VoiceOver
+ * on a Mac that is set up for it, and a printed hint must not take over the keyboard.
  */
 export function buildPageFollowUpCommands(target: string): {
    audit?: string;
@@ -28,7 +30,7 @@ export function buildPageFollowUpCommands(target: string): {
    const quoted = quoteShellArgument(target);
    return {
       ...(isPageUrl(target) ? { audit: `a1 audit init ${quoted} --page` } : {}),
-      ...(isHttpUrl(target) ? { walk: `a1 sr walk ${quoted}` } : {}),
+      ...(isHttpUrl(target) ? { walk: `a1 sr walk ${quoted} --sr virtual` } : {}),
    };
 }
 

@@ -205,14 +205,23 @@ function manualCriterionLines(entries: CriterionRollupEntry[]): string[] {
 
 function followUpLines(url: string): string[] {
    const { audit, walk } = buildPageFollowUpCommands(url),
-      lines = [
+      hints = [
          ...(walk === undefined
             ? []
-            : [`${dim('Read the page as a screen reader does:')}  ${code(walk)}`]),
+            : [
+                 {
+                    label: 'Read the page with the simulated screen reader:',
+                    command: walk,
+                 },
+              ]),
          ...(audit === undefined
             ? []
-            : [`${dim('Judge these criteria and get a report:')}  ${code(audit)}`]),
-      ];
+            : [{ label: 'Judge these criteria and get a report:', command: audit }]),
+      ],
+      labelWidth = Math.max(0, ...hints.map((hint) => hint.label.length)),
+      lines = hints.map(
+         (hint) => `${dim(hint.label.padEnd(labelWidth))}  ${code(hint.command)}`,
+      );
    return lines.length > 0 ? ['', ...lines] : [];
 }
 

@@ -57,7 +57,7 @@ describe('buildNextCommands', () => {
          target: 'https://example.com',
       });
 
-      expect(commands).toContain('a1 sr walk https://example.com');
+      expect(commands).toContain('a1 sr walk https://example.com --sr virtual');
    });
 
    it('quotes a URL the shell would otherwise split at &', () => {
@@ -68,7 +68,7 @@ describe('buildNextCommands', () => {
       });
 
       expect(commands).toContain(
-         "a1 sr walk 'https://example.com/search?q=shoes&page=2'",
+         "a1 sr walk 'https://example.com/search?q=shoes&page=2' --sr virtual",
       );
    });
 

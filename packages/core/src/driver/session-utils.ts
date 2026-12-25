@@ -66,11 +66,16 @@ export async function writeSessionMetadata(
    );
 }
 
+/**
+ * States which reader the suggested command starts, because `a1 sr start` without --sr
+ * starts VoiceOver on a Mac that is set up for it, and VoiceOver takes over the
+ * keyboard.
+ */
+export const MISSING_SESSION_MESSAGE =
+   'No active screen reader session. Start one with "a1 sr start <url> --sr virtual" for the simulated reader. Without --sr, the command starts the screen reader that is set up on this computer.';
+
 export function createMissingSessionError(): CliEnvironmentError {
-   return new CliEnvironmentError(
-      'session-not-found',
-      'No active screen reader session. Start one with "a1 sr start".',
-   );
+   return new CliEnvironmentError('session-not-found', MISSING_SESSION_MESSAGE);
 }
 
 /** Prevents a session-bound handle from adopting another active owner. */

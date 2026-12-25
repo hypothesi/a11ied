@@ -175,6 +175,7 @@ export {
    resolveStateRoot,
    STATE_DIR_ENV_VAR,
 } from './driver/environment.js';
+export { MISSING_SESSION_MESSAGE } from './driver/session-utils.js';
 export {
    buildDriverTranscript,
    formatTranscript,

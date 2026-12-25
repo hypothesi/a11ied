@@ -77,12 +77,11 @@ const toc = [
          roles on the page.
       </p>
       <p>
-         Read a suggested command before a script runs it. <code>a1 sr walk</code> has no
-         <code>--sr</code> here, so on a Mac that is set up for VoiceOver it starts VoiceOver.
-         Add <code>--sr virtual</code> to run it unattended.
+         The suggested <code>a1 sr walk</code> command has <code>--sr virtual</code>, so it
+         uses the simulated screen reader and can run unattended.
       </p>
       <pre><code>{`a1 check ${practiceURL} --json 2>/dev/null | jq -r '.result.nextCommands[]'`}</code></pre>
-      <pre data-label="OUTPUT"><code>{`a1 wcag rule button-name\na1 wcag rule color-contrast\na1 wcag rule image-alt\na1 sr walk ${practiceURL}\n...`}</code></pre>
+      <pre data-label="OUTPUT"><code>{`a1 wcag rule button-name\na1 wcag rule color-contrast\na1 wcag rule image-alt\na1 sr walk ${practiceURL} --sr virtual\n...`}</code></pre>
    </section>
 
    <section>

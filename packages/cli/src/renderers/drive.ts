@@ -238,7 +238,12 @@ export function renderDriveStatusText(
    options: { verbose: boolean },
 ): string {
    if (envelope.result?.noSession === true) {
-      return ['No active session.', '', dim('Start one with: a1 sr start')].join('\n');
+      return [
+         'No active session.',
+         '',
+         dim('Start one with the simulated reader: a1 sr start <url> --sr virtual'),
+         dim('Without --sr, the screen reader that is set up on this computer starts.'),
+      ].join('\n');
    }
    const parsed = driverActionResultSchema.safeParse(envelope.result);
    if (!parsed.success) {

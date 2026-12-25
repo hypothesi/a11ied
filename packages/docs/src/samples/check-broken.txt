@@ -38,8 +38,8 @@ Check by hand
     • 2.1.2  No Keyboard Trap
     ...
 
-  Read the page as a screen reader does:  a1 sr walk PRACTICE_URL
-  Judge these criteria and get a report:  a1 audit init PRACTICE_URL --page
+  Read the page with the simulated screen reader:  a1 sr walk PRACTICE_URL --sr virtual
+  Judge these criteria and get a report:           a1 audit init PRACTICE_URL --page
 
 The page
   Titled Team | Northwind, opening with Team.
