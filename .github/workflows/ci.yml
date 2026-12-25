@@ -55,6 +55,14 @@ jobs:
          - name: Test
            run: npm test
 
+         # The node tests use the Chrome on the runner. Browser mode needs the Chromium
+         # build that Playwright downloads.
+         - name: Install Chromium for the browser tests
+           run: npx playwright install chromium
+
+         - name: Test a11ied/browser in a browser
+           run: npm run test:browser
+
    pack:
       needs:
          - standards

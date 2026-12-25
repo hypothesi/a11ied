@@ -54,7 +54,8 @@ npm test            # the Vitest suite
 Depending on what you changed, also run:
 
 - `npm run test:browser` for code under `a11ied/browser` (files named
-  `*.browser.test.ts`).
+  `*.browser.test.ts`). It runs in the Chromium build that Playwright downloads, so run
+  `npx playwright install chromium` once first.
 - `npm run prose` for the README, the docs site, and other prose. It runs
   [Vale](https://vale.sh) with the project's plain English style.
 - `npm run dev:docs` to see a docs page change in the browser.

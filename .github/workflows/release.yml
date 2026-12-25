@@ -95,6 +95,12 @@ jobs:
          - name: Test
            run: npm test
 
+         - name: Install Chromium for the browser tests
+           run: npx playwright install chromium
+
+         - name: Test a11ied/browser in a browser
+           run: npm run test:browser
+
          - name: Pack public workspaces
            run: npm run pack:check
 
