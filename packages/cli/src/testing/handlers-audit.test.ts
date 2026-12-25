@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -199,7 +199,50 @@ describe('a1 audit, start to report', () => {
       },
       TEST_TIMEOUT_VERY_LONG,
    );
+});
 
+describe('a1 audit submit from a worker without the claim', () => {
+   it(
+      'takes no screenshot for a worker that does not hold the unit',
+      async () => {
+         const file = join(root, 'not-held.json');
+         writeFileSync(
+            file,
+            JSON.stringify({
+               results: [],
+               findings: [
+                  {
+                     criterion: '2.4.7',
+                     location: 'The button',
+                     screenshot: { selector: 'button' },
+                  },
+               ],
+            }),
+         );
+
+         const result = await runCli([
+            'audit',
+            'submit',
+            'P1.keyboard',
+            '--audit',
+            'e2e',
+            '--worker',
+            'w9',
+            '--file',
+            file,
+         ]);
+
+         expect(result.status).toBe(EXIT_USAGE);
+         expect(result.stderr).toContain('unit-not-held');
+         expect(existsSync(join(root, 'e2e', 'evidence', 'P1.keyboard'))).toStrictEqual(
+            false,
+         );
+      },
+      TEST_TIMEOUT_VERY_LONG,
+   );
+});
+
+describe('a1 audit next with no unit left', () => {
    it(
       'tells a worker to stop when no unit is left for it',
       async () => {

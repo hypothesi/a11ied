@@ -162,6 +162,7 @@ function registerSubmit(parent: Command): void {
             const { captureSubmissionEvidence } = await import('#core');
             const { submission, problems } = await captureSubmissionEvidence(audit, {
                unitId,
+               worker: options.worker,
                submission: readSubmission(options.file),
             });
             const receipt = submitUnit(audit, {

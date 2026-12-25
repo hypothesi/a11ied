@@ -338,6 +338,7 @@ function registerWorkTools(server: McpServer): void {
             await withAudit(input.audit, async (audit) => {
                const { submission, problems } = await captureSubmissionEvidence(audit, {
                   unitId: input.unit,
+                  worker: input.worker,
                   submission: input.submission,
                });
                return {
