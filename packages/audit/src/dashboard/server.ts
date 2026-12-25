@@ -8,9 +8,11 @@ import { renderDashboardHtml, type UpdateNotice } from './render.js';
 
 const DEFAULT_REFRESH_SECONDS = 5;
 const HTTP_OK = 200;
+const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
 const HTTP_ERROR = 500;
 const LOCALHOST = '127.0.0.1';
+const LOCAL_HOSTNAMES: ReadonlySet<string> = new Set([LOCALHOST, 'localhost']);
 
 export interface DashboardServer {
    url: string;
@@ -65,6 +67,15 @@ function route(audit: Audit, path: string, options: DashboardServerOptions): Rep
 }
 
 /**
+ * A page on another site can point its own host name at 127.0.0.1 and then read this
+ * server from the user's browser. That request has the other site's name in Host.
+ */
+function isLocalHost(host: string | undefined): boolean {
+   const address = `http://${host ?? ''}`;
+   return URL.canParse(address) && LOCAL_HOSTNAMES.has(new URL(address).hostname);
+}
+
+/**
  * Serves a live progress page for one audit on localhost. It only reads the audit, so it
  * is safe to leave running while workers write.
  */
@@ -75,6 +86,14 @@ export async function startDashboardServer(
 ): Promise<DashboardServer> {
    const server: Server = createServer((request, response) => {
       try {
+         if (!isLocalHost(request.headers.host)) {
+            send(response, {
+               status: HTTP_FORBIDDEN,
+               type: 'text/plain',
+               body: 'Open the dashboard at the address a1 printed.',
+            });
+            return;
+         }
          const { pathname } = new URL(request.url ?? '/', 'http://localhost');
          send(response, route(audit, pathname, options));
       } catch (error) {
