@@ -142,7 +142,10 @@ function patternExampleLines(examples: ApgExample[]): string[] {
    }
    const rows = examples.map((example) => [example.id, example.title]);
    return [
-      ...section(count(examples.length, 'example'), table(['Id', 'Title'], rows)),
+      ...section(
+         `${count(examples.length, 'example')} with an ID`,
+         table(['Id', 'Title'], rows),
+      ),
       '',
       `${dim('Run')} a1 pattern <example_id> ${dim('with one of the IDs above to view an example for this pattern')}`,
    ];

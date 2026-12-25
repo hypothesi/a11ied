@@ -124,12 +124,14 @@ export function registerPressCommand(driveCommand: Command): void {
 }
 
 export function registerTypeCommand(driveCommand: Command): void {
-   addDriveAutoStartOptions(
-      driveCommand
-         .command('type <text>')
-         .helpGroup(DRIVE_GROUPS.interact)
-         .summary('Type text through the active target.')
-         .description('Type text through the active target.'),
+   addPhraseOption(
+      addDriveAutoStartOptions(
+         driveCommand
+            .command('type <text>')
+            .helpGroup(DRIVE_GROUPS.interact)
+            .summary('Type text through the active target.')
+            .description('Type text through the active target.'),
+      ),
    ).action(async (text: string, options: DriveAutoStartOptions) => {
       const { executeDriveActionCommand, renderDriveReadText } = await loadDriveRunner();
       await executeDriveActionCommand({
