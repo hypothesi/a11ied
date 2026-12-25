@@ -54,8 +54,9 @@ export function focusExecFile(
 }
 export const FOCUS_COMMAND_TIMEOUT_MS = 5000;
 
+/** Escapes text for the inside of a double-quoted AppleScript string. */
 export function escapeAppleScriptString(value: string): string {
-   return value.replaceAll('\\', String.raw`\\`).replaceAll('"', String.raw`\\"`);
+   return value.replaceAll('\\', String.raw`\\`).replaceAll('"', String.raw`\"`);
 }
 
 export function escapePowerShellString(value: string): string {

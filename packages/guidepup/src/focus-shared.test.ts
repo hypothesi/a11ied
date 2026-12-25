@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { describe, expect, it, vi } from 'vitest';
 
-import { focusExecFile } from './focus-shared.js';
+import { escapeAppleScriptString, focusExecFile } from './focus-shared.js';
 
 vi.mock('node:child_process', () => ({
    // The callback is the last argument. The promisified helper resolves with its value.
@@ -26,5 +26,13 @@ describe('focusExecFile', () => {
          expect.objectContaining({ timeout, windowsHide: true }),
          expect.any(Function),
       );
+   });
+});
+
+describe('escapeAppleScriptString', () => {
+   it('keeps a quote in a window title inside the AppleScript string', () => {
+      const escaped = escapeAppleScriptString(String.raw`My "Draft" C:\notes`);
+
+      expect(escaped).toStrictEqual(String.raw`My \"Draft\" C:\\notes`);
    });
 });

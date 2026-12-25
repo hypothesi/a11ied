@@ -4,6 +4,7 @@ import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { BrowserAutomationCandidate, DriverFocusTarget } from '@a11ied/contracts';
+import { escapeAppleScriptString } from '@a11ied/guidepup';
 
 import { createBrowserAutomationPolicy } from './detection.js';
 
@@ -108,10 +109,6 @@ function waitForChildExit(
          );
       });
    });
-}
-
-function escapeAppleScriptString(value: string): string {
-   return value.replaceAll('\\', String.raw`\\`).replaceAll('"', String.raw`\"`);
 }
 
 function resolveAppPath(candidate: BrowserAutomationCandidate): string | undefined {

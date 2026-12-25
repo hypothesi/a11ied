@@ -17,6 +17,7 @@ export {
 } from './portable-navigation.js';
 export { delay, ignoreError, repeatUntil, runInOrder } from './sequential.js';
 export { queryFocusedAxProperties } from './ax-properties-mac.js';
+export { escapeAppleScriptString } from './focus-shared.js';
 export {
    DriverCommandError,
    driverCommandSets,
