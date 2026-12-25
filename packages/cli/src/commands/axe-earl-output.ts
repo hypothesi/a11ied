@@ -18,15 +18,13 @@ export async function handleAxeEarlFormat(
    targets: string[],
    options: AxeActionOptions & { out?: string },
 ): Promise<void> {
-   const [{ handleAxeAction }, { buildAxeEarlReport }] = await Promise.all([
+   const [{ handleAxeTargets }, { buildAxeEarlReport }] = await Promise.all([
       import('./axe-actions.js'),
       import('#core'),
    ]);
 
    const effectiveTargets = targets.length > 0 ? targets : [undefined];
-   const reports = await Promise.all(
-      effectiveTargets.map((target) => handleAxeAction(target, options)),
-   );
+   const reports = await handleAxeTargets(effectiveTargets, options);
 
    const earlReport = buildAxeEarlReport(
       reports.map((report) => report.result),

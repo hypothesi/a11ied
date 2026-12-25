@@ -93,7 +93,7 @@ function parseFailOn(failOn: string | undefined): AxeFailOnImpact {
 
 async function resolveBaseline(
    core: typeof Core,
-   result: AxeRunResult,
+   violations: AxeRunResult['violations'],
    options: AxeActionOptions,
 ): Promise<AxeBaseline | undefined> {
    if (!options.baseline) {
@@ -108,7 +108,7 @@ async function resolveBaseline(
 
    const { readAxeBaseline, writeAxeBaseline } = await import('./axe-baseline.js');
    if (options.updateBaseline) {
-      const baseline = core.buildBaselineFromViolations(result.violations);
+      const baseline = core.buildBaselineFromViolations(violations);
       await writeAxeBaseline(options.baseline, baseline);
       return baseline;
    }
@@ -116,30 +116,21 @@ async function resolveBaseline(
    return readAxeBaseline(options.baseline);
 }
 
-async function buildVerdict(
-   core: typeof Core,
-   result: AxeRunResult,
-   options: AxeActionOptions,
-): Promise<AxeVerdict> {
-   const baseline = await resolveBaseline(core, result, options);
-   const input: Parameters<typeof core.evaluateAxeVerdict>[0] = {
-      violations: result.violations,
-      failOn: parseFailOn(options.failOn),
-   };
-   if (baseline) {
-      input.baseline = baseline;
-   }
-   return core.evaluateAxeVerdict(input);
+interface AxeTargetScan {
+   target: { kind: string; value: string };
+   result: AxeRunResult;
 }
 
-export async function handleAxeAction(
-   target: string | undefined,
-   options: AxeActionOptions,
-): Promise<{
+export interface AxeTargetOutcome {
    target: { kind: string; value: string };
    result: AxeRunResult & { verdict: AxeVerdict };
    exitCode: number;
-}> {
+}
+
+async function scanAxeTarget(
+   target: string | undefined,
+   options: AxeActionOptions,
+): Promise<AxeTargetScan> {
    const [{ resolvePageTarget, resolveRunAxeSelection }, { buildPageTargetInput }, core] =
       await Promise.all([
          import('../lib/execute.js'),
@@ -147,19 +138,57 @@ export async function handleAxeAction(
          import('#core'),
       ]);
    const resolved = await resolvePageTarget(buildPageTargetInput(target, options, 'axe'));
-   const selection = resolveRunAxeSelection(options);
    const result = await runAxeForSelection({
       core,
       load: resolved.load,
-      selection,
+      selection: resolveRunAxeSelection(options),
       wcagVersion: options.wcag,
       scanOptions: buildScanOptions(core, options, resolved.load),
    });
-   const verdict = await buildVerdict(core, result, options);
 
-   return {
-      target: resolved.reportTarget,
-      result: { ...result, verdict },
-      exitCode: verdict.passed ? cliExitCodes.success : cliExitCodes.assertion,
-   };
+   return { target: resolved.reportTarget, result };
+}
+
+/**
+ * Scans every target, then reads or writes the baseline file once for all of them, so
+ * `--update-baseline` records the findings of every scanned page.
+ */
+export async function handleAxeTargets(
+   targets: ReadonlyArray<string | undefined>,
+   options: AxeActionOptions,
+): Promise<AxeTargetOutcome[]> {
+   const core = await import('#core');
+   const failOn = parseFailOn(options.failOn);
+   const scans = await Promise.all(
+      targets.map((target) => scanAxeTarget(target, options)),
+   );
+   const baseline = await resolveBaseline(
+      core,
+      scans.flatMap((scan) => scan.result.violations),
+      options,
+   );
+
+   return scans.map((scan) => {
+      const verdict = core.evaluateAxeVerdict({
+         violations: scan.result.violations,
+         failOn,
+         ...(baseline ? { baseline } : {}),
+      });
+      return {
+         target: scan.target,
+         result: { ...scan.result, verdict },
+         exitCode: verdict.passed ? cliExitCodes.success : cliExitCodes.assertion,
+      };
+   });
+}
+
+export async function handleAxeAction(
+   target: string | undefined,
+   options: AxeActionOptions,
+): Promise<AxeTargetOutcome> {
+   const [outcome] = await handleAxeTargets([target], options);
+   if (!outcome) {
+      throw new Error('The scan returned no report.');
+   }
+   return outcome;
 }

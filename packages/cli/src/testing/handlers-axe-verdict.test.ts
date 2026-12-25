@@ -108,6 +108,25 @@ async function assertAxeBaselineRoundTrip(baseUrl: string): Promise<void> {
    ).toBeGreaterThan(0);
 }
 
+async function assertAxeBaselineCoversEveryTarget(baseUrl: string): Promise<void> {
+   const tempRoot = await createTempRoot(tempRoots);
+   const baselinePath = join(tempRoot, 'axe-baseline.json');
+   const targets = [
+      `${baseUrl}/button-name-failure.html`,
+      `${baseUrl}/contrast-failure.html`,
+   ];
+
+   await runCli(['axe', ...targets, '--baseline', baselinePath, '--update-baseline']);
+   const accepted = await runCli(['axe', ...targets, '--baseline', baselinePath]);
+   const { acceptedFindings } = JSON.parse(await readFile(baselinePath, 'utf8')) as {
+      acceptedFindings: string[];
+   };
+
+   expect(acceptedFindings.some((key) => key.startsWith('button-name::'))).toBe(true);
+   expect(acceptedFindings.some((key) => key.startsWith('color-contrast::'))).toBe(true);
+   expect(accepted.status).toBe(EXIT_SUCCESS);
+}
+
 async function assertAxeMissingBaselinePath(baseUrl: string): Promise<void> {
    const result = await runCli([
       'axe',
@@ -143,6 +162,14 @@ describe('cli run axe / verdict', () => {
       '--update-baseline accepts current findings, then --baseline honors them',
       async () => {
          await assertAxeBaselineRoundTrip(testServer.getBaseUrl());
+      },
+      TEST_TIMEOUT_LONG,
+   );
+
+   it(
+      '--update-baseline with several targets accepts the findings of every page',
+      async () => {
+         await assertAxeBaselineCoversEveryTarget(testServer.getBaseUrl());
       },
       TEST_TIMEOUT_LONG,
    );

@@ -12,15 +12,13 @@ export async function handleAxeSarifFormat(
    targets: string[],
    options: AxeActionOptions & { out?: string },
 ): Promise<void> {
-   const [{ handleAxeAction }, { buildAxeSarifLog }] = await Promise.all([
+   const [{ handleAxeTargets }, { buildAxeSarifLog }] = await Promise.all([
       import('./axe-actions.js'),
       import('#core'),
    ]);
 
    const effectiveTargets = targets.length > 0 ? targets : [undefined];
-   const reports = await Promise.all(
-      effectiveTargets.map((target) => handleAxeAction(target, options)),
-   );
+   const reports = await handleAxeTargets(effectiveTargets, options);
 
    const sarifLog = buildAxeSarifLog(reports.map((report) => report.result));
    const output = `${JSON.stringify(sarifLog, undefined, SARIF_INDENT)}\n`;
