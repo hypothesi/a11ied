@@ -1,7 +1,8 @@
 import { cliCommandFamilySchema, cliExitCodes, type CliCommandFamily } from '#contracts';
 import type { Command, CommanderError } from 'commander';
 import { JSON_INDENT } from './constants.js';
-import { createEnvelope } from './helpers.js';
+import { errorLine } from './format.js';
+import { createEnvelope, normalizeError } from './helpers.js';
 
 /** Commander throws these after printing help or the version, which is not a failure. */
 const DISPLAY_CODES = new Set(['commander.helpDisplayed', 'commander.version']);
@@ -92,4 +93,35 @@ export function reportCommanderError(
       completedAt: now,
    });
    process.stdout.write(`${JSON.stringify(envelope, undefined, JSON_INDENT)}\n`);
+}
+
+/**
+ * Reports an error a command threw outside its own error handling, such as an option
+ * value that is parsed before the command runs. Node would print a stack trace and exit
+ * 1, which is not an exit code a1 documents.
+ */
+export function reportUncaughtError(
+   error: unknown,
+   run: { program: Command; userArgs: readonly string[] },
+): void {
+   const { errors, exitCode } = normalizeError(error),
+      now = new Date();
+   process.exitCode = exitCode;
+   if (run.userArgs.includes('--json')) {
+      const envelope = createEnvelope({
+         ok: false,
+         ...findCommandPath(run.program, run.userArgs),
+         wcagVersion: undefined,
+         target: undefined,
+         result: undefined,
+         warnings: [],
+         errors,
+         startedAt: now,
+         completedAt: now,
+      });
+      process.stdout.write(`${JSON.stringify(envelope, undefined, JSON_INDENT)}\n`);
+   }
+   process.stderr.write(
+      `${errorLine(errors[0]?.code ?? 'unknown', errors[0]?.message ?? 'Unknown error')}\n`,
+   );
 }

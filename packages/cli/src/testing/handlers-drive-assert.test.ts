@@ -213,3 +213,20 @@ describe('cli sr expect with no active session', () => {
       TEST_TIMEOUT_LONG,
    );
 });
+
+describe('cli sr wait with an option value that cannot be parsed', () => {
+   it(
+      'exits 2 with the JSON error envelope and no stack trace',
+      async () => {
+         const run = await runCli(['sr', 'wait', '--timeout', 'abc', '--json']);
+
+         expect(run.status).toBe(EXIT_USAGE);
+         expect(parseJsonOutput(run.stdout)).toMatchObject({
+            ok: false,
+            errors: [{ code: 'validation-error' }],
+         });
+         expect(run.stderr).not.toContain('    at ');
+      },
+      TEST_TIMEOUT_LONG,
+   );
+});

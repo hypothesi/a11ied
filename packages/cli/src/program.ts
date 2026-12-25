@@ -4,6 +4,7 @@ import { registerSessionCommands } from './commands/drive.js';
 import { registerAxeCommand } from './commands/axe.js';
 import { registerTreeCommand } from './commands/tree.js';
 import { registerAuditCommand } from './commands/audit/index.js';
+import { toUsageError } from './commands/audit/run.js';
 import { registerCaptureCommand } from './commands/capture.js';
 import { registerCheckCommand } from './commands/check.js';
 import { registerSetupCommand } from './commands/setup.js';
@@ -12,7 +13,11 @@ import { registerUpdateCommand } from './commands/update.js';
 import { registerPatternCommands } from './commands/pattern.js';
 import { registerSearchCommand } from './commands/search.js';
 import { registerWcagCommands } from './commands/wcag.js';
-import { formatCommanderMessage, reportCommanderError } from './lib/commander-errors.js';
+import {
+   formatCommanderMessage,
+   reportCommanderError,
+   reportUncaughtError,
+} from './lib/commander-errors.js';
 import { CLI_VERSION } from './lib/constants.js';
 import { dim, getTerminalWidth, heading } from './lib/format.js';
 import type { CommandExecution } from './lib/helpers.js';
@@ -194,9 +199,10 @@ export async function runProgram(
    try {
       await program.parseAsync(argv, options);
    } catch (error) {
-      if (!(error instanceof CommanderError)) {
-         throw error;
+      if (error instanceof CommanderError) {
+         reportCommanderError(error, { program, userArgs });
+         return;
       }
-      reportCommanderError(error, { program, userArgs });
+      reportUncaughtError(toUsageError(error), { program, userArgs });
    }
 }
