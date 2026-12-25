@@ -156,12 +156,27 @@ export function ensureVirtualTargetAllowed(
    );
 }
 
+const STDIN_TARGET = '-';
+
 /** Resolves an `axe`/`tree`/`audit` page target the way the CLI's positional target does. */
 export async function resolvePageTarget(
    input: PageTargetInput,
    toolName: string,
 ): Promise<ResolvedDocumentTarget> {
    const request: ResolveDocumentTargetInput = { commandName: toolName };
+   // The server's standard input is the MCP message stream, so "-" would never finish.
+   if (input.target === STDIN_TARGET) {
+      throw new CliUsageError(
+         'validation-error',
+         'target "-" reads standard input, which an MCP tool does not have. Pass the markup in html.',
+      );
+   }
+   if (input.target === undefined && input.html === undefined) {
+      throw new CliUsageError(
+         'missing-target',
+         'Provide target, an http(s) URL or a file path, or html with inline markup.',
+      );
+   }
    if (input.target !== undefined) {
       request.target = input.target;
    }

@@ -378,3 +378,19 @@ describe('tool metadata', () => {
       },
    );
 });
+
+describe('MCP page tools given the stdin target', () => {
+   it('reject it at once, because the server reads MCP messages on standard input', async () => {
+      await withHarness(async (harness) => {
+         const result = await harness.client.callTool({
+            name: 'tree',
+            arguments: { target: '-' },
+         });
+
+         expect(result.isError).toStrictEqual(true);
+         expect(getInvalidContentText(result.content)).toContain(
+            'Pass the markup in html',
+         );
+      });
+   });
+});
