@@ -279,6 +279,15 @@ describe('wcag-engine relevance state classification', () => {
       expect(result.assessment.reasons.join(' ')).toMatch(/role=status|aria-live/i);
    });
 
+   it('does not mark the media criteria as relevant for a live region', () => {
+      const result = getCriterionRelevance(
+         '1.2.1',
+         getRelevanceFixture('status-message.html'),
+      );
+
+      expect(result.assessment.state).toBe('not-detected');
+   });
+
    it('marks accessible authentication as relevant for an auth flow', () => {
       const result = getCriterionRelevance(
          '3.3.8',

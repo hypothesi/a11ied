@@ -3,7 +3,7 @@
   "title": "Status Messages",
   "state": "relevant",
   "reasons": [
-    "Detected live region signals (role=status) and matching criterion tags (messaging, errors, forms, progress-steps, visual-cues, and content)."
+    "Detected live region signals (role=status) and matching criterion tags (messaging, errors, forms, and progress-steps)."
   ],
   "matchedSignalCategories": ["live-region", "heading", "form", "validation"],
   ...

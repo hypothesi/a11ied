@@ -87,14 +87,12 @@ export const pageSignalTagHints: Record<PageSignalCategory, string[]> = {
    heading: ['headings', 'structure', 'content'],
    help: ['forms', 'content', 'text'],
    landmark: ['navigation', 'regions', 'structure', 'layout', 'headings'],
-   'live-region': [
-      'messaging',
-      'errors',
-      'forms',
-      'progress-steps',
-      'visual-cues',
-      'content',
-   ],
+   /*
+    * The general tags "content" and "visual-cues" are left out. A live region is a strong
+    * signal, so with them one status message made the media, flashing, and reading-level
+    * criteria relevant on a page that has none of those.
+    */
+   'live-region': ['messaging', 'errors', 'forms', 'progress-steps'],
    media: [
       'audio',
       'video',
