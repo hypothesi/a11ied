@@ -61,6 +61,12 @@ const toc = [
          Nothing is listening at that address. Start your development server, check the port,
          and run the command again.
       </p>
+      <pre data-label="OUTPUT"><code>✗ Error (target-unavailable): http://localhost:3000/chekout answered HTTP 404, so the page was not checked. Check the address. A page that needs a sign-in also answers with an error.</code></pre>
+      <p>
+         The server answered with an error status, 400 or higher. a1 does not check the
+         error page, because the result would be about that page and not the one you asked
+         for. Correct the address, or sign in as described below.
+      </p>
       <p>
          When a page loads slowly and the command times out, raise the limit with
          <code>--timeout &lt;ms&gt;</code>. The default is 10000 for <code>check</code>, <code>axe</code>, and <code>tree</code>, and 30000 for <code>capture</code>. For a page that draws itself

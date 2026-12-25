@@ -16,9 +16,9 @@ import {
    mapWithConcurrency,
    openProbePage,
 } from '@a11ied/observe';
-import type { Browser, Page, Response } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { runAxe } from '../../axe/runtime.js';
-import { gotoSettled } from '../../browser/load.js';
+import { assertPageAnswered, gotoSettled } from '../../browser/load.js';
 import { launchAutomationBrowser } from '../../browser/runtime.js';
 import { screenshotElement } from '../../capture/element.js';
 import { runInOrder } from '../../capture/runtime.js';
@@ -75,21 +75,6 @@ async function photographFindings(
    return files;
 }
 
-const HTTP_ERROR_MIN = 400;
-
-/**
- * An error response still renders a document, and scanning that would record the error
- * page's failures under the audited page's name.
- */
-function assertAnswered(response: Response | undefined, locator: string): void {
-   const status = response?.status();
-   if (status !== undefined && status >= HTTP_ERROR_MIN) {
-      throw new Error(
-         `${locator} answered HTTP ${String(status)}, so the page was not scanned. Check the address, or pass --storage-state for a page behind a sign-in.`,
-      );
-   }
-}
-
 const AXE_SOURCE = 'axe';
 
 function isScannable(page: AuditPage): boolean {
@@ -107,7 +92,7 @@ async function scanPage(
       storageStatePath: input.storageStatePath,
    });
    try {
-      assertAnswered(
+      assertPageAnswered(
          await gotoSettled(page, target.locator, { timeoutMs }),
          target.locator,
       );

@@ -1,5 +1,6 @@
 import type { Page, Response } from 'playwright';
 
+import { CliEnvironmentError } from '../errors/cli-environment-error.js';
 import type { DocumentLoad } from '../targets/parse.js';
 
 interface LoadDocumentOptions {
@@ -102,6 +103,26 @@ export async function waitForDocumentSettled(
    }
 }
 
+const HTTP_ERROR_MIN = 400;
+
+/**
+ * An error response still renders a document, and checking that would report on the error
+ * page under the address that was asked for.
+ */
+export function assertPageAnswered(
+   response: Pick<Response, 'status'> | null | undefined,
+   url: string,
+): void {
+   const status = response?.status();
+   if (status !== undefined && status >= HTTP_ERROR_MIN) {
+      throw new CliEnvironmentError(
+         'target-unavailable',
+         `${url} answered HTTP ${String(status)}, so the page was not checked. Check the address. A page that needs a sign-in also answers with an error.`,
+         { url, status },
+      );
+   }
+}
+
 export async function loadDocumentIntoPage(
    page: Page,
    load: DocumentLoad,
@@ -114,7 +135,7 @@ export async function loadDocumentIntoPage(
       return;
    }
 
-   await page.goto(load.url, loadOptions);
+   assertPageAnswered(await page.goto(load.url, loadOptions), load.url);
    await waitForDocumentSettled(page, options);
 }
 

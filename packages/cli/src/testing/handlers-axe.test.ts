@@ -315,6 +315,19 @@ describe('cli run axe / scan commands', () => {
    );
 });
 
+async function assertAxeErrorPageNotScanned(): Promise<void> {
+   const result = await runCli([
+      'axe',
+      `${testServer.getBaseUrl()}/no-such-page.html`,
+      '--json',
+   ]);
+   const [error] = parseJsonOutput(result.stdout).errors as CliError[];
+
+   expect(result.status).toBe(EXIT_ENVIRONMENT);
+   expect(error?.code).toBe('target-unavailable');
+   expect(error?.message).toMatch(/answered HTTP 404/);
+}
+
 describe('cli run axe / target grammar', () => {
    it('scans a local file target', assertAxeFileTarget, TEST_TIMEOUT_LONG);
    it('scans inline --html', assertAxeInlineHtmlTarget, TEST_TIMEOUT_LONG);
@@ -328,6 +341,11 @@ describe('cli run axe / target grammar', () => {
    it(
       'reports a server that is not running as a page that did not load',
       assertAxeServerNotRunning,
+      TEST_TIMEOUT_LONG,
+   );
+   it(
+      'does not scan the error page of an address that answers 404',
+      assertAxeErrorPageNotScanned,
       TEST_TIMEOUT_LONG,
    );
 });
