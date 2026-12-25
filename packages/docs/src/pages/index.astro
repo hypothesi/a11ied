@@ -5,6 +5,7 @@ import dashboardShot from '../assets/audit-dashboard.png';
 import reportSummary from '../assets/audit-report-summary.png';
 import logo from '../assets/logo.png';
 import Balloon from '../components/balloon.astro';
+import DemoVideo from '../components/demo-video.astro';
 import SiteFooter from '../components/site-footer.astro';
 import SiteHead from '../components/site-head.astro';
 import { AUDIT_PROMPT, SKILLS_INSTALL_COMMAND } from '../lib/agent-snippets';
@@ -13,7 +14,6 @@ import { getPracticeURL, withPracticeURL } from '../lib/practice';
 import checkSample from '../samples/check-broken-short.txt?raw';
 import mcpConfig from '../samples/mcp-config.json.txt?raw';
 import agentResult from '../samples/mcp-expect-result.json.txt?raw';
-import expectFail from '../samples/sr-expect-fail.txt?raw';
 import transcriptSample from '../samples/sr-transcript-dialog.txt?raw';
 import failureSample from '../samples/vitest-failure.txt?raw';
 import testSample from '../samples/vitest-home.ts.txt?raw';
@@ -31,13 +31,6 @@ const websiteData = {
    description,
    inLanguage: 'en',
 };
-const heroCommands = [
-   `a1 sr start --sr virtual ${practiceURL}`,
-   'a1 sr goto --role button --name "Invite member"',
-   'a1 sr checkpoint opened',
-   'a1 sr activate',
-   'a1 sr expect dialog --since opened',
-].join('\n');
 const agentPrompt =
    `Check the Invite member dialog on ${practiceURL} with a11ied. Open it with the simulated screen reader and tell me whether the dialog is announced. Quote what the screen reader said.`;
 const dashboardAlt =
@@ -53,6 +46,8 @@ const reportAlt =
          description={description}
          structuredData={[ websiteData ]}
       />
+      <!-- The headline's weight. Archivo Narrow stops at 700. -->
+      <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@70,900&display=swap" rel="stylesheet" />
    </head>
    <body class="home">
       <a class="skip-link" href="#content">Skip to content</a>
@@ -76,32 +71,20 @@ const reportAlt =
 
       <main id="content">
          <section class="hero band">
-            <div class="wrap hero-grid">
+            <div class="wrap hero-stack">
                <div class="hero-copy">
-                  <p class="kicker">For developers, auditors, and AI agents</p>
                   <h1>Automated screen reader and accessibility testing</h1>
                   <p class="lead">
-                     <strong>a11ied</strong> is a CLI, a testing library, and an MCP server.
+                     A CLI, MCP server, and set of agent skills that drive real screen readers and
+                     check pages against WCAG.
                   </p>
-                  <p class="lead">
-                     Let AI coding agents verify their own fixes, catch WCAG violations in CI, and
-                     assert in your Vitest suite what a screen reader announces.
-                  </p>
-                  <div class="actions">
-                     <a class="button button--primary" href="/quickstart">Run the quickstart</a>
-                     <a class="button" href="/overview">Read the docs</a>
-                  </div>
-                  <pre class="install"><code>npx a11ied setup</code></pre>
                </div>
-               <figure class="hero-show">
-                  <pre><code>{heroCommands}</code></pre>
-                  <pre data-label="OUTPUT"><code>{expectFail.trimEnd()}</code></pre>
-                  <figcaption>
-                     These five commands open a dialog on a <a href="/demo/team">demo page</a> and
-                     check that a screen reader announces it. Nothing is announced, so the check
-                     fails. A static scan cannot find this.
-                  </figcaption>
-               </figure>
+               <div class="hero-show"><DemoVideo /></div>
+               <div class="hero-start">
+                  <pre class="install"><code>npx a11ied setup</code></pre>
+                  <a class="button button--primary" href="/quickstart">Get started</a>
+                  <a class="button" href="/overview">Read the docs</a>
+               </div>
             </div>
          </section>
 
@@ -351,7 +334,7 @@ const reportAlt =
                </p>
                <pre class="install"><code>npx a11ied setup</code></pre>
                <div class="actions">
-                  <a class="button button--yellow" href="/quickstart">Run the quickstart</a>
+                  <a class="button button--yellow" href="/quickstart">Get started</a>
                   <a class="button button--ghost" href={REPOSITORY_URL}>View the source</a>
                </div>
             </div>
@@ -378,7 +361,7 @@ const reportAlt =
    pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
 
    /* Top bar */
-   .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sm) var(--xl); padding: var(--sm) clamp(1.25rem, 4vw, 3rem); background: var(--yellow); border-bottom: 3px solid var(--ink); }
+   .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sm) var(--xl); padding: var(--sm) clamp(1.25rem, 4vw, 3rem); background: var(--yellow); }
    .topnav { display: flex; flex-wrap: wrap; gap: var(--xs) var(--lg); margin-inline-start: auto; }
    .topnav a { color: var(--ink); font-weight: 600; text-decoration: none; }
    .topnav a:hover { text-decoration: underline; text-decoration-thickness: 0.12em; }
@@ -386,21 +369,27 @@ const reportAlt =
 
    /* Hero */
    /*
-    * The halftone circle is two background layers: a sheet of dots, and paper over it with
-    * a round hole. The copy has its own paper background, so contrast checkers measure the
-    * text against a plain color.
+    * The top bar's yellow runs on behind the headline and ends halfway down the video. It is
+    * drawn from the video's frame, so it ends there at every window size. The video's width follows the window's height, so the headline, the whole video, and the
+    * way to start fit above the fold.
     */
-   .hero { --size: clamp(14rem, 36vw, 32rem); --hole: calc(100% - 9rem) 9rem; background: radial-gradient(circle at var(--hole), transparent calc(var(--size) / 2), var(--paper) calc(var(--size) / 2 + 1px)), radial-gradient(circle, var(--red) 2px, transparent 2.4px) 0 0 / 11px 11px, var(--paper); }
-   .hero-copy { padding-block: var(--xs); background: var(--paper); }
-   .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
-   .hero-show { min-width: 0; margin: 0; }
-   .hero-show > pre + pre[data-label="OUTPUT"] { margin-top: 0; border-top: 0; }
-   .hero-show figcaption { margin-top: var(--lg); padding: var(--sm) var(--md); background: var(--paper-light); border: 2px solid var(--ink); font-size: 1rem; line-height: 1.5; }
-   .hero-copy > * + * { margin-top: var(--lg); }
+   .hero { --wrap: 88rem; padding-block: clamp(1rem, 2vw, 1.5rem) clamp(2.5rem, 5vw, 4rem); isolation: isolate; overflow: clip; background: var(--paper); }
+   .hero-show :global(.demo-frame)::before { position: absolute; bottom: 45%; left: 50%; z-index: -1; width: 100vw; height: 60rem; background: var(--yellow); border-bottom: 3px solid var(--ink); content: ''; transform: translateX(-50%); }
+   .band > .hero-stack > * + * { margin-top: var(--lg); }
+   .hero-copy { text-align: center; }
+   .hero-copy > * + * { margin-top: var(--sm); }
+   .hero-show { width: min(100%, max(44rem, (100svh - 27rem) * 16 / 9)); margin-inline: auto; }
+   .hero-start { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--md) var(--lg); }
+   .hero-start .button { padding: 0.95rem 1.4rem; box-shadow: none; font: 600 1.1rem/1 var(--body); letter-spacing: 0; text-transform: none; }
+   .hero-start .button--primary { background: var(--yellow); color: var(--ink); }
+   .hero-start .button:hover { transform: none; text-decoration: underline; }
+   /* One line: the command, with its Copy button at the end. */
+   .hero-start .install { min-width: 20rem; padding: 0.95rem 6.5rem 0.95rem 1.2rem; box-shadow: none; font-size: 1.05rem; line-height: 1.3; }
+   .hero-start :global(.code-block-tools) { inset: 0 0.5rem 0 auto; min-height: 0; padding: 0; }
+   .hero-start :global(.code-block-tools > :not(button)) { display: none; }
    .kicker { margin: 0; color: var(--red-dark); font: 700 0.86rem/1.4 var(--display); letter-spacing: 0.14em; text-transform: uppercase; }
-   h1 { margin: 0; font: 700 clamp(2.6rem, 5.4vw, 4.6rem)/0.92 var(--display); letter-spacing: -0.04em; text-transform: uppercase; text-wrap: balance; filter: drop-shadow(4px 4px 0 var(--yellow)) drop-shadow(3px 3px 0 color-mix(in oklch, var(--red) 62%, transparent)); }
-   .lead { max-width: 40rem; color: var(--ink-soft); font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.5; }
-   .lead + .lead { margin-top: var(--sm); }
+   h1 { margin: 0; font: 900 clamp(2.3rem, 4.5vw, 4.4rem)/1 "Archivo", var(--display); font-stretch: 70%; letter-spacing: -0.025em; word-spacing: 0.07em; text-wrap: balance; }
+   .lead { max-width: 60rem; margin-inline: auto; color: var(--ink); font-size: clamp(1.05rem, 1.3vw, 1.3rem); line-height: 1.5; }
    .actions { display: flex; flex-wrap: wrap; gap: var(--md); }
    .button { display: inline-block; padding: 0.75rem 1.25rem; background: var(--paper-light); color: var(--ink); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); font: 700 1.05rem/1 var(--display); letter-spacing: 0.06em; text-decoration: none; text-transform: uppercase; }
    .button:hover { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--ink); }
@@ -492,12 +481,10 @@ const reportAlt =
    .band--cta a:not(.button) { color: var(--yellow); }
 
    @media (max-width: 820px) {
-      .hero-grid, .audit-grid, .panel, .feature, .feature--flip { grid-template-columns: minmax(0, 1fr); }
+      .audit-grid, .panel, .feature, .feature--flip { grid-template-columns: minmax(0, 1fr); }
       .panel-art { border-inline-end: 0; border-block-end: 3px solid var(--ink); }
       .audit-shot-frame, .audit-grid--flip .audit-shot-frame { box-shadow: 12px 12px 0 var(--red); transform: none; }
       .audit-grid--flip .audit-copy { order: 0; }
-      /* On a narrow screen the circle sits in the corner above the copy. */
-      .hero { --size: 9rem; --hole: calc(100% - 3rem) 2.5rem; padding-top: 6.5rem; }
       .feature--flip .feature-copy { order: 0; }
       .topnav { margin-inline-start: 0; }
    }

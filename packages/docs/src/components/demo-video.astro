@@ -1,0 +1,134 @@
+---
+import { getImage } from 'astro:assets';
+import { ChevronDown } from '@lucide/astro';
+import captionsURL from '../assets/demo/demo.vtt?url&no-inline';
+import videoURL from '../assets/demo/demo.mp4?url&no-inline';
+import poster from '../assets/demo/poster.jpg';
+import '../styles/disclosure.css';
+
+const VIDEO_WIDTH = 1920;
+const VIDEO_HEIGHT = 1080;
+const posterImage = await getImage({ src: poster, width: 1600, format: 'webp' });
+---
+
+<figure class="demo">
+   <div class="demo-frame" data-demo-frame>
+      <video
+         controls
+         playsinline
+         preload="none"
+         width={VIDEO_WIDTH}
+         height={VIDEO_HEIGHT}
+         poster={posterImage.src}
+         aria-label="What a11ied does, with narration, music, and captions"
+         data-demo-video
+      >
+         <source src={videoURL} type="video/mp4" />
+         <track kind="captions" src={captionsURL} srclang="en" label="English" default />
+      </video>
+      <button type="button" class="demo-play" data-demo-play hidden>
+         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5v17L21 12z" /></svg>
+         Watch how it works
+      </button>
+   </div>
+   <figcaption>
+      <details class="srDisclosure">
+         <summary><ChevronDown class="srDisclosure-marker" size={18} aria-hidden="true" /> Read the transcript</summary>
+         <div class="demo-transcript">
+            <ol>
+               <li>
+                  <p>The a11ied logo, over the words "Accessibility testing for developers and AI agents". Three labels appear: CLI, MCP server, and agent skills.</p>
+                  <p><strong>Narrator:</strong> a11ied is accessibility testing for developers and AI agents. It is a CLI, an MCP server, and a set of agent skills.</p>
+               </li>
+               <li>
+                  <p>"Scans only go so far", with 14 boxes for the 14 problems in the audit of the a11ied practice page. A scan found 3 and missed 11. Three of the missed problems appear: mouse only (2.1.1), lost focus (2.4.3), and silent message (4.1.3).</p>
+                  <p><strong>Narrator:</strong> Automated scans only catch some accessibility problems. On our practice page, a scan found 3 of 14. The rest take hands-on testing, and judgment.</p>
+               </li>
+               <li>
+                  <p>"Drive real screen readers", with three cards: VoiceOver on macOS, NVDA on Windows, and TalkBack on Android. Beside them, the practice page zooms in on its Invite member button. An outline marks the button, and a VoiceOver caption reads "Invite member, button".</p>
+                  <p><strong>Narrator:</strong> a11ied drives real screen readers and checks what they announce.</p>
+                  <p><strong>VoiceOver:</strong> Invite member, button.</p>
+                  <p><strong>Narrator:</strong> It works with VoiceOver, NVDA, and TalkBack.</p>
+               </li>
+               <li>
+                  <p>"Find WCAG failures", with three cards: no alt text (1.1.1), no button name (4.1.2), and low contrast (1.4.3).</p>
+                  <p><strong>Narrator:</strong> It finds WCAG failures, and tells you how to fix them. It catches problems like missing alt text, unnamed buttons, and low contrast.</p>
+               </li>
+               <li>
+                  <p>"Go beyond the scan". An agent hears nothing when "Invitation sent" appears, checks WCAG 4.1.3, Status Messages, and decides that the page fails. The scan missed it. The 11 empty boxes fill in: 3 found by a scan, 11 more found by an agent.</p>
+                  <p><strong>Narrator:</strong> But a11ied goes beyond the scan. Your AI agent can use the page with a screen reader, then judge what it hears against the WCAG spec.</p>
+               </li>
+               <li>
+                  <p>"Fail the build, not users". Two tests pass, and "Dialog is announced" fails. Below: Vitest, Jest, Mocha, and Playwright Test.</p>
+                  <p><strong>Narrator:</strong> You can set your build to fail when accessibility breaks. To set that up, add checks to the tests you already have.</p>
+               </li>
+               <li>
+                  <p>"Built for AI agents", with three steps: build, check, fix. Below, the logos of Claude Code, Codex, Cursor, Copilot CLI, and Gemini CLI.</p>
+                  <p><strong>Narrator:</strong> Your AI agent can check its own work. It can test a change, read what failed, and fix it.</p>
+               </li>
+               <li>
+                  <p>"Audit a whole site", with a chart of 2 critical findings, 5 serious, 6 moderate, and 1 minor. Then the <a href="/example-audit/">example report</a> scrolls from its summary, to a list of what to fix first, to the first finding.</p>
+                  <p><strong>Narrator:</strong> You can audit a whole site, and get a report to share. The report shows you what to fix first. Every finding explains who it affects, and how to fix it.</p>
+               </li>
+               <li>
+                  <p>"Here's how it works: set up once". The command <code>npx a11ied setup</code> installs a1 and adds the skills and MCP server to Claude Code.</p>
+                  <p><strong>Narrator:</strong> Here's how it works. Run setup once. It installs a11ied, and connects your coding agents.</p>
+               </li>
+               <li>
+                  <p>"Now you can", with three labels: check a page, look up WCAG rules, and get an audit report. The command <code>a1 check</code> finds 10 problems on the practice page. A coding agent looks up criterion 4.1.3, Status Messages, and gets its text and a technique. Then the agent is asked to audit example.com against WCAG 2.2 AA, and the counts from the example report appear.</p>
+                  <p><strong>Narrator:</strong> Now, you can check any page, and find out how to fix each problem. Your coding agent gets direct access to the WCAG spec, so it can look up a rule instead of guessing. You can also ask your agent to audit a site, and write a full report.</p>
+               </li>
+               <li>
+                  <p>"Free and open source", and the command <code>npx a11ied setup</code>.</p>
+                  <p><strong>Narrator:</strong> It's free and open source. You can get started with one command.</p>
+               </li>
+            </ol>
+         </div>
+      </details>
+   </figcaption>
+</figure>
+
+<script>
+   const video = document.querySelector('[data-demo-video]');
+   const playButton = document.querySelector('[data-demo-play]');
+
+   if (video instanceof HTMLVideoElement && playButton instanceof HTMLButtonElement) {
+      /*
+       * The browser's controls cover the poster, so the button stands in for them until the
+       * video starts. Without this script the button stays hidden and the controls remain.
+       */
+      video.controls = false;
+      playButton.hidden = false;
+      playButton.addEventListener('click', async () => {
+         video.controls = true;
+         video.focus();
+         playButton.hidden = true;
+         await video.play();
+      });
+   }
+</script>
+
+<style>
+   .demo { min-width: 0; margin: 0; }
+   /* Drawn like a comic panel: an ink outline, a gutter, then the picture. */
+   .demo-frame { position: relative; padding: 7px; background: var(--paper-light); border: 4px solid var(--ink); }
+   video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+   video:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
+   .demo-play { position: absolute; bottom: 12%; left: 50%; display: flex; align-items: center; gap: 0.7rem; padding: 0.95rem 1.5rem; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); outline: 3px solid var(--paper-light); border-radius: 99px; font: 600 1.15rem/1 var(--body); white-space: nowrap; cursor: pointer; transform: translateX(-50%); }
+   .demo-play:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+   .demo-play[hidden] { display: none; }
+   .demo-play:hover { background: var(--paper-light); }
+   .demo-play svg { width: 1.3em; height: 1.3em; fill: currentColor; }
+   figcaption { margin-top: 0.9rem; }
+   details { text-align: center; }
+   .demo-transcript { text-align: start; }
+   summary { display: inline-flex; align-items: center; gap: var(--xs); padding-block: 0.2rem; font-weight: 600; cursor: pointer; list-style: none; }
+   summary::-webkit-details-marker { display: none; }
+   summary:hover { text-decoration: underline; }
+   .demo-transcript { max-width: 52rem; margin-inline: auto; margin-top: var(--sm); padding: var(--lg); background: var(--paper-light); border: 2px solid var(--ink); }
+   .demo-transcript li + li { margin-top: var(--md); }
+   .demo-transcript p { max-width: 46rem; font-size: 1rem; }
+   @media (max-width: 600px) {
+      .demo-play { bottom: 1.1rem; gap: 0.5rem; padding: 0.55rem 0.9rem; font-size: 0.92rem; }
+   }
+</style>

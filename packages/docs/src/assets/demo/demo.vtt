@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00.350 --> 00:04.548
+a11ied is accessibility testing for developers and AI agents.
+
+00:04.698 --> 00:09.185
+It is a CLI, an MCP server, and a set of agent skills.
+
+00:10.400 --> 00:14.018
+Automated scans only catch some accessibility problems.
+
+00:14.168 --> 00:17.702
+On our practice page, a scan found 3 of 14.
+
+00:17.902 --> 00:20.926
+The rest take hands-on testing, and judgment.
+
+00:22.967 --> 00:26.546
+a11ied drives real screen readers and checks what they announce.
+
+00:26.696 --> 00:28.205
+VoiceOver: Invite member, button
+
+00:28.455 --> 00:31.786
+It works with VoiceOver, NVDA, and TalkBack.
+
+00:32.967 --> 00:36.613
+It finds WCAG failures, and tells you how to fix them.
+
+00:36.763 --> 00:41.656
+It catches problems like missing alt text, unnamed buttons, and low contrast.
+
+00:42.400 --> 00:44.479
+But a11ied goes beyond the scan.
+
+00:44.579 --> 00:51.274
+Your AI agent can use the page with a screen reader, then judge what it hears against the WCAG spec.
+
+00:53.067 --> 00:56.244
+You can set your build to fail when accessibility breaks.
+
+00:56.394 --> 00:59.979
+To set that up, add checks to the tests you already have.
+
+01:01.117 --> 01:03.718
+Your AI agent can check its own work.
+
+01:03.868 --> 01:07.138
+It can test a change, read what failed, and fix it.
+
+01:08.300 --> 01:11.649
+You can audit a whole site, and get a report to share.
+
+01:11.800 --> 01:14.214
+The report shows you what to fix first.
+
+01:14.700 --> 01:17.987
+Every finding explains who it affects, and how to fix it.
+
+01:19.067 --> 01:20.233
+Here's how it works.
+
+01:20.333 --> 01:24.891
+Run setup once. It installs a11ied, and connects your coding agents.
+
+01:25.733 --> 01:29.761
+Now, you can check any page, and find out how to fix each problem.
+
+01:30.611 --> 01:36.900
+Your coding agent gets direct access to the WCAG spec, so it can look up a rule instead of guessing.
+
+01:37.750 --> 01:41.770
+You can also ask your agent to audit a site, and write a full report.
+
+01:42.967 --> 01:45.036
+It's free and open source.
+
+01:45.036 --> 01:47.176
+You can get started with one command.
