@@ -6,6 +6,7 @@ import {
    type DriverCurrentItem,
 } from '@a11ied/contracts';
 
+import { getActionVerdict } from './action-verdict.js';
 import { openBrokerConnection, type BrokerConnection } from './broker-connection.js';
 import type { BrokerRequest } from './broker-types.js';
 import {
@@ -72,7 +73,7 @@ export interface BatchRunResult {
    failedActions: number;
    /**
     * The exit code the batch as a whole earns: 4 for a failed expect, else the first
-    * error's.
+    * error's, which is also 4 for a `find`, `goto`, or `wait` that found nothing.
     */
    exitCode: number;
 }
@@ -152,6 +153,20 @@ async function runStep({
          payload: 'payload' in step ? step.payload : undefined,
          timeoutMs,
       });
+      const verdict = getActionVerdict(result);
+      if (verdict) {
+         return {
+            line,
+            step,
+            ok: false,
+            outcome: toOutcome(result),
+            error: {
+               code: verdict.code,
+               message: verdict.message,
+               exitCode: cliExitCodes.assertion,
+            },
+         };
+      }
       return { line, step, ok: true, outcome: toOutcome(result) };
    } catch (error) {
       return { line, step, ok: false, error: toStepError(error) };

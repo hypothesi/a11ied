@@ -5,7 +5,7 @@ import {
    type DriverActionRequest,
    type DriverActionResult,
 } from '@a11ied/contracts';
-import { runDriverSessionAction } from '@a11ied/core';
+import { getActionVerdict, runDriverSessionAction } from '@a11ied/core';
 import { generateSrActionDescription, SR_ACTION_ENUM_VALUES } from '@a11ied/guidepup';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
@@ -54,24 +54,18 @@ const srActionPublishedInputSchema = z.object({
 
 export const SR_ACTION_DESCRIPTION = generateSrActionDescription();
 
-/** Actions whose `details.found` or `details.matched` is a pass/fail check, per the CLI. */
-const VERDICT_ACTIONS = new Set(['find', 'goto', 'wait', 'navigate']);
 const DEFAULT_MAX_STEPS = 500;
 
 interface SrActionResult extends DriverActionResult {
    exitCode: number;
 }
 
-/**
- * Attaches the same exit code the CLI would use: `find`, `goto`, `wait`, and `navigate`
- * fail with `cliExitCodes.assertion` when their `details.found` or `details.matched` is
- * false.
- */
-function attachExitCode(action: string, result: DriverActionResult): SrActionResult {
-   const failed =
-      VERDICT_ACTIONS.has(action) &&
-      (result.details?.found === false || result.details?.matched === false);
-   return { ...result, exitCode: failed ? cliExitCodes.assertion : cliExitCodes.success };
+/** Attaches the exit code the CLI would use, which is 4 for a check that found nothing. */
+function attachExitCode(result: DriverActionResult): SrActionResult {
+   return {
+      ...result,
+      exitCode: getActionVerdict(result) ? cliExitCodes.assertion : cliExitCodes.success,
+   };
 }
 
 function normalizeActionInput(rawInput: unknown): DriverActionRequest {
@@ -126,7 +120,7 @@ async function handleSrAction(
    const result = driverActionResultSchema.parse(
       await runDriverSessionAction(normalized),
    );
-   return createToolResponse({ ...attachExitCode(published.action, result) });
+   return createToolResponse({ ...attachExitCode(result) });
 }
 
 export function registerSrActionTool(server: McpServer): void {

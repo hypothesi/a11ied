@@ -136,6 +136,20 @@ async function assertStdinAndBadLines(): Promise<void> {
    expectFirstErrorMessage({ result: empty, match: /The batch has no actions/ });
 }
 
+async function assertMissedFindFails(): Promise<void> {
+   const missed = await runCli(
+      ['sr', 'batch', '--json'],
+      '{"action":"find","payload":{"text":"text the page does not have"}}\n{"action":"top"}\n',
+   );
+
+   expect(missed.status).toBe(EXIT_ASSERTION);
+   expect(parseBatch(missed.stdout)).toMatchObject({
+      ran: 1,
+      exitCode: EXIT_ASSERTION,
+      steps: [{ line: 1, ok: false, error: { code: 'text-not-found' } }],
+   });
+}
+
 describe('cli sr batch', () => {
    it(
       'runs a file over one connection and stops at the first failed expect',
@@ -146,6 +160,12 @@ describe('cli sr batch', () => {
    it(
       'reads stdin and rejects lines that are not actions',
       withSession(assertStdinAndBadLines),
+      TEST_TIMEOUT_LONG,
+   );
+
+   it(
+      'fails and stops at a find that did not find its text',
+      withSession(assertMissedFindFails),
       TEST_TIMEOUT_LONG,
    );
 });

@@ -207,6 +207,7 @@ export {
    type ExpectationOptions,
    type ExpectationResult,
 } from './driver/expectation.js';
+export { getActionVerdict } from './driver/action-verdict.js';
 export {
    runDriverSessionBatch,
    type BatchRunOptions,

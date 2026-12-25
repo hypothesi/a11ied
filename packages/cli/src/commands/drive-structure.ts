@@ -1,13 +1,8 @@
 import type { Command } from 'commander';
 import type * as ExecuteModule from '../lib/execute.js';
 import type * as RenderModule from '../renderers/drive.js';
-import {
-   driverTableMoveSchema,
-   type CliMessage,
-   type DriverActionResult,
-   type DriverTableMove,
-} from '#contracts';
-import { CliUsageError } from '#core';
+import { driverTableMoveSchema, type DriverTableMove } from '#contracts';
+import { CliUsageError, getActionVerdict } from '#core';
 import {
    addDriveNavigationOptions,
    DRIVE_GROUPS,
@@ -27,19 +22,6 @@ async function loadRunner(): Promise<StructureRunner> {
       import('../renderers/drive.js'),
    ]);
    return { executeDriveActionCommand, renderDriveReadText };
-}
-
-/** Fails `sr find` with exit code 4 when the reader did not land on the text. */
-export function findVerdict(result: DriverActionResult): CliMessage | undefined {
-   if (result.details?.found !== false) {
-      return undefined;
-   }
-   const text = String(result.details.text ?? '');
-   return {
-      code: 'text-not-found',
-      message: `"${text}" was not found on the page from the cursor onward.`,
-      details: { text, target: result.session.target },
-   };
 }
 
 export function registerTitleCommand(driveCommand: Command): void {
@@ -79,7 +61,7 @@ export function registerFindCommand(driveCommand: Command): void {
          request: { action: 'find', payload: { text } },
          options,
          renderText: renderDriveReadText,
-         verdict: findVerdict,
+         verdict: getActionVerdict,
       });
    });
 }

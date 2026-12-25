@@ -3,8 +3,6 @@ import {
    cliExitCodes,
    DEFAULT_WAIT_PAUSE_MS,
    DEFAULT_WAIT_TIMEOUT_MS,
-   type CliMessage,
-   type DriverActionResult,
    type DriverWaitPayload,
 } from '#contracts';
 import type { CommandExecution } from '../lib/helpers.js';
@@ -28,18 +26,6 @@ interface WaitOptions {
 interface ExpectOptions extends DriveActionOptions {
    since?: string;
    not?: boolean;
-}
-
-/** Fails `sr wait --for` with exit code 4 when the phrase never arrived. */
-export function waitVerdict(result: DriverActionResult): CliMessage | undefined {
-   if (result.details?.matched !== false) {
-      return undefined;
-   }
-   return {
-      code: 'phrase-not-announced',
-      message: `${String(result.details.for)} was not announced within ${String(result.details.waitedMs)} ms.`,
-      details: result.details,
-   };
 }
 
 function buildWaitPayload(options: WaitOptions): DriverWaitPayload {
@@ -84,9 +70,14 @@ export function registerWaitCommand(driveCommand: Command): void {
             ),
       ),
    ).action(async (options: WaitOptions) => {
-      const [{ executeDriveActionCommand }, { renderDriveReadText }] = await Promise.all([
+      const [
+         { executeDriveActionCommand },
+         { renderDriveReadText },
+         { getActionVerdict },
+      ] = await Promise.all([
          import('../lib/execute.js'),
          import('../renderers/drive.js'),
+         import('#core'),
       ]);
       const payload = buildWaitPayload(options);
       await executeDriveActionCommand({
@@ -96,7 +87,7 @@ export function registerWaitCommand(driveCommand: Command): void {
          // The reply may take the whole wait budget, so the socket waits that long too.
          options: { ...options, timeout: String(payload.timeoutMs) },
          renderText: renderDriveReadText,
-         verdict: waitVerdict,
+         verdict: getActionVerdict,
       });
    });
 }

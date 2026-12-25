@@ -7,11 +7,9 @@ import {
    DEFAULT_GOTO_MAX,
    DEFAULT_READ_ALL_MAX,
    driverElementsPayloadSchema,
-   type CliMessage,
-   type DriverActionResult,
    type DriverElementsPayload,
 } from '#contracts';
-import { CliUsageError } from '#core';
+import { CliUsageError, getActionVerdict } from '#core';
 import {
    addDriveActionOptions,
    addDriveNavigationOptions,
@@ -132,24 +130,6 @@ export function registerReadAllCommand(driveCommand: Command): void {
    });
 }
 
-/** Fails `sr goto` with exit code 4 when no item matched before the end or the cap. */
-export function gotoVerdict(result: DriverActionResult): CliMessage | undefined {
-   if (result.details?.found !== false) {
-      return undefined;
-   }
-   const wanted = [
-      result.details.role === undefined ? '' : `role ${String(result.details.role)}`,
-      result.details.name === undefined ? '' : `name "${String(result.details.name)}"`,
-   ]
-      .filter(Boolean)
-      .join(' and ');
-   return {
-      code: 'item-not-found',
-      message: `No item with ${wanted} after the cursor (stopped at the ${String(result.details.stoppedAt)} after ${String(result.details.steps)} steps).`,
-      details: result.details,
-   };
-}
-
 interface GotoPayload {
    role?: string;
    name?: string;
@@ -207,7 +187,7 @@ export function registerGotoCommand(driveCommand: Command): void {
          request: () => buildGotoRequest(options),
          options,
          renderText: renderDriveReadText,
-         verdict: gotoVerdict,
+         verdict: getActionVerdict,
       });
    });
 }
