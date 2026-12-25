@@ -18,9 +18,12 @@ const INPUT_TEXT = 'native audit';
 const NAVIGATION_STEPS = 8;
 const FORM_FIELD_ATTEMPTS = 3;
 const RETRY_WAIT_MS = 1000;
-const NOT_FOUND = /not found/iu;
-/** VoiceOver calls the input "edit text"; the label before it has the same name. */
-const INPUT_ITEM = /a11ied smoke input.*edit/iu;
+/**
+ * VoiceOver announces the input as "a11ied smoke input edit text", NVDA as "a 11ied smoke
+ * input, edit", and the simulated reader as "textbox, a11ied smoke input". The label
+ * before the input has the same name and no role.
+ */
+const INPUT_ITEM = /a\s*11ied smoke input.*edit|textbox.*a\s*11ied smoke input/iu;
 const LOCAL_HOST = '127.0.0.1';
 const EPHEMERAL_PORT = 0;
 const HTTP_OK = 200;
@@ -203,10 +206,11 @@ async function stepToInput(stepsRemaining) {
 }
 
 /**
- * Moves the cursor to the input. On the macOS runner VoiceOver sometimes answers the jump
- * to the next form field with "Form element not found" and stays where it was, and the
- * text typed afterwards goes nowhere. The jump is tried again, then replaced by single
- * steps.
+ * Moves the cursor to the input. On the macOS runner VoiceOver sometimes stays where it
+ * was after the jump to the next form field, and the text typed afterwards goes nowhere.
+ * It then says "Form element not found" or reads the hint for the link it is still on, so
+ * the jump counts only when the reader announces the input. The jump is tried again, then
+ * replaced by single steps.
  */
 async function moveToInput(attemptsRemaining) {
    await runCliOrFail(['sr', 'top']);
@@ -215,10 +219,10 @@ async function moveToInput(attemptsRemaining) {
       return;
    }
    const jump = await runCliOrFail(['sr', 'next', 'form-field']);
-   if (!NOT_FOUND.test(jump.stdout)) {
+   if (INPUT_ITEM.test(jump.stdout)) {
       return;
    }
-   log('\nThe reader found no form field. Trying again.');
+   log('\nThe reader did not move to the input. Trying again.');
    await runCliOrFail(['sr', 'wait', '--ms', String(RETRY_WAIT_MS)]);
    await moveToInput(attemptsRemaining - 1);
 }
