@@ -2,6 +2,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import {
    withStateDir,
@@ -14,6 +15,23 @@ import {
 
 const tempRoots: string[] = [];
 const testServer = useTestServer(tempRoots);
+const BROKER_EXIT_BUDGET_MS = 10_000;
+const BROKER_EXIT_POLL_MS = 200;
+/** Nothing listens on port 1, so the browser refuses the connection at once. */
+const UNREACHABLE_URL = 'http://127.0.0.1:1/';
+
+const startedSchema = z.object({
+   result: z.object({ session: z.object({ brokerPid: z.number() }) }),
+});
+
+function isRunning(pid: number): boolean {
+   try {
+      process.kill(pid, 0);
+      return true;
+   } catch {
+      return false;
+   }
+}
 
 describe('cli sr stop --out with a path that cannot be written', () => {
    it(
@@ -49,6 +67,36 @@ describe('cli sr stop --out with a path that cannot be written', () => {
             expect(parseJsonOutput(transcript.stdout)).toHaveProperty(
                'result.transcript.entries.0',
             );
+         }),
+      TEST_TIMEOUT_LONG,
+   );
+});
+
+describe('a command that arrives while a session shuts down', () => {
+   it(
+      'does not keep the session process alive',
+      () =>
+         withStateDir(tempRoots, async () => {
+            const started = await runCli([
+               'sr',
+               'start',
+               `${testServer.getBaseUrl()}/structure.html`,
+               '--sr',
+               'virtual',
+               '--json',
+            ]);
+            const { brokerPid } = startedSchema.parse(parseJsonOutput(started.stdout))
+               .result.session;
+
+            await runCli(['sr', 'open', UNREACHABLE_URL]);
+            await runCli(['sr', 'status']);
+
+            await expect
+               .poll(() => isRunning(brokerPid), {
+                  timeout: BROKER_EXIT_BUDGET_MS,
+                  interval: BROKER_EXIT_POLL_MS,
+               })
+               .toStrictEqual(false);
          }),
       TEST_TIMEOUT_LONG,
    );

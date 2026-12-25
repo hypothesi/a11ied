@@ -248,7 +248,15 @@ function createBrokerEndpoint(
    const server = createBrokerServer({
       context: () => state.context,
       onStop: () => controller.stop(),
-      onActivity: idleTimer.touch,
+      /*
+       * A request can arrive while the broker shuts down. Starting the idle timer again
+       * then would keep the process alive, with no session, until the timer ran out.
+       */
+      onActivity: () => {
+         if (!state.stopping) {
+            idleTimer.touch();
+         }
+      },
    });
    controller.stop = (): void => {
       if (state.stopping) {
