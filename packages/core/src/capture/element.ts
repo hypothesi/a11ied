@@ -26,8 +26,32 @@ interface Box {
    height: number;
 }
 
-/** Converts the element's viewport box to document coordinates. */
-async function getDocumentBox(page: Page, selector: string): Promise<Box> {
+/** How far a fixed element extends past each edge of the viewport, in CSS pixels. */
+export interface ViewportCutOff {
+   top: number;
+   right: number;
+   bottom: number;
+   left: number;
+}
+
+export interface ElementCapture {
+   path: string;
+   /** Set only for an element that stays in place while the page scrolls. */
+   cutOffByViewport: ViewportCutOff | undefined;
+}
+
+interface Target {
+   /** In viewport coordinates when `isFixed`, in document coordinates otherwise. */
+   box: Box;
+   /**
+    * True when the element or an ancestor has `position: fixed`. No scroll position
+    * brings the part outside the viewport into view, so the picture must not show it.
+    */
+   isFixed: boolean;
+   viewport: { width: number; height: number };
+}
+
+async function getTarget(page: Page, selector: string): Promise<Target> {
    const locator = page.locator(selector).first();
    if ((await locator.count()) === 0) {
       throw new CliUsageError(
@@ -43,13 +67,60 @@ async function getDocumentBox(page: Page, selector: string): Promise<Box> {
          `"${selector}" matches an element with no size on ${page.url()}. Open the state that shows it first.`,
       );
    }
-   const scroll = await page.evaluate(() => ({ left: scrollX, top: scrollY }));
+   const placement = await locator.evaluate((element) => {
+      let isFixed = false,
+         node: Element | undefined = element;
+      while (node && !isFixed) {
+         const root = node.getRootNode();
+         isFixed = getComputedStyle(node).position === 'fixed';
+         node =
+            node.parentElement ?? (root instanceof ShadowRoot ? root.host : undefined);
+      }
+      return {
+         isFixed,
+         scroll: { left: scrollX, top: scrollY },
+         viewport: {
+            width: document.documentElement.clientWidth,
+            height: document.documentElement.clientHeight,
+         },
+      };
+   });
+   const offset = placement.isFixed ? { left: 0, top: 0 } : placement.scroll;
    return {
-      left: box.x + scroll.left,
-      top: box.y + scroll.top,
-      width: box.width,
-      height: box.height,
+      box: {
+         left: box.x + offset.left,
+         top: box.y + offset.top,
+         width: box.width,
+         height: box.height,
+      },
+      isFixed: placement.isFixed,
+      viewport: placement.viewport,
    };
+}
+
+function getViewportCutOff(target: Target): ViewportCutOff {
+   const { box, viewport } = target;
+   return {
+      top: Math.max(0, Math.round(-box.top)),
+      right: Math.max(0, Math.round(box.left + box.width - viewport.width)),
+      bottom: Math.max(0, Math.round(box.top + box.height - viewport.height)),
+      left: Math.max(0, Math.round(-box.left)),
+   };
+}
+
+function assertInsideViewport(target: Target, selector: string): void {
+   const { box, viewport } = target;
+   const isInside =
+      box.left < viewport.width &&
+      box.top < viewport.height &&
+      box.left + box.width > 0 &&
+      box.top + box.height > 0;
+   if (!isInside) {
+      throw new CliUsageError(
+         'element-not-visible',
+         `"${selector}" is fixed in place outside the viewport, so no scroll position shows it.`,
+      );
+   }
 }
 
 /**
@@ -57,20 +128,29 @@ async function getDocumentBox(page: Page, selector: string): Promise<Box> {
  * inside it. Photographing the frame element captures the page beneath it, so the crop
  * needs no coordinates of its own.
  */
-async function drawFrame(page: Page, input: { box: Box; frame: Box }): Promise<void> {
+async function drawFrame(
+   page: Page,
+   input: { box: Box; frame: Box; isFixed: boolean },
+): Promise<void> {
    await page.evaluate(
-      ({ box, frame, id, ringWidth, sides, color, halo }) => {
+      ({ box, frame, isFixed, id, ringWidth, sides, color, halo }) => {
          const area = document.createElement('div');
          const ring = document.createElement('div');
          area.id = id;
          Object.assign(area.style, {
-            position: 'absolute',
+            position: isFixed ? 'fixed' : 'absolute',
+            inset: 'auto',
             left: `${String(frame.left)}px`,
             top: `${String(frame.top)}px`,
             width: `${String(frame.width)}px`,
             height: `${String(frame.height)}px`,
             zIndex: '2147483647',
             pointerEvents: 'none',
+            margin: '0',
+            border: '0',
+            padding: '0',
+            background: 'transparent',
+            overflow: 'visible',
          });
          Object.assign(ring.style, {
             position: 'absolute',
@@ -84,6 +164,9 @@ async function drawFrame(page: Page, input: { box: Box; frame: Box }): Promise<v
          });
          area.append(ring);
          document.documentElement.append(area);
+         // A modal dialog is drawn above every z-index. A popover is drawn above the dialog.
+         area.popover = 'manual';
+         area.showPopover();
       },
       {
          ...input,
@@ -115,13 +198,17 @@ function fitSpan(input: { start: number; length: number; size: number; limit: nu
 
 /**
  * The area to photograph: the element with a margin, at least large enough that a small
- * control shows the text around it, and no taller than the cap.
+ * control shows the text around it, and no taller than the cap. For a fixed element the
+ * area stays inside the viewport.
  */
-async function getFrame(page: Page, box: Box): Promise<Box> {
-   const size = await page.evaluate(() => ({
-      width: document.documentElement.scrollWidth,
-      height: document.documentElement.scrollHeight,
-   }));
+async function getFrame(page: Page, target: Target): Promise<Box> {
+   const { box, isFixed, viewport } = target;
+   const size = isFixed
+      ? viewport
+      : await page.evaluate(() => ({
+           width: document.documentElement.scrollWidth,
+           height: document.documentElement.scrollHeight,
+        }));
    const across = fitSpan({
       start: box.left,
       length: box.width,
@@ -138,28 +225,40 @@ async function getFrame(page: Page, box: Box): Promise<Box> {
       limit: size.height,
    });
    // A crop shorter than the element keeps its top, where a reader looks first.
-   const top = box.height > down.length ? Math.max(0, box.top - CONTEXT_PX) : down.start;
+   const keepsTop = !isFixed && box.height > down.length;
+   const top = keepsTop ? Math.max(0, box.top - CONTEXT_PX) : down.start;
    return { left: across.start, top, width: across.length, height: down.length };
 }
 
 /**
  * Saves a picture of one element as it appears in the page: outlined, with some of the
- * page around it, and including any part that overflows the viewport. Works for elements
- * inside open shadow roots, since Playwright selectors reach into them.
+ * page around it. The picture includes a part that overflows the viewport when a person
+ * could scroll to it, and leaves it out when the element is fixed in place. Works for
+ * elements inside open shadow roots, since Playwright selectors reach into them.
  */
 export async function screenshotElement(
    page: Page,
    selector: string,
    out: string,
-): Promise<string> {
+): Promise<ElementCapture> {
    const path = resolve(out);
    await mkdir(dirname(path), { recursive: true });
-   const box = await getDocumentBox(page, selector);
-   await drawFrame(page, { box, frame: await getFrame(page, box) });
+   const target = await getTarget(page, selector);
+   if (target.isFixed) {
+      assertInsideViewport(target, selector);
+   }
+   await drawFrame(page, {
+      box: target.box,
+      frame: await getFrame(page, target),
+      isFixed: target.isFixed,
+   });
    try {
       await page.locator(`#${FRAME_ID}`).screenshot({ path });
    } finally {
       await removeFrame(page);
    }
-   return path;
+   return {
+      path,
+      cutOffByViewport: target.isFixed ? getViewportCutOff(target) : undefined,
+   };
 }

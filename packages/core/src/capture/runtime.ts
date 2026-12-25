@@ -5,7 +5,7 @@ import type { Browser, Page } from 'playwright';
 import { gotoSettled } from '../browser/load.js';
 import { launchAutomationBrowser } from '../browser/runtime.js';
 import { CliUsageError } from '../errors/cli-errors.js';
-import { screenshotElement } from './element.js';
+import { screenshotElement, type ViewportCutOff } from './element.js';
 import { screenshotFullPage } from './full-page.js';
 import { parseHttpUrl } from '../targets/parse.js';
 import { parseAriaSnapshot } from '../tree/parse.js';
@@ -71,6 +71,11 @@ export interface CaptureResult {
    /** How far the page scrolls sideways, in CSS pixels. Zero means no horizontal scroll. */
    horizontalOverflowPx: number;
    focused: FocusedElement | undefined;
+   /**
+    * Set when `selector` matched an element that is fixed in place: how far it extends
+    * past each edge of the viewport. The picture leaves those parts out.
+    */
+   cutOffByViewport: ViewportCutOff | undefined;
 }
 
 function parseViewport(value: string | undefined): { width: number; height: number } {
@@ -227,18 +232,22 @@ async function preparePage(page: Page, options: CapturePageOptions): Promise<voi
    await page.waitForTimeout(SETTLE_MS);
 }
 
-async function takeScreenshot(page: Page, options: CapturePageOptions): Promise<void> {
+async function takeScreenshot(
+   page: Page,
+   options: CapturePageOptions,
+): Promise<ViewportCutOff | undefined> {
    if (options.selector) {
-      await screenshotElement(page, options.selector, options.out);
-      return;
+      const capture = await screenshotElement(page, options.selector, options.out);
+      return capture.cutOffByViewport;
    }
    const path = resolve(options.out);
    await mkdir(dirname(path), { recursive: true });
    if (options.fullPage) {
       await screenshotFullPage(page, path);
-      return;
+      return undefined;
    }
    await page.screenshot({ path });
+   return undefined;
 }
 
 /** The host is left out, so a redirect to a `www` host or to HTTPS is the same page. */
@@ -282,10 +291,10 @@ export async function captureWithBrowser(
       }
       await preparePage(page, options);
       const capture = async (): Promise<
-         Pick<CaptureResult, 'horizontalOverflowPx' | 'focused'>
+         Pick<CaptureResult, 'horizontalOverflowPx' | 'focused' | 'cutOffByViewport'>
       > => {
-         await takeScreenshot(page, options);
-         return readPageState(page);
+         const cutOffByViewport = await takeScreenshot(page, options);
+         return { ...(await readPageState(page)), cutOffByViewport };
       };
       const state = options.textSpacing
          ? await withTextSpacing(page, capture)

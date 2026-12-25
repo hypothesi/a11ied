@@ -51,8 +51,21 @@ function renderViewport(result: CaptureResult): string {
    return `Viewport: ${size}, laid out as ${String(width)}x${String(height)} CSS pixels`;
 }
 
+const SIDES = ['top', 'right', 'bottom', 'left'] as const;
+
+/** Tells the reader why a picture of a fixed element ends where the viewport does. */
+function renderCutOff(cutOff: NonNullable<CaptureResult['cutOffByViewport']>): string {
+   const parts = SIDES.filter((side) => cutOff[side] > 0).map(
+      (side) => `${String(cutOff[side])}px at the ${side}`,
+   );
+   if (parts.length === 0) {
+      return 'Selected element: fixed in place, all of it inside the viewport';
+   }
+   return `Selected element: fixed in place, cut off by the viewport: ${parts.join(', ')}. No scroll position shows that part, so the picture leaves it out.`;
+}
+
 function renderCapture(result: CaptureResult): string {
-   const { focused } = result;
+   const { cutOffByViewport, focused } = result;
    const lines = [
       `Saved ${result.file}`,
       `Page: ${result.title} (${result.url})`,
@@ -61,6 +74,9 @@ function renderCapture(result: CaptureResult): string {
          ? `Horizontal overflow: ${String(result.horizontalOverflowPx)}px wider than the viewport`
          : 'Horizontal overflow: none',
    ];
+   if (cutOffByViewport) {
+      lines.push(renderCutOff(cutOffByViewport));
+   }
    if (focused) {
       lines.push(
          `Focus: <${focused.tag}> "${focused.name}" at ${String(focused.box.left)},${String(focused.box.top)} size ${String(focused.box.width)}x${String(focused.box.height)}`,
