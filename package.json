@@ -5,7 +5,6 @@
    "description": "CLI-first accessibility automation toolkit built on Guidepup.",
    "license": "MIT",
    "workspaces": [
-      "apps/*",
       "packages/*"
    ],
    "type": "module",
@@ -13,7 +12,7 @@
       "act:conformance": "npm run conformance --workspace @a11ied/act-conformance",
       "act:corpus": "npm run corpus --workspace @a11ied/act-conformance",
       "build": "turbo run build",
-      "clean": "rimraf .turbo .test-coverage dist apps/*/dist apps/*/.astro packages/*/dist",
+      "clean": "rimraf .turbo .test-coverage dist packages/*/dist packages/*/.astro",
       "dev:docs": "turbo run dev --filter=@a11ied/docs",
       "format": "oxlint --fix && oxfmt",
       "lint": "oxlint && oxfmt --check",
