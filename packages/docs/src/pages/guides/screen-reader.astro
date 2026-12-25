@@ -227,6 +227,8 @@ a1 sr expect dialog --since opened</code></pre>
       <p>
          The simulated screen reader announces the role first: <code>button, Pay</code>, not
          <code>Pay, button</code>. Match on the part you care about.
+         <a href="#simulated-differences">Where the simulated screen reader differs</a> lists
+         the other differences from a real screen reader.
       </p>
    </section>
 
@@ -447,6 +449,41 @@ a1 sr start --sr voiceover --app Calendar</code></pre>
          <code>a1 doctor</code> prints the browser version it found. That confirms the browser
          is installed. It does not show that a site works with a screen reader in that
          browser. Test the build you care about and keep the transcript.
+      </p>
+      <h3 id="simulated-differences">Where the simulated screen reader differs</h3>
+      <p>
+         The simulated screen reader reads the page's accessibility information. It does
+         not run a real screen reader, so some of its output differs from what VoiceOver or
+         NVDA says:
+      </p>
+      <ul>
+         <li>It announces the role first: <code>button, Pay</code>, not <code>Pay, button</code>.</li>
+         <li>
+            A field that has only a placeholder is announced as
+            <code>searchbox, placeholder Filter members</code>. <code>a1 tree</code> and a
+            real screen reader use the placeholder as the name.
+         </li>
+         <li>
+            It reads the first <code>&lt;option&gt;</code> of a <code>&lt;select&gt;</code> as
+            <code>not selected</code> when the browser selected it by default.
+            <code>a1 tree</code> shows the real state.
+         </li>
+         <li>
+            <code>a1 sr press Tab</code> on the last focusable element stays on that element.
+            A real browser moves focus to its toolbar.
+         </li>
+         <li>
+            It does not announce the browser's own messages, such as the message for a
+            required field left empty.
+         </li>
+         <li>
+            After the page hides the item the cursor is on, <code>a1 sr read</code> still
+            returns that item. The next move starts from the element that has keyboard focus,
+            or from the start of the page.
+         </li>
+      </ul>
+      <p>
+         When one of these matters to the result, check it with a real screen reader.
       </p>
    </section>
 
