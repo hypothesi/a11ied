@@ -16,6 +16,11 @@ const CLI_PATH = resolve(import.meta.dirname, '..', 'packages', 'cli', 'dist', '
 const HEADING_TEXT = 'a11ied smoke heading';
 const INPUT_TEXT = 'native audit';
 const NAVIGATION_STEPS = 8;
+const FORM_FIELD_ATTEMPTS = 3;
+const RETRY_WAIT_MS = 1000;
+const NOT_FOUND = /not found/iu;
+/** VoiceOver calls the input "edit text"; the label before it has the same name. */
+const INPUT_ITEM = /a11ied smoke input.*edit/iu;
 const LOCAL_HOST = '127.0.0.1';
 const EPHEMERAL_PORT = 0;
 const HTTP_OK = 200;
@@ -186,9 +191,40 @@ async function searchForHeading(transcriptStdout) {
    return prevResult.stdout;
 }
 
-async function checkInteraction(fixture) {
+/** Steps item by item from the current place until the reader is on the input. */
+async function stepToInput(stepsRemaining) {
+   if (stepsRemaining <= 0) {
+      throw new Error('The cursor never reached the input.');
+   }
+   const step = await runCliOrFail(['sr', 'next']);
+   if (!INPUT_ITEM.test(step.stdout)) {
+      await stepToInput(stepsRemaining - 1);
+   }
+}
+
+/**
+ * Moves the cursor to the input. On the macOS runner VoiceOver sometimes answers the jump
+ * to the next form field with "Form element not found" and stays where it was, and the
+ * text typed afterwards goes nowhere. The jump is tried again, then replaced by single
+ * steps.
+ */
+async function moveToInput(attemptsRemaining) {
    await runCliOrFail(['sr', 'top']);
-   await runCliOrFail(['sr', 'next', 'form-field']);
+   if (attemptsRemaining <= 0) {
+      await stepToInput(NAVIGATION_STEPS);
+      return;
+   }
+   const jump = await runCliOrFail(['sr', 'next', 'form-field']);
+   if (!NOT_FOUND.test(jump.stdout)) {
+      return;
+   }
+   log('\nThe reader found no form field. Trying again.');
+   await runCliOrFail(['sr', 'wait', '--ms', String(RETRY_WAIT_MS)]);
+   await moveToInput(attemptsRemaining - 1);
+}
+
+async function checkInteraction(fixture) {
+   await moveToInput(FORM_FIELD_ATTEMPTS);
    /*
     * In NVDA's browse mode letters are navigation keys, so a person presses Enter to type
     * into the field (focus mode) and Escape to navigate again. Otherwise "native" moves
