@@ -258,8 +258,16 @@ a1 sr expect dialog --since opened</code></pre>
       <h2 id="batch">Run steps from a file</h2>
       <p>
          <code>sr batch</code> reads one step per line from a file or from standard input and
-         runs them over one connection. It stops at the first failed <code>expect</code> and
-         exits 4, unless you pass <code>--continue</code>.
+         runs them over one connection. It stops at the first step that fails and exits 4,
+         unless you pass <code>--continue</code>. A step fails when an <code>expect</code>
+         does not match, or when <code>goto</code>, <code>find</code>, or <code>wait</code>
+         finds nothing.
+      </p>
+      <p>
+         This batch opens the invite dialog, so the dialog must be closed when it starts. If
+         you opened it in <a href="#check">Check an announcement</a>, run
+         <code>a1 sr escape</code> first. With the dialog already open, step 3 opens nothing
+         and step 4 fails.
       </p>
       <pre><code>{batchInput}</code></pre>
       <pre data-label="OUTPUT"><code>{batch.trimEnd()}</code></pre>
@@ -278,8 +286,13 @@ a1 sr expect dialog --since opened</code></pre>
 {"action":"expect","payload":{"match":"Profile saved","since":"submitted"}}
 {"action":"expect","payload":{"match":"error","not":true}}`}</code></pre>
       <p>
-         These are the same objects the MCP <code>sr_action</code> tool takes. The
-         <a href="/reference/mcp#sr">MCP reference</a> lists every action and its payload.
+         Every action except <code>expect</code> takes the same object as the MCP
+         <code>sr_action</code> tool, and the
+         <a href="/reference/mcp#sr">MCP reference</a> lists each action and its payload.
+         <code>expect</code> exists only in a batch file. Its payload is
+         <code>&#123; match, since?, not? &#125;</code>: the text or
+         <code>/pattern/flags</code> to look for, the checkpoint to start from, and
+         <code>true</code> to pass when nothing matches.
       </p>
    </section>
 

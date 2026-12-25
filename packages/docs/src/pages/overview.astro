@@ -30,7 +30,7 @@ const toc = [
       <h2 id="install">Install</h2>
       <pre><code>npx a11ied setup</code></pre>
       <p>
-         Setup installs the <code>a1</code> command and offers to add a11ied to your AI
+         a11ied needs Node.js 24 or later. Setup installs the <code>a1</code> command and offers to add a11ied to your AI
          coding agents. See <a href="/reference/cli#setup"><code>a1 setup</code></a>. The examples below run against a
          <a href="/demo/team">practice page</a>: a demo page the docs serve, with ten
          accessibility problems built in. You can copy and run them unchanged.
@@ -49,6 +49,12 @@ const toc = [
          Each problem gives the <abbr title="Web Content Accessibility Guidelines">WCAG</abbr>
          criterion it fails, the element, and a command that looks up the fix. Below the
          problems is a checklist: the criteria on this page that need a manual test.
+      </p>
+      <p>
+         The count in <code>10 problems to fix</code> is failing elements, under three rules.
+         Those three rules are three of the ten problems built into the page. This scan
+         reports none of the other seven, and the
+         <a href="/guides/demo">practice page guide</a> finds each one.
       </p>
    </section>
 

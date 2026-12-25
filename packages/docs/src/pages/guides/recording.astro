@@ -24,8 +24,9 @@ const toc = [
          the session finishes the file.
       </p>
       <pre><code>a1 sr start --sr voiceover --recording ./recordings/checkout.mov http://localhost:3000/checkout
-a1 sr next
-a1 sr checkpoint "sent the form"
+a1 sr goto --role button --name "Pay now"
+a1 sr checkpoint "before paying"
+a1 sr activate
 a1 sr stop</code></pre>
       <dl class="defs">
          <dt>VoiceOver, macOS</dt>

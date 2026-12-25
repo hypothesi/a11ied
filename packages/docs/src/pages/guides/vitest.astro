@@ -67,7 +67,7 @@ const toc = [
       <h2 id="install">Install</h2>
       <pre><code>npm install --save-dev a11ied vitest</code></pre>
       <p>
-         Tests that open a URL need Chrome, Edge, Brave, or Chromium on the machine.
+         a11ied needs Node.js 24 or later. Tests that open a URL also need Chrome, Edge, Brave, or Chromium on the machine.
          <code>npx playwright install chromium</code> adds one.
       </p>
    </section>
@@ -104,7 +104,7 @@ const toc = [
          <dt><code>sr</code></dt>
          <dd><code>'virtual'</code> by default, or <code>'voiceover'</code> or <code>'nvda'</code>.</dd>
          <dt><code>timeoutMs</code></dt>
-         <dd>A limit for each command.</dd>
+         <dd>A limit in milliseconds for each command, such as <code>next()</code>. It is separate from the <code>timeoutMs</code> of a check, under <a href="#timeouts">timeouts</a>, which sets how long the check keeps looking for an announcement.</dd>
       </dl>
       <p>
          Each test gets its own reader inside the test process, so tests in parallel workers
@@ -196,11 +196,18 @@ const toc = [
       <p>
          The <code>sr</code> fixture reads the whole document body. To read one mounted
          component, start your own reader with
-         <code>queuedScreenReader(&#123; container &#125;)</code>.
+         <code>queuedScreenReader(&#123; container &#125;)</code>, which
+         <code>a11ied/browser</code> exports.
       </p>
       <p>
          Two methods throw in browser mode: <code>open()</code>, because the page is the
          test's own, and <code>perform()</code>.
+      </p>
+      <p>
+         In browser mode the reader's key presses are events from a script. A browser does not
+         close a <code>showModal()</code> dialog or a popover for a scripted Escape, so
+         <code>sr.press('Escape')</code> leaves one open. Press it with Vitest's
+         <code>userEvent.keyboard('&#123;Escape&#125;')</code>, which the browser trusts.
       </p>
       <p>
          A container with no role of its own has no top or bottom for the screen reader to

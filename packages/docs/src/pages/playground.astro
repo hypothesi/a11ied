@@ -123,6 +123,8 @@ function getShortTitle(title: string): string {
                      Type an address, or start with the
                      <button type="button" class="ws-link" data-pg-load={`${basePath}demo/team/`}>practice page</button>
                      or its <button type="button" class="ws-link" data-pg-load={`${basePath}demo/team/fixed/`}>fixed copy</button>.
+                     A page on another site loads only when that site lets other sites read it. Most do
+                     not, and the <code>a1</code> command has no such limit.
                   </p>
                </div>
                <div class="ws-about" data-when="cases">
@@ -237,7 +239,7 @@ function getShortTitle(title: string): string {
                      <span class="ws-head-text" data-when="explore"><span class="ws-step">2</span> Check the output</span>
                   </h2>
                   <button type="button" class="ws-link" data-pg-action="restart">Start over</button>
-                  <button type="button" class="ws-link" data-pg-action="copy-log" aria-label="Copy the log">Copy</button>
+                  <button type="button" class="ws-link" data-pg-action="copy-log" aria-label="Copy the output">Copy</button>
                </div>
                <ol class="ws-log" data-pg-log role="log" aria-live="polite" aria-label="Screen reader output" tabindex="0"></ol>
                <div class="ws-log-empty" data-pg-log-empty>

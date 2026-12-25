@@ -183,6 +183,16 @@ a1 audit submit P1.keyboard --worker w1 --file result.json</code></pre>
 a1 audit dashboard
 a1 audit findings
 a1 audit log --unit P3.forms</code></pre>
+      <dl class="defs">
+         <dt><code>status</code></dt>
+         <dd>Prints the progress summary: units done, working, queued, and blocked, and the criteria and findings so far.</dd>
+         <dt><code>dashboard</code></dt>
+         <dd>Serves the same information as a live page.</dd>
+         <dt><code>findings</code></dt>
+         <dd>Lists each finding recorded so far.</dd>
+         <dt><code>log</code></dt>
+         <dd>Prints every claim, submission, and block in order. <code>--unit</code> limits it to one unit of work.</dd>
+      </dl>
       <p>
          <code>dashboard</code> serves a live page on your machine: pages by test pass, which
          worker holds what, what is blocked and why, the findings so far, and a link to the

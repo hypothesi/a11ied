@@ -44,8 +44,8 @@ const toc = [
    <section>
       <h2 id="choose">Choose a way to install</h2>
       <p>
-         The next four sections are three ways to install the same things. Use one, then
-         go to <a href="#first">make the first request</a>.
+         There are three ways to install the same things. Use one, then go to
+         <a href="#first">make the first request</a>.
       </p>
       <dl class="defs defs--wide">
          <dt>You want to be asked what to install</dt>
@@ -237,10 +237,10 @@ copilot plugin install a11ied@a11ied</code></pre>
       <h2 id="mistakes">Reporting rules to give the agent</h2>
       <p>The skills write both of these rules into the agent's instructions. Without the skills, give them yourself.</p>
       <dl class="defs defs--wide">
-         <dt>"The scan passed, so the page meets WCAG"</dt>
-         <dd>A scanner decides part of some criteria and none of them fully. Ask the agent to report scan results and <a href="/test-methods">hand-checked results</a> separately.</dd>
-         <dt>"VoiceOver says..." from a simulated run</dt>
-         <dd>Every session reports <code>targetType</code>: <code>real</code> or <code>simulated</code>. Ask the agent to include it.</dd>
+         <dt>Report scan results and hand-checked results separately</dt>
+         <dd>Without this rule an agent writes "the scan passed, so the page meets WCAG". A scanner decides part of some criteria and none of them fully. See <a href="/test-methods">how each criterion is tested</a>.</dd>
+         <dt>Say whether the screen reader was real or simulated</dt>
+         <dd>Without this rule an agent writes "VoiceOver says..." about a simulated run. Every session reports <code>targetType</code>: <code>real</code> or <code>simulated</code>. Ask the agent to include it.</dd>
       </dl>
       <p>
          These docs are also published as plain text for AI tools.

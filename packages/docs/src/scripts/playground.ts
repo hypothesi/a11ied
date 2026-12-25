@@ -608,7 +608,7 @@ async function loadPage(parts: Parts, typed: string): Promise<void> {
       url = toPageURL(typed);
 
    if (!url) {
-      showStatus(parts, 'Type a web address, such as example.com.');
+      showStatus(parts, 'Type a web address, such as https://your-site.example/.');
       return;
    }
    state.loadCount = loadID;
@@ -839,7 +839,7 @@ async function runReaderAction(parts: Parts, action: string): Promise<void> {
 
 async function runAction(parts: Parts, action: string): Promise<void> {
    if (action === 'copy-log') {
-      await copyText(parts, getLogText(), 'Copied the log.');
+      await copyText(parts, getLogText(), 'Copied the output.');
       return;
    }
    if (action === 'copy-commands') {

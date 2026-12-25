@@ -191,8 +191,8 @@ a1 sr read --phrase</code></pre>
          </table>
       </div>
       <p>
-         The broken page shows a <code>div</code> and leaves focus on the button. A screen
-         reader user hears nothing. Tab from there walks the table behind the dialog, and
+         Problem 8: the broken page shows a <code>div</code> and leaves focus on the button.
+         A screen reader user hears nothing. Tab from there walks the table behind the dialog, and
          Escape closes nothing.
       </p>
       <p>
@@ -207,7 +207,7 @@ a1 sr read --phrase</code></pre>
    <section>
       <h2 id="label">Read a form field with a screen reader</h2>
       <p>
-         The filter field on the broken page is
+         Problem 9: the filter field on the broken page is
          <code>&lt;input type="search" placeholder="Filter members"&gt;</code> with no label.
          axe accepts a placeholder as a name, so its <code>label</code> rule passes, and
          <code>a1 check --json</code> records criterion 3.3.2 Labels or Instructions with
@@ -250,7 +250,7 @@ a1 sr expect "Invitation sent" --since invite</code></pre>
          </table>
       </div>
       <p>
-         Both pages show the same green confirmation. The fixed page puts it in a
+         Problem 10: both pages show the same green confirmation. The fixed page puts it in a
          <code>role="status"</code> element that is on the page before the form is sent, so
          the screen reader announces it without moving focus. The broken page adds a plain
          <code>&lt;p&gt;</code>, and a screen reader has no reason to read it.

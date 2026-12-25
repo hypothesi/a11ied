@@ -1,4 +1,3 @@
-! No session was active, so one was started.
 # Transcript: virtual on PRACTICE_URLfixed/
 
 Started 2026-11-24T12:46:17.666Z. Exported 2026-11-24T12:46:18.044Z. 30 phrases.

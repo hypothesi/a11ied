@@ -75,6 +75,13 @@ const toc = [
 
    <section>
       <h2 id="record">Record what TalkBack says</h2>
+      <p>These commands change two things on the device:</p>
+      <dl class="defs defs--wide">
+         <dt>Other accessibility services</dt>
+         <dd><code>on</code> sets TalkBack as the only enabled accessibility service. <code>off</code> clears the list. Either one turns off any other accessibility service that was on, such as Switch Access. Turn those on again in the device's settings.</dd>
+         <dt>The device log</dt>
+         <dd><code>walk</code> clears the device log before each press. Save any log you need before you run it.</dd>
+      </dl>
       <p>Open the screen you want to test on the device. Then run:</p>
       <pre><code>a1 talkback on
 a1 talkback walk --count 20
@@ -97,13 +104,6 @@ a1 talkback off</code></pre>
          <code>--key activate --count 1</code> and another with <code>--key next</code>. The
          <a href="/reference/cli#talkback">CLI reference</a> lists every option.
       </p>
-      <p>Know what these commands change on the device:</p>
-      <dl class="defs defs--wide">
-         <dt>Other accessibility services</dt>
-         <dd><code>on</code> sets TalkBack as the only enabled accessibility service. <code>off</code> clears the list. Either one turns off any other accessibility service that was on, such as Switch Access. Turn those on again in the device's settings.</dd>
-         <dt>The device log</dt>
-         <dd><code>walk</code> clears the device log before each press. Save any log you need before you run it.</dd>
-      </dl>
    </section>
 
    <section>

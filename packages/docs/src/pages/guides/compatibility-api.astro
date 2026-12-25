@@ -32,7 +32,7 @@ const toc = [
       <h2 id="install">Install</h2>
       <pre><code>npm install --save-dev @a11ied/compat</code></pre>
       <p>
-         The results ship inside the package, so a check reads no network and gives the same
+         The package needs Node.js 24 or later. The results ship inside the package, so a check reads no network and gives the same
          answer every time. They are the same results the
          <a href="/compatibility">screen reader compatibility</a> tables show:
          W3C ARIA-AT reports, and test cases a11ied ran.
@@ -49,7 +49,10 @@ const toc = [
       <pre data-label="OUTPUT"><code>{checkOutput.trimEnd()}</code></pre>
       <p>
          Each message gives the first screen reader, browser, and operating system that
-         fails, and counts the rest. The report has five parts.
+         fails, and counts the rest. <code>RFC 2119 MUST</code> and <code>SHOULD</code> are
+         the priority of the check that failed, and
+         <a href="#diagnostics">read the diagnostics</a> explains them. The report has five
+         parts.
       </p>
       <dl class="defs">
          <dt><code>browserslistQuery</code></dt>
@@ -61,7 +64,7 @@ const toc = [
          <dt><code>targets</code></dt>
          <dd>The browsers the query resolved to.</dd>
          <dt><code>summary</code></dt>
-         <dd>Counts of errors, warnings, and notes. <code>hasErrors</code> is true when there is at least one error, and <code>hasIssues</code> when there is an error or a warning.</dd>
+         <dd><code>errors</code>, <code>warnings</code>, and <code>infos</code>: the number of diagnostics at each severity. <code>hasErrors</code> is true when there is at least one error, and <code>hasIssues</code> when there is an error or a warning.</dd>
       </dl>
    </section>
 
@@ -183,7 +186,7 @@ const toc = [
       <pre data-label="OUTPUT"><code>{featureOutput.trimEnd()}</code></pre>
       <dl class="defs">
          <dt><code>status</code></dt>
-         <dd><code>supported</code>, <code>partial</code>, <code>unsupported</code>, <code>untested</code>, or <code>unknown-feature</code>. One failing pair makes a feature <code>unsupported</code>.</dd>
+         <dd><code>supported</code>, <code>partial</code>, <code>unsupported</code>, <code>untested</code>, or <code>unknown-feature</code>. A feature is <code>unsupported</code> when one matched environment fails a MUST check or has a severe side effect. It is <code>partial</code> when none does and one fails a SHOULD check or has a moderate side effect.</dd>
          <dt><code>matchedEnvironments</code></dt>
          <dd>One entry for each target and screen reader that has a result: the tested environment, its outcome, the check counts, and the checks that failed.</dd>
          <dt><code>matchPrecision</code></dt>
@@ -224,7 +227,7 @@ const toc = [
          <dt><a href="/compatibility">Screen reader compatibility</a></dt>
          <dd>Browse the same results as tables.</dd>
          <dt><a href="/guides/ci">Run in CI</a></dt>
-         <dd>Run a check on every build.</dd>
+         <dd>How a failed command fails a build. A script that exits 1 when <code>summary.hasErrors</code> is true does that for this check.</dd>
          <dt><a href="/reference/api">TypeScript API</a></dt>
          <dd>The other packages and their exports.</dd>
       </dl>

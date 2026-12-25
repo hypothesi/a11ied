@@ -40,6 +40,12 @@ const toc = [
          manual. The person can be an AI agent that has the criterion and the evidence. What
          matters is that something judges.
       </p>
+      <p>
+         Some hybrid criteria have no axe rule, such as 2.4.7 Focus Visible and 4.1.3 Status
+         Messages. A report still prints "scan and a person" for them, next to "no rule". For
+         these the tool evidence is a screen reader transcript or a screenshot, and no scan
+         result exists.
+      </p>
    </section>
 
    <section>
@@ -87,7 +93,7 @@ const toc = [
          <dt><code>axeRuleIds</code>, <code>actRuleIds</code></dt>
          <dd>The rules that cover part of the criterion. Both are empty here: no rule tests status messages.</dd>
          <dt><code>strategy.requiresRealTarget</code></dt>
-         <dd><code>true</code> when the test needs a running page, because markup alone cannot show it. A status message has to be triggered and heard.</dd>
+         <dd><code>true</code> for every criterion. The test needs a page that is loaded in a browser, because markup alone cannot show the result: a status message has to be triggered and heard. It does not mean a real screen reader, and the simulated one counts.</dd>
          <dt><code>strategy.procedureIds</code></dt>
          <dd>The named procedure that <strong>Testing it</strong> prints.</dd>
       </dl>

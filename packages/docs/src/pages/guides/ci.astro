@@ -51,7 +51,7 @@ const toc = [
          <dt><code>a1 axe ... --fail-on serious</code></dt>
          <dd>Exits 4 on a serious or critical violation, which fails the job.</dd>
          <dt><code>a1 sr walk ... --out walk.md</code></dt>
-         <dd>Saves what the screen reader said on the page. <code>if: always()</code> uploads it even when the scan failed.</dd>
+         <dd>Saves what the screen reader said on the page. A step is skipped after an earlier step fails, so this step and the upload both have <code>if: always()</code>. The transcript is then saved and uploaded when the scan failed too.</dd>
       </dl>
    </section>
 
@@ -89,10 +89,10 @@ git add a11y-baseline.json</code></pre>
          <code>sr goto</code> and <code>sr expect</code> exit 4 when nothing matches, so these
          lines fail the job when the button loses its name.
       </p>
-      <pre><code>a1 sr start --sr virtual http://localhost:3000/checkout
-a1 sr goto --role button --name "Pay now"
-a1 sr expect "button, Pay now"
-a1 sr stop</code></pre>
+      <pre><code>npx a1 sr start --sr virtual http://localhost:3000/checkout
+npx a1 sr goto --role button --name "Pay now"
+npx a1 sr expect "button, Pay now"
+npx a1 sr stop</code></pre>
    </section>
 
    <section>

@@ -362,7 +362,7 @@ a1 capture https://example.com --press "Tab*4" --out focus-4.png</code></pre>
          <dt><code>sr screenshot &lt;path&gt;</code></dt>
          <dd>Save a picture of the element under the VoiceOver cursor. VoiceOver only: NVDA and the simulated reader exit 2.</dd>
          <dt><code>sr batch [file]</code></dt>
-         <dd>Run steps from a file or standard input, one JSON object per line. Without <code>--continue</code>, it stops at the first failed <code>expect</code> or action. Exits 4 when an <code>expect</code> failed, otherwise with the first failed action's code.</dd>
+         <dd>Run steps from a file or standard input, one JSON object per line. Without <code>--continue</code>, it stops at the first failed <code>expect</code> or action. An action fails when it reports an error, or when <code>goto</code>, <code>find</code>, or <code>wait</code> finds nothing. Exits 4 when an <code>expect</code> failed or one of those three found nothing, otherwise with the first failed action's code.</dd>
       </dl>
       <p>
          Every <code>sr</code> command takes <code>--timeout &lt;ms&gt;</code>.
@@ -607,7 +607,7 @@ a1 doctor --strict</code></pre>
          <dt><code>--skip-setup</code></dt>
          <dd>Skip the macOS permission step.</dd>
          <dt><code>--skip-install</code></dt>
-         <dd>Skip the screen reader download.</dd>
+         <dd>Skip the download of the files a1 needs to drive VoiceOver or NVDA. On Windows this includes a portable copy of NVDA. It does not skip the install of the <code>a1</code> command.</dd>
       </dl>
       <p>
          It exits 3 when a step failed or one is still missing. The agents are set up with

@@ -119,7 +119,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Finding',
       definition:
-         'One defect recorded in an audit. The same defect on ten pages is one finding with ten occurrences.',
+         'One defect recorded in an audit. The same defect on ten pages is one finding with ten occurrences. In a scan <a href="/guides/scripting#baseline">baseline</a>, a finding is one failing element under one rule.',
    },
    {
       term: 'Focus',
@@ -135,6 +135,11 @@ export const GLOSSARY_ENTRIES = [
       term: 'Hybrid',
       definition:
          'A <a href="#test-method">test method</a>. A tool produces evidence and a person judges it.',
+   },
+   {
+      term: 'Impact',
+      definition:
+         'The rating axe gives each rule for how badly a failure affects a user: critical, serious, moderate, or minor. See <a href="/guides/violations#impact">decide what to fix first</a>. A finding in an audit has a <a href="#severity">severity</a>, which the worker sets.',
    },
    {
       term: 'JAWS',
@@ -189,7 +194,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Outcome',
       definition:
-         "A worker's decision for one criterion on one page in an audit: <code>pass</code>, <code>fail</code>, <code>not-applicable</code>, or <code>cannot-tell</code>.",
+         "A worker's decision for one criterion on one page in an audit: <code>pass</code>, <code>fail</code>, <code>not-applicable</code>, or <code>cannot-tell</code>. <code>a1 check</code> and <code>a1 pattern record</code> use the EARL words for the same idea: <code>passed</code>, <code>failed</code>, <code>cantTell</code>, <code>inapplicable</code>, and <code>notTested</code>.",
    },
    {
       term: 'Pattern',
@@ -284,7 +289,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Target',
       definition:
-         'What a command tests: a web address, a local HTML file, or HTML passed on the command line. In Browserslist, a target is one browser version a project supports.',
+         'What a command tests: a web address, a local HTML file, or HTML passed on the command line. In a screen reader session, <code>target</code> is the screen reader: <code>voiceover</code>, <code>nvda</code>, or <code>virtual</code>. In Browserslist, a target is one browser version a project supports.',
    },
    {
       term: 'Test case',

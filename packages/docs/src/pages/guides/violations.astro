@@ -37,6 +37,8 @@ const toc = [
       <pre><code>a1 axe {practiceURL}</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(axeViolation, practiceURL)}</code></pre>
       <dl class="defs">
+         <dt><code>10 problems to fix</code>, <code>Violations (3)</code></dt>
+         <dd>The verdict counts failing elements. The heading counts the rules they fail. Here 10 elements fail 3 rules.</dd>
          <dt><code>button-name</code></dt>
          <dd>The axe rule that failed.</dd>
          <dt><code>critical</code></dt>
@@ -100,9 +102,9 @@ const toc = [
          <dt><code>serious</code></dt>
          <dd>The content is there and hard to get to: <code>color-contrast</code>, <code>link-name</code>.</dd>
          <dt><code>moderate</code></dt>
-         <dd>Confusing without blocking: <code>heading-order</code>.</dd>
+         <dd>Confusing without blocking: <code>form-field-multiple-labels</code>.</dd>
          <dt><code>minor</code></dt>
-         <dd>Noise: <code>empty-heading</code>.</dd>
+         <dd>Noise: <code>aria-deprecated-role</code>.</dd>
       </dl>
       <p>
          <code>--fail-on serious</code> makes <code>a1 axe</code> and <code>a1 check</code>
@@ -142,7 +144,7 @@ a1 sr stop</code></pre>
          <dt>A narrow screen</dt>
          <dd><code>--viewport 375x800</code> sets the browser window size.</dd>
          <dt>A page behind a sign-in</dt>
-         <dd><code>--cookie 'name=value'</code> and <code>--header 'Name: value'</code> send what your server expects. <code>a1 check</code> also takes <code>--storage-state &lt;file&gt;</code>, a saved Playwright sign-in state.</dd>
+         <dd><code>--cookie 'name=value'</code> and <code>--header 'Name: value'</code> send what your server expects. <code>a1 check</code> takes neither. It takes <code>--storage-state &lt;file&gt;</code>, a saved Playwright sign-in state, which <code>a1 axe</code> does not take.</dd>
          <dt>Markup with no server</dt>
          <dd>Pass a file path, or <code>--html '&lt;button&gt;&lt;/button&gt;'</code>. See <a href="/guides/scripting#stdin">test HTML without a server</a>.</dd>
       </dl>
