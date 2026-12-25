@@ -1,9 +1,11 @@
 import {
    apgCheckResultSchema,
+   evidenceOutcomeSchema,
    evidenceRecordResultSchema,
    type ApgCheckResult,
    type CliOutputEnvelope,
 } from '#contracts';
+import { quoteShellArgument, type PendingPatternRows } from '#core';
 
 import { code, count, dim, section, symbols, table } from '../lib/format.js';
 import { apgAttribution, KEY_COLUMN_CAP, seeMoreLine } from './pattern.js';
@@ -17,6 +19,7 @@ const OUTCOME_SYMBOLS = {
 
 const CHECK_STATUS_LABELS: Record<string, string> = {
    absent: 'absent',
+   'broken-reference': 'BROKEN REF',
    changed: 'changed',
    'no-observable-effect': 'NO EFFECT',
    'not-testable': 'not tested',
@@ -32,7 +35,7 @@ function checkRowLines(rows: { keyboardRows: ApgCheckResult['keyboardRows'] }): 
             ? row.observedChanges.join(', ')
             : (row.reason ?? '');
       const line = [
-         code(row.keys.join(' / ')),
+         code(row.keys.join(' or ')),
          CHECK_STATUS_LABELS[row.status] ?? row.status,
          observed,
       ];
@@ -123,9 +126,12 @@ export function renderPatternCheckText(
    _options: { verbose: boolean },
 ): string {
    const result = apgCheckResultSchema.parse(envelope.result);
+   /* An example with one keyboard table gives the table no name. */
+   const tableLabel =
+      result.tableName === '' ? '' : `, keyboard table "${result.tableName}"`;
    const lines = [
       `${result.title} against ${result.selector}`,
-      dim(`example ${result.exampleId}, keyboard table "${result.tableName}"`),
+      dim(`example ${result.exampleId}${tableLabel}`),
    ];
 
    if (result.keyboardRows.length > 0) {
@@ -142,13 +148,6 @@ export function renderPatternCheckText(
 
    lines.push('', seeMoreLine(result.pageUrl), '', apgAttribution(result.document));
    return lines.join('\n');
-}
-
-interface PatternPendingResult {
-   subject: string;
-   exampleId: string;
-   pending: string[];
-   count: number;
 }
 
 /** Prints the judgment that was just written, and where it went. */
@@ -172,17 +171,38 @@ export function renderPatternRecordText(
    return lines.join('\n');
 }
 
+/**
+ * The command that records the first pending row. It repeats the target, selector, and
+ * click of this run, because a judgment applies only to the widget they select.
+ */
+function buildRecordCommand(result: PendingPatternRows): string {
+   const click =
+      result.click === undefined ? [] : ['--click', quoteShellArgument(result.click)];
+   return [
+      'a1 pattern record',
+      quoteShellArgument(result.subject),
+      '--pattern',
+      result.exampleId,
+      '--selector',
+      quoteShellArgument(result.selector),
+      ...click,
+      '--row',
+      quoteShellArgument(result.pending[0] ?? ''),
+      "--outcome <outcome> --note '<why>'",
+   ].join(' ');
+}
+
 /** Prints the rows of one example nobody has judged yet for this target. */
 export function renderPatternPendingText(
    envelope: CliOutputEnvelope,
    _options: { verbose: boolean },
 ): string {
-   const result = envelope.result as unknown as PatternPendingResult;
+   const result = envelope.result as unknown as PendingPatternRows;
 
    if (result.count === 0) {
       return [
          `${result.exampleId} against ${result.subject}`,
-         dim('Every row has a recorded result.'),
+         dim('Every row has a recorded result or was found present by the check.'),
       ].join('\n');
    }
 
@@ -192,6 +212,8 @@ export function renderPatternPendingText(
       '',
       ...result.pending.map((rowKey) => `  ${code(rowKey)}`),
       '',
-      `${dim('Record one with')} a1 pattern record <target> --pattern ${result.exampleId} --selector <css> --row <rowKey> --outcome inapplicable --note '...'`,
+      dim('Record the first one with:'),
+      `  ${code(buildRecordCommand(result))}`,
+      dim(`  <outcome> is one of: ${evidenceOutcomeSchema.options.join(', ')}`),
    ].join('\n');
 }

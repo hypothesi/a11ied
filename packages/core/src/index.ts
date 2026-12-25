@@ -122,7 +122,12 @@ export {
    serializeAriaTree,
    type AriaTreeNode,
 } from './tree/parse.js';
-export { runPatternCheck, type RunPatternCheckInput } from './apg/check-runtime.js';
+export {
+   listPendingPatternRows,
+   runPatternCheck,
+   type PendingPatternRows,
+   type RunPatternCheckInput,
+} from './apg/check-runtime.js';
 export {
    attachRecordedJudgments,
    attributeRowOutcome,
@@ -147,7 +152,11 @@ export {
    withInteractiveBrowserPage,
    type WithBrowserPageOptions,
 } from './browser/shared-browser.js';
-export { buildNextCommands, buildPageFollowUpCommands } from './check/next-commands.js';
+export {
+   buildNextCommands,
+   buildPageFollowUpCommands,
+   quoteShellArgument,
+} from './check/next-commands.js';
 export {
    getCriterionOutcome,
    type CheckCriterion,

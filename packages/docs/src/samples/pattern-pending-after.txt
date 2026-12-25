@@ -1,9 +1,9 @@
 dialog against PRACTICE_URLfixed/
-4 rows with no recorded result
+2 rows with no recorded result
 
   key-tab[0]
   key-shift-tab[1]
-  dialog-role[0]
-  aria-labelledby[1]
 
-Record one with a1 pattern record <target> --pattern dialog --row <rowKey> --outcome inapplicable --note '...'
+Record the first one with:
+  a1 pattern record PRACTICE_URLfixed/ --pattern dialog --selector '[data-invite-dialog]' --click '[data-open-invite]' --row 'key-tab[0]' --outcome <outcome> --note '<why>'
+  <outcome> is one of: passed, failed, cantTell, inapplicable

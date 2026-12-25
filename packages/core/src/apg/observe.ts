@@ -165,3 +165,15 @@ export async function focusWidget(
       { widgetSelector: selector, focusable: focusableSelector },
    );
 }
+
+/** Describes the element that has focus, in the form `focusWidget` returns. */
+export async function describeFocusedElement(page: Page): Promise<string> {
+   return page.evaluate(() => {
+      const active = globalThis.document.activeElement;
+      if (!active) {
+         return 'none';
+      }
+      const id = active.id ? `#${active.id}` : '';
+      return `${active.tagName}${id}[${active.getAttribute('role') ?? ''}]`;
+   });
+}

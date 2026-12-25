@@ -14,7 +14,7 @@ import {
 } from '../browser/shared-browser.js';
 import { CliUsageError } from '../errors/cli-errors.js';
 import type { DocumentLoad } from '../targets/parse.js';
-import { hashAccessibilityTree } from '../evidence/subject.js';
+import { hashAccessibilityTree, stripFragment } from '../evidence/subject.js';
 import { readEvidenceForSubject, type EvidenceStoreOptions } from '../evidence/store.js';
 import { parseAriaSnapshot } from '../tree/parse.js';
 import { checkApgAttributes } from './check-attributes.js';
@@ -26,7 +26,7 @@ import {
    attributeRowOutcome,
    keyboardRowOutcome,
 } from './outcomes.js';
-import { showApgExample } from './runtime.js';
+import { listPendingApgRows, showApgExample } from './runtime.js';
 import { getApgExampleRowKeys } from './row-key.js';
 
 const SINGLE_MATCH = 1;
@@ -45,6 +45,13 @@ function withAttributeOutcome(
 ): ApgAttributeCheckRow {
    const outcome = attributeRowOutcome(row.status);
    return { ...row, rowKey, ...(outcome === undefined ? {} : { outcome }) };
+}
+
+function hashWidgetTree(accessibilityTree: string): string {
+   return hashAccessibilityTree({
+      yaml: accessibilityTree,
+      nodes: parseAriaSnapshot(accessibilityTree),
+   });
 }
 
 /**
@@ -75,10 +82,7 @@ async function replayJudgments(
    return attachRecordedJudgments({
       result: scopedResult,
       records,
-      subjectHash: hashAccessibilityTree({
-         yaml: accessibilityTree,
-         nodes: parseAriaSnapshot(accessibilityTree),
-      }),
+      subjectHash: hashWidgetTree(accessibilityTree),
    });
 }
 
@@ -251,7 +255,7 @@ export async function runPatternCheck(
             patternId: pattern.id,
             pageUrl: example.pageUrl,
             title: example.title,
-            subject: input.subject,
+            subject: stripFragment(input.subject),
             selector: input.selector,
             tableName: table?.name ?? '',
             keyboardRows,
@@ -265,3 +269,74 @@ export async function runPatternCheck(
       pageOptions,
    );
 }
+
+/**
+ * Lists the rows of one example that still need a judgment for this widget.
+ *
+ * An attribute row that the check finds present is left out. The check passes that row
+ * without a person, so a request to record it would add work and no information.
+ */
+export async function listPendingPatternRows(input: {
+   load: DocumentLoad;
+   subject: string;
+   exampleId: string;
+   selector: string;
+   pageOptions?: WithBrowserPageOptions;
+   evidence?: EvidenceStoreOptions;
+}): Promise<{
+   subject: string;
+   exampleId: string;
+   selector: string;
+   click?: string;
+   pending: string[];
+   count: number;
+}> {
+   const { example } = showApgExample(input.exampleId);
+   const rowKeys = getApgExampleRowKeys(example);
+   const pageOptions = input.pageOptions ?? {};
+
+   return withLoadedPage(
+      input.load,
+      async (page) => {
+         await waitForClickedWidget(page, input.selector, pageOptions);
+         await requireOneWidget(page, input.selector);
+
+         const observation = await observeWidget(page, input.selector);
+         const attributes = await checkApgAttributes({
+            page,
+            selector: input.selector,
+            table: example.attributeTables[0],
+            accessibilityTree: observation.accessibilityTree,
+            keyboardTables: example.keyboardTables,
+            keyboardRowKeys: rowKeys.keyboard,
+         });
+         const present = new Set(
+            attributes.rows.flatMap((row, index) =>
+               row.status === 'present'
+                  ? [rowKeys.attributes[0]?.[index] ?? row.rowKey]
+                  : [],
+            ),
+         );
+         const listed = await listPendingApgRows({
+            subject: input.subject,
+            exampleId: input.exampleId,
+            pointer: input.selector,
+            subjectHash: hashWidgetTree(observation.accessibilityTree),
+            evidence: input.evidence ?? {},
+         });
+         const pending = listed.pending.filter((rowKey) => !present.has(rowKey));
+
+         return {
+            subject: listed.subject,
+            exampleId: input.exampleId,
+            selector: input.selector,
+            ...(pageOptions.click === undefined ? {} : { click: pageOptions.click }),
+            pending,
+            count: pending.length,
+         };
+      },
+      pageOptions,
+   );
+}
+
+export type PendingPatternRows = Awaited<ReturnType<typeof listPendingPatternRows>>;

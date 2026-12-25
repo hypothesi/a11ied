@@ -127,11 +127,11 @@ const toc = [
          <dt><code>pattern_find</code></dt>
          <dd>One of <code>role</code> or <code>attribute</code>.</dd>
          <dt><code>pattern_check</code></dt>
-         <dd><code>pattern</code> and <code>selector</code>, required, plus <code>target</code> or <code>html</code>. <code>click</code> opens the widget first. <code>setup</code> and <code>table</code> reach a later state. Returns <code>exitCode</code> 4 for a documented key that did nothing or an attribute that refers to an id the page does not have. A documented attribute the widget never sets is listed in <code>applicabilityHints</code>, not failed.</dd>
+         <dd><code>pattern</code> and <code>selector</code>, required, plus <code>target</code> or <code>html</code>. <code>click</code> opens the widget first. <code>setup</code> and <code>table</code> reach a later state. <code>resultsFile</code> reads judgments from a file other than <code>.a11ied/evidence.jsonl</code>. Returns <code>exitCode</code> 4 for a documented key that did nothing or an attribute that refers to an id the page does not have. A documented attribute the widget never sets is listed in <code>applicabilityHints</code>, not failed.</dd>
          <dt><code>pattern_record</code></dt>
          <dd><code>pattern</code>, <code>row</code>, <code>selector</code>, and <code>outcome</code>, required, plus the same <code>target</code> or <code>html</code> and the same <code>click</code> as the check. <code>outcome</code> is <code>passed</code>, <code>failed</code>, <code>cantTell</code>, or <code>inapplicable</code>. Give the reason in <code>note</code>. <code>resultsFile</code> writes to a file other than <code>.a11ied/evidence.jsonl</code>.</dd>
          <dt><code>pattern_pending</code></dt>
-         <dd><code>pattern</code> and <code>selector</code>, required, plus the same <code>target</code> or <code>html</code>, <code>click</code>, and <code>resultsFile</code> as the other two calls. Returns the rows with no judgment yet.</dd>
+         <dd><code>pattern</code> and <code>selector</code>, required, plus the same <code>target</code> or <code>html</code>, <code>click</code>, and <code>resultsFile</code> as the other two calls. Returns the rows with no judgment yet, except an attribute row that the check finds present.</dd>
       </dl>
    </section>
 

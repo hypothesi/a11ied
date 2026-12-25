@@ -8,7 +8,7 @@ import {
    getAccessibilityTree,
    hashAccessibilityTree,
    isSetAside,
-   listPendingApgRows,
+   listPendingPatternRows,
    recordApgJudgment,
    runPatternCheck,
 } from '@a11ied/core';
@@ -49,6 +49,12 @@ const patternCheckInputSchema = pageTargetInputSchema.extend({
       .describe(
          'A selector for the one element to click after the page loads, to open a widget the page renders only after a click.',
       ),
+   resultsFile: z
+      .string()
+      .optional()
+      .describe(
+         'Read recorded judgments from this file instead of .a11ied/evidence.jsonl. Pass the same value to pattern_record and pattern_pending.',
+      ),
 });
 type PatternCheckInput = z.infer<typeof patternCheckInputSchema>;
 
@@ -71,6 +77,7 @@ async function handlePatternCheck(
       tableName: input.table,
       setupKeys: input.setup,
       pageOptions: input.click === undefined ? {} : { click: input.click },
+      evidence: { file: input.resultsFile },
    });
 
    const failed =
@@ -183,7 +190,8 @@ function registerPatternPendingTool(server: McpServer): void {
          title: 'ARIA pattern pending',
          description:
             'List the rows of one APG example that have no current judgment for this widget. ' +
-            'Matches the CLI pattern pending command.',
+            'An attribute row that pattern_check finds present is not listed. Matches the CLI ' +
+            'pattern pending command.',
          inputSchema: pageTargetInputSchema.extend({
             pattern: z.string().min(1),
             selector: z
@@ -197,16 +205,13 @@ function registerPatternPendingTool(server: McpServer): void {
       },
       async (input) => {
          const resolved = await resolvePageTarget(input, 'pattern pending');
-         const tree = await getAccessibilityTree(requireLoad(resolved), {
-            selector: input.selector,
-            click: input.click,
-         });
          return createToolResponse(
-            await listPendingApgRows({
+            await listPendingPatternRows({
+               load: requireLoad(resolved),
                subject: describePageReportTarget(resolved).value,
                exampleId: input.pattern,
-               pointer: input.selector,
-               subjectHash: hashAccessibilityTree(tree),
+               selector: input.selector,
+               pageOptions: input.click === undefined ? {} : { click: input.click },
                evidence: { file: input.resultsFile },
             }),
          );

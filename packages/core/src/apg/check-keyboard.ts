@@ -7,7 +7,12 @@ import { runInOrder } from '@a11ied/guidepup';
 import type { Page } from 'playwright';
 
 import { toPlaywrightKeys } from './keys.js';
-import { diffObservations, focusWidget, observeWidget } from './observe.js';
+import {
+   describeFocusedElement,
+   diffObservations,
+   focusWidget,
+   observeWidget,
+} from './observe.js';
 import { buildRowKey } from './row-key.js';
 
 const SETTLE_MS = 250;
@@ -53,10 +58,19 @@ async function pressKey(page: Page, chord: string): Promise<void> {
    await page.waitForTimeout(SETTLE_MS);
 }
 
+/**
+ * Puts focus in the widget before the setup keys, so the widget receives them. Focus is
+ * not set again after them, because a setup key may move it, for example into a list that
+ * the key opened.
+ */
 async function prepare(context: KeyboardProbeContext): Promise<string> {
    await context.reset();
+   const focusedElement = await focusWidget(context.page, context.selector);
+   if (context.setupKeys.length === 0) {
+      return focusedElement;
+   }
    await runInOrder(context.setupKeys, (chord) => pressKey(context.page, chord));
-   return focusWidget(context.page, context.selector);
+   return describeFocusedElement(context.page);
 }
 
 /** Presses one chord from the documented starting state and reports what changed. */
@@ -119,7 +133,7 @@ function buildRowBase(
    return {
       ...(row.testId === undefined ? {} : { testId: row.testId }),
       rowKey: buildRowKey(row.testId, index),
-      keys: row.keyGroups.flat(),
+      keys: row.keyGroups.map((group) => group.join(' + ')),
       description: row.description,
    };
 }

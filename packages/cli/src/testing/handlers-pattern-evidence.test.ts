@@ -1,8 +1,8 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
    EXIT_ASSERTION,
@@ -10,6 +10,7 @@ import {
    TEST_TIMEOUT_VERY_LONG,
    parseJsonOutput,
    runCliInProcess,
+   useTestServer,
 } from './setup.js';
 
 /*
@@ -25,12 +26,8 @@ const roots: string[] = [];
 const FIXTURE = 'packages/cli/test/fixtures/aria-widgets.html';
 const SELECTOR = '#stateless-checkbox';
 const DEAD_KEY_ROW = 'key-space[1]';
-
-afterEach(async () => {
-   await Promise.all(
-      roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
-   );
-});
+const PRESENT_ATTRIBUTE_ROW = 'checkbox-role[3]';
+const testServer = useTestServer(roots);
 
 async function createResultsFile(): Promise<string> {
    const root = await mkdtemp(join(tmpdir(), 'a11ied-pattern-evidence-'));
@@ -38,11 +35,14 @@ async function createResultsFile(): Promise<string> {
    return join(root, 'evidence.jsonl');
 }
 
-async function check(results: string): Promise<{ status: number; stdout: string }> {
+async function check(
+   results: string,
+   target = FIXTURE,
+): Promise<{ status: number; stdout: string }> {
    return runCliInProcess([
       'pattern',
       'check',
-      FIXTURE,
+      target,
       '--pattern',
       'checkbox',
       '--selector',
@@ -52,11 +52,15 @@ async function check(results: string): Promise<{ status: number; stdout: string 
    ]);
 }
 
-async function record(results: string, outcome: string): Promise<{ status: number }> {
+async function record(
+   results: string,
+   outcome: string,
+   target = FIXTURE,
+): Promise<{ status: number }> {
    return runCliInProcess([
       'pattern',
       'record',
-      FIXTURE,
+      target,
       '--pattern',
       'checkbox',
       '--row',
@@ -106,6 +110,21 @@ describe('the pattern triage loop', () => {
       },
       TEST_TIMEOUT_VERY_LONG,
    );
+
+   it(
+      'applies a judgment to the same page opened at another fragment',
+      async () => {
+         const results = await createResultsFile();
+         const page = `${testServer.getBaseUrl()}/aria-widgets.html`;
+
+         await record(results, 'inapplicable', `${page}#top`);
+         const after = await check(results, `${page}#checkboxes`);
+
+         expect(after.status).toBe(EXIT_SUCCESS);
+         expect(after.stdout).toContain('Already judged');
+      },
+      TEST_TIMEOUT_VERY_LONG,
+   );
 });
 
 describe('the pattern pending list', () => {
@@ -120,6 +139,18 @@ describe('the pattern pending list', () => {
 
          expect(before).toContain(DEAD_KEY_ROW);
          expect(after).not.toContain(DEAD_KEY_ROW);
+      },
+      TEST_TIMEOUT_VERY_LONG,
+   );
+
+   it(
+      'leaves out an attribute row that the check finds present',
+      async () => {
+         const results = await createResultsFile();
+
+         const pending = await pendingRows(results);
+
+         expect(pending).not.toContain(PRESENT_ATTRIBUTE_ROW);
       },
       TEST_TIMEOUT_VERY_LONG,
    );

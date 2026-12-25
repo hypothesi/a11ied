@@ -131,8 +131,8 @@ const toc = [
          <dd>The widget or an element inside it sets the attribute. A role row is read from the accessibility tree, so a native element with that role counts.</dd>
          <dt><code>absent</code></dt>
          <dd>Nothing in the widget sets the attribute. This does not fail the check. The attribute is listed again under <strong>May not apply</strong>.</dd>
-         <dt><code>broken-reference</code></dt>
-         <dd>The attribute refers to an <code>id</code> the page does not have. This is a failure.</dd>
+         <dt><code>BROKEN REF</code></dt>
+         <dd>The attribute refers to an <code>id</code> the page does not have. This is a failure. In JSON the status is <code>broken-reference</code>.</dd>
       </dl>
       <p>
          An absent attribute is not always a problem. The widget can be in a state where the
@@ -189,17 +189,17 @@ const toc = [
       <pre data-label="OUTPUT"><code>{withPracticeURL(patternPending, practiceURL)}</code></pre>
       <p>
          Each line is a row key: the row's name in the APG and its position in its table.
-         <code>pattern pending</code> lists every row nobody has recorded, including rows
-         the check found <code>present</code>, because <code>pattern check</code> does not
-         write to the evidence file. <code>--selector</code> is required. Pass the same
-         <code>--selector</code> and <code>--click</code> as the check, so that a1 finds the
-         same widget.
+         <code>pattern pending</code> lists every row that has no judgment, except an
+         attribute row that the check found <code>present</code>. That is why
+         <code>dialog-role[0]</code> and <code>aria-labelledby[1]</code> are not in the
+         list. <code>--selector</code> is required. Pass the same <code>--selector</code>
+         and <code>--click</code> as the check, so that a1 finds the same widget.
       </p>
       <p>
-         Record one row with <code>pattern record</code>. In the suggested command at the
-         end of the output above, replace <code>&lt;target&gt;</code> and
-         <code>&lt;css&gt;</code> with the address and selector of the check, and add the
-         same <code>--click</code>. Put the row key in quotes, because zsh reads square
+         Record one row with <code>pattern record</code>. The command at the end of the
+         output above records the first row in the list. Change the row key to record
+         another row, and replace <code>&lt;outcome&gt;</code> and
+         <code>&lt;why&gt;</code>. Keep the row key in quotes, because zsh reads square
          brackets as a file name pattern.
       </p>
       <pre><code>{`a1 pattern record ${fixedURL} --pattern dialog ${widget} --row 'key-escape[2]' --outcome passed --note 'Escape closes the dialog and focus returns to Invite member.'`}</code></pre>
@@ -217,15 +217,13 @@ const toc = [
       <p>Record the two attribute rows from the previous step.</p>
       <pre><code>{`a1 pattern record ${fixedURL} --pattern dialog ${widget} --row 'aria-modal[3]' --outcome passed --note 'A <dialog> opened with showModal() is modal without aria-modal.'
 a1 pattern record ${fixedURL} --pattern dialog ${widget} --row 'aria-describedby[2]' --outcome inapplicable --note 'The dialog has no text that describes it, only form fields.'`}</code></pre>
-      <p>Four rows are left.</p>
+      <p>Two rows are left.</p>
       <pre><code>a1 pattern pending {fixedURL} --pattern dialog {widget}</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(patternPendingAfter, practiceURL)}</code></pre>
       <p>
          The Tab rows need a person or an agent. Press Tab from the last control in the
          dialog, and Shift+Tab from the first, and see where focus goes. Then record each
-         row the same way. Record <code>dialog-role[0]</code> and
-         <code>aria-labelledby[1]</code> as <code>passed</code> once you have confirmed what
-         the check reported.
+         row the same way.
       </p>
       <p>Run the check again. It lists your judgments under <strong>Already judged</strong>.</p>
       <pre><code>a1 pattern check {fixedURL} --pattern dialog {widget}</code></pre>
@@ -290,11 +288,12 @@ a1 pattern record ${fixedURL} --pattern dialog ${widget} --row 'aria-describedby
       </dl>
       <pre data-label="AI AGENT PROMPT"><code>{`Look up the APG dialog example with a11ied. Check the Invite member dialog on ${fixedURL} against it: the selector is [data-invite-dialog], and clicking [data-open-invite] opens it. For each row the check cannot decide, test it, then record passed, failed, or inapplicable with a note. Stop when no rows are pending.`}</code></pre>
       <p>
-         <code>pattern_check</code> has no option for the evidence file. It reads
+         Without <code>resultsFile</code>, the three tools read
          <code>A11IED_EVIDENCE</code>, or <code>.a11ied/evidence.jsonl</code> in the folder
-         the MCP server runs in. Leave <code>resultsFile</code> out of
-         <code>pattern_record</code> and <code>pattern_pending</code> so that all three use
-         the same file. See <a href="/reference/mcp#pattern">the pattern tools</a> and
+         the MCP server runs in. To use another file, pass the same
+         <code>resultsFile</code> to <code>pattern_check</code>,
+         <code>pattern_record</code>, and <code>pattern_pending</code>. See
+         <a href="/reference/mcp#pattern">the pattern tools</a> and
          <a href="/guides/agents">set up an AI agent</a>.
       </p>
    </section>

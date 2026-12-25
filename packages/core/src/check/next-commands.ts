@@ -11,7 +11,7 @@ const SHELL_SAFE_ARGUMENT = /^[\w@%+=:,./~-]+$/u;
  * Quotes a value for a POSIX shell when it has a character the shell acts on, such as the
  * `&` in a URL's query string. A printed command is pasted into a shell as it is.
  */
-function quoteShellArgument(value: string): string {
+export function quoteShellArgument(value: string): string {
    return SHELL_SAFE_ARGUMENT.test(value)
       ? value
       : `'${value.replaceAll("'", String.raw`'\''`)}'`;

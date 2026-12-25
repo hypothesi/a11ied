@@ -53,7 +53,7 @@ const publicApiExpectations: PublicApiExpectation[] = [
    },
    {
       file: 'packages/core/src/apg/check-runtime.ts',
-      functions: ['runPatternCheck'],
+      functions: ['listPendingPatternRows', 'runPatternCheck'],
    },
    {
       file: 'packages/core/src/apg/runtime.ts',

@@ -72,6 +72,7 @@ export type RecordedJudgment = z.infer<typeof recordedJudgmentSchema>;
 export const apgKeyboardCheckRowSchema = z.object({
    testId: z.string().optional(),
    rowKey: z.string().min(1),
+   /** One entry for each alternative. The keys of one chord are joined with " + ". */
    keys: z.array(z.string().min(1)),
    chord: z.string().optional(),
    description: z.array(z.string()),

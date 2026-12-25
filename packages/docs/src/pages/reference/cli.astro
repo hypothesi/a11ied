@@ -483,7 +483,7 @@ a1 search "focus order"</code></pre>
          <dt><code>pattern record &lt;target&gt;</code></dt>
          <dd>Record your judgment of one row the check could not decide. Needs <code>--pattern</code>, <code>--row</code>, <code>--selector</code>, and <code>--outcome</code>: <code>passed</code>, <code>failed</code>, <code>cantTell</code>, or <code>inapplicable</code>. <code>--note</code> says why, <code>--by</code> says who decided, and <code>--mode</code> is <code>manual</code> or <code>semiAutomatic</code>. Pass the same <code>--click</code> the check used.</dd>
          <dt><code>pattern pending &lt;target&gt;</code></dt>
-         <dd>The rows with no judgment yet. Needs <code>--pattern</code> and <code>--selector</code>, and the same <code>--click</code> the check used. A judgment made before the widget changed no longer counts.</dd>
+         <dd>The rows with no judgment yet. Needs <code>--pattern</code> and <code>--selector</code>, and the same <code>--click</code> the check used. A judgment made before the widget changed no longer counts. An attribute row that the check finds present is not listed.</dd>
       </dl>
       <pre><code>a1 pattern combobox
 a1 pattern combobox-select-only --section keyboard

@@ -32,6 +32,7 @@ import {
    readEvidenceForSubject,
    type EvidenceStoreOptions,
 } from '../evidence/store.js';
+import { stripFragment } from '../evidence/subject.js';
 import { getApgExampleRowKeys } from './row-key.js';
 import { isPatternEvidenceComplete } from './outcomes.js';
 import { normalizeEngineError } from '../errors/engine-errors.js';
@@ -210,8 +211,6 @@ export function listApgRowKeys(exampleId: string): string[] {
    return [...keys.keyboard.flat(), ...keys.attributes.flat()];
 }
 
-/** The rows of one example with no recorded result for one target. */
-
 function assertRowExists(exampleId: string, rowKey: string): void {
    const keys = listApgRowKeys(exampleId);
    if (keys.includes(rowKey)) {
@@ -250,7 +249,7 @@ export async function recordApgJudgment(input: {
    assertRowExists(input.exampleId, input.rowKey);
 
    const record: EvidenceRecord = {
-      subject: input.subject,
+      subject: stripFragment(input.subject),
       test: { exampleId: input.exampleId, rowKey: input.rowKey },
       outcome: input.outcome,
       mode: input.mode ?? 'manual',
@@ -272,7 +271,8 @@ export async function listPendingApgRows(input: {
    subjectHash?: string | undefined;
    evidence?: EvidenceStoreOptions;
 }): Promise<{ subject: string; exampleId: string; pending: string[]; count: number }> {
-   const records = await readEvidenceForSubject(input.subject, input.evidence ?? {});
+   const subject = stripFragment(input.subject);
+   const records = await readEvidenceForSubject(subject, input.evidence ?? {});
    const recorded = new Set(
       records
          .filter(
@@ -288,7 +288,7 @@ export async function listPendingApgRows(input: {
    const pending = listApgRowKeys(input.exampleId).filter((key) => !recorded.has(key));
 
    return {
-      subject: input.subject,
+      subject,
       exampleId: input.exampleId,
       pending,
       count: pending.length,

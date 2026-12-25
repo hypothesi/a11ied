@@ -36,15 +36,14 @@ function addResultsOption(command: Command): Command {
 }
 
 async function resolveSubject(target: string | undefined): Promise<string> {
-   const [{ resolvePageTarget }, { buildPageTargetInput }, core] = await Promise.all([
+   const [{ resolvePageTarget }, { buildPageTargetInput }] = await Promise.all([
       import('../lib/execute.js'),
       import('../lib/target-input.js'),
-      import('#core'),
    ]);
    const resolved = await resolvePageTarget(
       buildPageTargetInput(target, {}, 'pattern record'),
    );
-   return core.stripFragment(resolved.reportTarget.value);
+   return resolved.reportTarget.value;
 }
 
 /**
@@ -167,7 +166,8 @@ function registerPendingCommand(patternCommand: Command): void {
                .summary('List the rows of one example with no recorded result yet.')
                .description(
                   'List the rows of one APG example that have no current judgment for this ' +
-                     'widget. A judgment recorded before the widget changed no longer counts.',
+                     'widget. A judgment recorded before the widget changed no longer counts. ' +
+                     'An attribute row that the check finds present is not listed.',
                )
                .requiredOption(
                   '--selector <css>',
@@ -184,8 +184,14 @@ function registerPendingCommand(patternCommand: Command): void {
          ),
       ),
    ).action(async (target: string, options: PatternPendingOptions) => {
-      const [{ executeCommand }, renderers, core] = await Promise.all([
+      const [
+         { executeCommand, resolvePageTarget },
+         { buildPageTargetInput },
+         renderers,
+         core,
+      ] = await Promise.all([
          import('../lib/execute.js'),
+         import('../lib/target-input.js'),
          import('../renderers/index.js'),
          import('#core'),
       ]);
@@ -198,15 +204,22 @@ function registerPendingCommand(patternCommand: Command): void {
             json: options.json,
             verbose: options.verbose,
          },
-         async () => ({
-            result: await core.listPendingApgRows({
-               subject: await resolveSubject(target),
-               exampleId: options.pattern ?? '',
-               pointer: options.selector,
-               subjectHash: await hashWidget(target, options.selector, options.click),
-               evidence: { file: options.results },
-            }),
-         }),
+         async () => {
+            const resolved = await resolvePageTarget(
+               buildPageTargetInput(target, {}, 'pattern pending'),
+            );
+            return {
+               result: await core.listPendingPatternRows({
+                  load: resolved.load,
+                  subject: resolved.reportTarget.value,
+                  exampleId: options.pattern ?? '',
+                  selector: options.selector,
+                  pageOptions:
+                     options.click === undefined ? {} : { click: options.click },
+                  evidence: { file: options.results },
+               }),
+            };
+         },
          renderers.renderPatternPendingText,
       );
    });
