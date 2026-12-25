@@ -66,6 +66,13 @@ export default defineConfig({
       testTimeout: 30_000,
       hookTimeout: 30_000,
       maxWorkers: '50%',
+      /*
+       * Four of six recorded full runs had one or two failures in tests that start a
+       * browser: a page load passed the CLI's own 10 second limit, or a wait ended early,
+       * and the same file passed alone right after. One more attempt separates that from
+       * a real failure, which fails both times. The reporter marks each retried test.
+       */
+      retry: 1,
       server: {
          deps: {
             inline: [/^@a11ied\//],
