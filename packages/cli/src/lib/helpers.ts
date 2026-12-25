@@ -191,7 +191,7 @@ function buildGenericError(rawMessage: string): NormalizedError {
    };
 }
 
-export function normalizeError(error: unknown): NormalizedError {
+function classifyError(error: unknown): NormalizedError {
    const rawMessage = error instanceof Error ? error.message : String(error);
    /*
     * The broker reports a page that failed to load as its own error, so the check runs
@@ -205,4 +205,29 @@ export function normalizeError(error: unknown): NormalizedError {
       return buildKnownError(error);
    }
    return buildGenericError(rawMessage);
+}
+
+const SESSION_ENDED_HINT =
+   'The screen reader session ended because the page did not open. Start a new one with "a1 sr start".';
+
+/** A failed `sr open` ends the session, and the next command would fail unexplained. */
+function hasEndedSession(error: unknown): boolean {
+   return (
+      (error instanceof CliUsageError || error instanceof CliEnvironmentError) &&
+      error.details?.sessionEnded === true
+   );
+}
+
+export function normalizeError(error: unknown): NormalizedError {
+   const normalized = classifyError(error),
+      [first, ...others] = normalized.errors;
+   if (first === undefined || !hasEndedSession(error)) {
+      return normalized;
+   }
+   const ended = {
+      ...first,
+      message: `${first.message} ${SESSION_ENDED_HINT}`,
+      details: { ...first.details, sessionEnded: true },
+   };
+   return { ...normalized, errors: [ended, ...others] };
 }

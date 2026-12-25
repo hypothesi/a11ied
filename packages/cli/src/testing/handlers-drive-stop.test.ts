@@ -72,9 +72,9 @@ describe('cli sr stop --out with a path that cannot be written', () => {
    );
 });
 
-describe('a command that arrives while a session shuts down', () => {
+describe('a session that ends because sr open could not load the page', () => {
    it(
-      'does not keep the session process alive',
+      'says that the session ended, and a later command does not keep its process alive',
       () =>
          withStateDir(tempRoots, async () => {
             const started = await runCli([
@@ -88,9 +88,10 @@ describe('a command that arrives while a session shuts down', () => {
             const { brokerPid } = startedSchema.parse(parseJsonOutput(started.stdout))
                .result.session;
 
-            await runCli(['sr', 'open', UNREACHABLE_URL]);
+            const opened = await runCli(['sr', 'open', UNREACHABLE_URL]);
             await runCli(['sr', 'status']);
 
+            expect(opened.stderr).toContain('The screen reader session ended');
             await expect
                .poll(() => isRunning(brokerPid), {
                   timeout: BROKER_EXIT_BUDGET_MS,

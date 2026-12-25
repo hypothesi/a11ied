@@ -242,10 +242,16 @@ export async function handleBrokerRequest(
          request.command === 'stop',
       );
    } catch (error) {
-      const shouldStop = request.command === 'attach-document';
+      const failure = toBrokerError(error),
+         shouldStop = request.command === 'attach-document';
       if (shouldStop) {
+         /*
+          * After a failed navigation the page in front is unknown, and the next key could
+          * go to another window. The session ends, and the error has to say so.
+          */
          context.stopping = true;
+         failure.details = { ...failure.details, sessionEnded: true };
       }
-      return { response: { ok: false, error: toBrokerError(error) }, shouldStop };
+      return { response: { ok: false, error: failure }, shouldStop };
    }
 }
