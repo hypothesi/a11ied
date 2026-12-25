@@ -100,7 +100,9 @@ const toc = [
       <pre><code>a1 sr start --sr virtual http://localhost:3000/</code></pre>
       <p>
          A session ends after 30 idle minutes, so this can appear when you come
-         back from a break.
+         back from a break. A session also ends when <code>a1 sr open</code> cannot load
+         the page, and its transcript is not kept. The error says so. To keep a transcript,
+         write it with <code>a1 sr transcript --out</code> before you open another page.
       </p>
    </section>
 

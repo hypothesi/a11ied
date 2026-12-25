@@ -59,7 +59,9 @@ async function assertNoSessionJson(): Promise<void> {
    const json = parseJsonOutput(run.stdout);
    expect(json).toMatchObject({
       ok: false,
+      command: { family: 'sr', subcommand: 'tail' },
       errors: [{ code: 'missing-session' }],
+      meta: { schemaVersion: '1' },
    });
 }
 

@@ -1,4 +1,5 @@
 import type { Command } from 'commander';
+import { CliUsageError } from '#core';
 import { TOP_LEVEL_GROUPS } from '../lib/help.js';
 import { addLookupOptions, addWcagVersionOption } from '../lib/options.js';
 import { withCriterionSuggestions } from '../lib/lookup-suggestions.js';
@@ -68,14 +69,31 @@ async function showCriterionOrTechnique(
 }
 
 /**
- * Bare `a1 wcag` opens the interactive finder on a terminal. Piped output and --json get
- * the help text instead, so scripts never block on a TUI.
+ * Bare `a1 wcag` opens the interactive finder on a terminal. Piped output gets the help
+ * text instead, so scripts never block on a TUI. With --json there is nothing to look up,
+ * and the caller reads JSON, so it gets the error envelope and not the help text.
  */
 async function runWcagEntry(
    wcagCommand: Command,
    options: WcagCommandOptions,
 ): Promise<void> {
-   if (!process.stdout.isTTY || !process.stdin.isTTY || options.json) {
+   if (options.json) {
+      const subcommands = wcagCommand.commands.map((command) => command.name());
+      await runWcagCommand({
+         subcommand: 'show',
+         options,
+         buildResult: () => {
+            throw new CliUsageError(
+               'missing-lookup-key',
+               `Name a criterion or a technique to look up, such as "a1 wcag 1.1.1 --json", or use a subcommand: ${subcommands.join(', ')}.`,
+               { subcommands },
+            );
+         },
+         renderText: (renderers) => renderers.renderShowCriterionText,
+      });
+      return;
+   }
+   if (!process.stdout.isTTY || !process.stdin.isTTY) {
       wcagCommand.outputHelp();
       return;
    }

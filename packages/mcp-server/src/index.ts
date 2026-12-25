@@ -1,6 +1,7 @@
 import process from 'node:process';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { createMcpServer } from './server.js';
+import { stopStartedSession } from './tools/sr-session.js';
 
 function registerShutdownSignals(shutdown: () => Promise<void>): void {
    const handleShutdown = (): void => {
@@ -40,9 +41,13 @@ export async function startMcpServer(): Promise<void> {
 
    const shutdown = async (): Promise<void> => {
       try {
-         await server.close();
+         await stopStartedSession();
       } finally {
-         await transport.close();
+         try {
+            await server.close();
+         } finally {
+            await transport.close();
+         }
       }
    };
 

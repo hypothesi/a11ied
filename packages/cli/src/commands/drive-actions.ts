@@ -1,9 +1,14 @@
 import type { Command } from 'commander';
 import type * as ExecuteModule from '../lib/execute.js';
 import type * as RenderModule from '../renderers/drive.js';
-import { portableDriverVerbSchema, type DriverFocusTarget } from '#contracts';
+import {
+   driverFocusMatchSchema,
+   portableDriverVerbSchema,
+   type DriverFocusTarget,
+} from '#contracts';
 import { getPortableCommand } from '#core';
 import { addPhraseOption } from '../lib/options.js';
+import { parseChoiceOption, parsePositiveCountOption } from '../lib/parse-options.js';
 import { getDriveKeyHelp } from './drive-key-help.js';
 import { registerDirectionCommand } from './drive-navigate.js';
 import {
@@ -137,14 +142,6 @@ export function registerTypeCommand(driveCommand: Command): void {
    });
 }
 
-function parsePidValue(pid: string | undefined): number | undefined {
-   if (!pid) {
-      return undefined;
-   }
-   const parsed = Number(pid);
-   return Number.isNaN(parsed) ? undefined : parsed;
-}
-
 function buildFocusPayload(options: FocusActionOptions): DriverFocusTarget | undefined {
    const payload: DriverFocusTarget = {};
    if (options.app) {
@@ -158,9 +155,10 @@ function buildFocusPayload(options: FocusActionOptions): DriverFocusTarget | und
    }
    if (options.windowTitle) {
       payload.windowTitle = options.windowTitle;
-      payload.match = options.match === 'exact' ? 'exact' : 'contains';
+      payload.match =
+         parseChoiceOption(driverFocusMatchSchema, options.match, 'match') ?? 'contains';
    }
-   const pid = parsePidValue(options.pid);
+   const pid = parsePositiveCountOption(options.pid, 'pid');
    if (pid !== undefined) {
       payload.pid = pid;
    }
@@ -186,7 +184,7 @@ export function registerFocusCommand(driveCommand: Command): void {
       const { executeDriveActionCommand, renderDriveReadText } = await loadDriveRunner();
       await executeDriveActionCommand({
          subcommand: 'focus',
-         request: { action: 'focus', payload: buildFocusPayload(options) },
+         request: () => ({ action: 'focus', payload: buildFocusPayload(options) }),
          options,
          renderText: renderDriveReadText,
       });

@@ -14,6 +14,7 @@ import {
 import { getDriverCapabilities, type DriverAdapter } from './adapter-shared.js';
 import type { SerializableDriverCommand } from './command-registry.js';
 import { DriverCommandError } from './driver-command-error.js';
+import { assertVirtualChord } from './key-aliases.js';
 import { defaultVirtualDocument } from './default-virtual-document.js';
 import { createScreenshotUnsupportedError } from './screenshot-unsupported.js';
 import type { VirtualHost } from './virtual-host.js';
@@ -164,7 +165,12 @@ export function createVirtualAdapter(
       captureCursorScreenshot: async () => {
          throw createScreenshotUnsupportedError('virtual');
       },
-      press: (keys) => host.press(keys),
+      press: async (keys) => {
+         for (const chord of keys) {
+            assertVirtualChord(chord);
+         }
+         await host.press(keys);
+      },
       type: (text) => host.type(text),
       performCommand: (command) =>
          performVirtualCommand(host, options.resolveCommand, command),

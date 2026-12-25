@@ -112,6 +112,33 @@ function renderErrorText(failedEnvelope: CliOutputEnvelope): string {
    return errorLine(code, message);
 }
 
+/**
+ * Prints a failed command as the error envelope and sets the exit code. A command that
+ * streams its own output on success, such as `sr tail`, calls this for its failures.
+ */
+export async function reportCommandError(
+   args: {
+      family: CliCommandFamily;
+      subcommand: string;
+      wcagVersion: string | undefined;
+      json: boolean | undefined;
+      verbose?: boolean | undefined;
+      out?: string | undefined;
+   },
+   error: unknown,
+   startedAt: Date = new Date(),
+): Promise<void> {
+   const built = buildErrorEnvelope(args, error, startedAt);
+   process.exitCode = built.exitCode;
+   await printOutput({
+      json: args.json,
+      verbose: args.verbose,
+      envelope: built.envelope,
+      renderText: renderErrorText,
+      out: args.out,
+   });
+}
+
 // Fallow-ignore-next-line unused-export
 export async function executeCommand(
    args: {
@@ -139,15 +166,7 @@ export async function executeCommand(
          out: args.out,
       });
    } catch (error) {
-      const built = buildErrorEnvelope(args, error, startedAt);
-      process.exitCode = built.exitCode;
-      await printOutput({
-         json: args.json,
-         verbose: args.verbose,
-         envelope: built.envelope,
-         renderText: renderErrorText,
-         out: args.out,
-      });
+      await reportCommandError(args, error, startedAt);
    }
 }
 

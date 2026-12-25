@@ -36,6 +36,12 @@ const NVDA_KEY_HELP_LINES = [
    '      NumPadMinus, NumPadMultiply, NumPadPlus',
    '    Examples: NVDA+N, NVDA+ArrowDown, NVDA+NumPad5, Control+Alt+N',
 ];
+const VIRTUAL_KEY_HELP_LINES = [
+   '',
+   '  Simulated reader (virtual):',
+   '    Takes the Common keys except Plus, and the modifiers Command, Option, and',
+   '      Meta. A key name it does not know is an error.',
+];
 
 export function getPlatformScreenReaders(): string {
    if (process.platform === 'darwin') {
@@ -77,6 +83,7 @@ export function getDriveKeyHelp(): string {
    } else {
       lines.push(...VOICEOVER_KEY_HELP_LINES, ...NVDA_KEY_HELP_LINES);
    }
+   lines.push(...VIRTUAL_KEY_HELP_LINES);
 
    return `\n${lines.join('\n')}`;
 }

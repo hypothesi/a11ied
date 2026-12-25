@@ -8,6 +8,7 @@ import {
    attachDocumentToDriverSession,
    getActiveDriverSession,
    getDriverSessionStatus,
+   CliEnvironmentError,
    CliUsageError,
    resolveAvailableDefaultTarget,
    startDriverSession,
@@ -141,6 +142,43 @@ const srSessionInputSchema = z.discriminatedUnion('action', [
 type SrSessionInput = z.infer<typeof srSessionInputSchema>;
 type SrSessionResponse = ToolResponse<Record<string, unknown>>;
 
+/*
+ * The sessions this server process started. A session runs in its own process, so it
+ * would stay alive, with a real screen reader running, after the client disconnects.
+ */
+const startedSessionIds = new Set<string>();
+
+/** Stops the active session if this server started it. */
+export async function stopStartedSession(): Promise<void> {
+   if (startedSessionIds.size === 0) {
+      return;
+   }
+   const active = await getActiveDriverSession();
+   const isOwned = active !== undefined && startedSessionIds.has(active.sessionId);
+   startedSessionIds.clear();
+   if (isOwned) {
+      await stopDriverSession({ sessionId: active.sessionId });
+   }
+}
+
+const SESSION_ENDED_HINT =
+   'The screen reader session ended because the page did not open. Start a new one with sr_session action "start".';
+
+/** A failed open ends the session, and the next call would fail unexplained. */
+function withSessionEndedHint(error: unknown): unknown {
+   if (
+      (error instanceof CliUsageError || error instanceof CliEnvironmentError) &&
+      error.details?.sessionEnded === true
+   ) {
+      return new CliEnvironmentError(
+         error.code,
+         `${error.message} ${SESSION_ENDED_HINT}`,
+         error.details,
+      );
+   }
+   return error;
+}
+
 async function handleStart(
    input: z.infer<typeof srSessionStartInputSchema>,
 ): Promise<SrSessionResponse> {
@@ -173,6 +211,7 @@ async function handleStart(
       idleTimeoutMinutes: input.idleTimeoutMinutes,
       timeoutMs: input.timeoutMs,
    });
+   startedSessionIds.add(started.session.sessionId);
    return createToolResponse<Record<string, unknown>>({
       session: started.session,
       warnings,
@@ -195,14 +234,18 @@ async function handleOpen(
    const resolved = await resolvePageTarget({ target: input.url }, 'sr_session'),
       session = await requireActiveSession(),
       warnings: CliMessage[] = [];
-   const result = await attachDocumentToDriverSession(
-      {
-         html: session.engine === 'jsdom' ? await resolved.readHtml() : '',
-         url: describePageReportTarget(resolved).resolvedUrl,
-      },
-      { timeoutMs: input.timeoutMs },
-   );
-   return createToolResponse<Record<string, unknown>>({ ...result, warnings });
+   try {
+      const result = await attachDocumentToDriverSession(
+         {
+            html: session.engine === 'jsdom' ? await resolved.readHtml() : '',
+            url: describePageReportTarget(resolved).resolvedUrl,
+         },
+         { timeoutMs: input.timeoutMs },
+      );
+      return createToolResponse<Record<string, unknown>>({ ...result, warnings });
+   } catch (error) {
+      throw withSessionEndedHint(error);
+   }
 }
 
 async function writeStopTranscript(
@@ -245,6 +288,7 @@ async function handleStop(
          sessionId: input.sessionId,
       }),
       transcriptFiles = await writeStopTranscript(result, input);
+   startedSessionIds.delete(result.session.sessionId);
    return createToolResponse<Record<string, unknown>>({ ...result, transcriptFiles });
 }
 

@@ -1,6 +1,7 @@
 import type { Page, Response } from 'playwright';
 
 import { CliEnvironmentError } from '../errors/cli-environment-error.js';
+import { toNavigationError } from '../errors/navigation-error.js';
 import type { DocumentLoad } from '../targets/parse.js';
 
 interface LoadDocumentOptions {
@@ -123,6 +124,22 @@ export function assertPageAnswered(
    }
 }
 
+/**
+ * Navigates the page. A page that does not load is reported as an environment error with
+ * the address and the reason, without Playwright's colored call log.
+ */
+export async function gotoPage(
+   page: Page,
+   url: string,
+   options: NonNullable<Parameters<Page['goto']>[1]>,
+): Promise<Response | undefined> {
+   try {
+      return (await page.goto(url, options)) ?? undefined;
+   } catch (error) {
+      throw toNavigationError(error) ?? error;
+   }
+}
+
 export async function loadDocumentIntoPage(
    page: Page,
    load: DocumentLoad,
@@ -135,7 +152,7 @@ export async function loadDocumentIntoPage(
       return;
    }
 
-   assertPageAnswered(await page.goto(load.url, loadOptions), load.url);
+   assertPageAnswered(await gotoPage(page, load.url, loadOptions), load.url);
    await waitForDocumentSettled(page, options);
 }
 
@@ -151,7 +168,7 @@ export async function gotoSettled(
    options?: LoadDocumentOptions,
 ): Promise<Response | undefined> {
    const timeout = options?.timeoutMs;
-   const response = await page.goto(url, {
+   const response = await gotoPage(page, url, {
       waitUntil: 'domcontentloaded',
       ...(timeout === undefined ? {} : { timeout }),
    });
@@ -162,5 +179,5 @@ export async function gotoSettled(
       .waitForLoadState('networkidle', { timeout: SETTLE_TIMEOUT_MS })
       .catch(ignoreError);
    await waitForDocumentSettled(page, options);
-   return response ?? undefined;
+   return response;
 }

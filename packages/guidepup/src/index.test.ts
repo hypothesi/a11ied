@@ -6,7 +6,7 @@ import {
    guidepupSetupCommand,
    isVoiceOverRunning,
 } from './index.js';
-import { normalizeDriverKeys } from './key-aliases.js';
+import { assertVirtualChord, normalizeDriverKeys } from './key-aliases.js';
 import { buildStateSnapshot } from './adapter-shared.js';
 
 describe('reader observation failures', () => {
@@ -168,6 +168,14 @@ describe('guidepup driver setup and keys', () => {
       expect(normalizeDriverKeys('Space', 'virtual')).toBe(' ');
       expect(normalizeDriverKeys('Shift+Spacebar', 'virtual')).toBe('Shift+ ');
       expect(normalizeDriverKeys('Space', 'voiceover')).toBe('Space');
+   });
+
+   it('rejects a key name the virtual reader would press as an unknown key', () => {
+      const documented = ['Shift+Tab', 'Control+KeyA', 'Up', 'F2', 'Minus', 'Space'];
+
+      expect(() => assertVirtualChord('Entr')).toThrow(/no key named "Entr"/u);
+      expect(() => assertVirtualChord('Control+Bogus')).toThrow(/no key named "Bogus"/u);
+      expect(() => documented.map((chord) => assertVirtualChord(chord))).not.toThrow();
    });
 });
 

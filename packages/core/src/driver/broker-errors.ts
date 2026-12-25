@@ -1,4 +1,5 @@
 import { CliEnvironmentError, CliUsageError } from '../errors/cli-errors.js';
+import { cleanErrorMessage } from '../errors/navigation-error.js';
 import type { AccessibilityDriverSession } from '@a11ied/contracts';
 import type { BrokerResponse } from './broker-types.js';
 import { DriverCommandError } from '@a11ied/guidepup';
@@ -31,12 +32,12 @@ function getBrokerError(error: unknown): BrokerError {
    if (error instanceof Error && 'code' in error) {
       return {
          code: String(error.code),
-         message: error.message,
+         message: cleanErrorMessage(error.message),
          ...(error instanceof DriverCommandError ? { details: error.details } : {}),
       };
    }
    if (error instanceof Error) {
-      return { code: 'broker-error', message: error.message };
+      return { code: 'broker-error', message: cleanErrorMessage(error.message) };
    }
    return { code: 'broker-error', message: String(error) };
 }

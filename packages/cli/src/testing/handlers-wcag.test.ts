@@ -229,8 +229,9 @@ async function assertWcagBareHelp(): Promise<void> {
    expect(result.stdout).toContain('Usage: a1 wcag [options] [command] [criterion]');
 
    const json = await runCli(['wcag', '--json']);
-   expect(json.status).toBe(EXIT_SUCCESS);
-   expect(json.stdout).toContain('Usage: a1 wcag');
+   const [error] = parseJsonOutput(json.stdout).errors as Array<{ code: string }>;
+   expect(json.status).toBe(EXIT_USAGE);
+   expect(error?.code).toBe('missing-lookup-key');
 }
 
 async function assertWcagInvalidVersion(): Promise<void> {
@@ -354,7 +355,7 @@ describe('cli wcag commands', () => {
    it('prints the full Understanding document with the source attribution', async () => {
       await assertWcagUnderstanding();
    });
-   it('prints help and exits 0 for bare wcag without a terminal', async () => {
+   it('prints help for bare wcag without a terminal, and a JSON error with --json', async () => {
       await assertWcagBareHelp();
    });
    it('suggests the closest criteria for a mistyped id', async () => {

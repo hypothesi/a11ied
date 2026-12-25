@@ -262,6 +262,12 @@ async function assertGuards(): Promise<void> {
    const bare = await runCli(['sr', 'focus', '--json']);
    expectFirstErrorMessage({ result: bare, match: /did not open an app/ });
 
+   const misspelled = await runSr(['press', 'Entr']);
+   expect(misspelled.status).toBe(EXIT_USAGE);
+   expect((misspelled.json.errors as Array<{ code: string }>)[0]?.code).toBe(
+      'invalid-key',
+   );
+
    const list = await runCli(['sr', 'list', '--sr', 'virtual']);
    expect(list.stdout).toContain('Portable');
    expect(list.stdout).toContain('bottom');
@@ -332,7 +338,7 @@ describe('cli sr lifecycle commands', () => {
    );
 
    it(
-      'rejects virtual recording, handles focus, and lists only portable commands for virtual',
+      'rejects virtual recording and a misspelled key, handles focus, and lists only portable commands for virtual',
       withSession(assertGuards),
       TEST_TIMEOUT_LONG,
    );

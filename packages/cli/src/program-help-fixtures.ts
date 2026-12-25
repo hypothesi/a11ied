@@ -127,7 +127,13 @@ function resolvePressSrOption(): string {
    ].join('\n');
 }
 
-function resolvePressPlatformKeys(): string {
+const VIRTUAL_KEY_HELP_SECTION = [
+   '        Simulated reader (virtual):',
+   '          Takes the Common keys except Plus, and the modifiers Command, Option, and',
+   '            Meta. A key name it does not know is an error.',
+].join('\n');
+
+function resolveRealReaderKeys(): string {
    if (process.platform === 'win32') {
       return NVDA_KEY_HELP_SECTION;
    }
@@ -135,6 +141,10 @@ function resolvePressPlatformKeys(): string {
       return `${VOICEOVER_KEY_HELP_SECTION}\n\n${NVDA_KEY_HELP_SECTION}`;
    }
    return VOICEOVER_KEY_HELP_SECTION;
+}
+
+function resolvePressPlatformKeys(): string {
+   return `${resolveRealReaderKeys()}\n\n${VIRTUAL_KEY_HELP_SECTION}`;
 }
 
 function resolvePressHelpExpected(): string {

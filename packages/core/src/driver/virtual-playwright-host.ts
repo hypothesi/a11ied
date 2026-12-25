@@ -9,7 +9,7 @@ import {
 } from '@a11ied/guidepup';
 import type { ElementHandle, JSHandle, Page } from 'playwright';
 
-import { waitForDocumentSettled } from '../browser/load.js';
+import { gotoPage, waitForDocumentSettled } from '../browser/load.js';
 import { launchAutomationBrowser } from '../browser/policy.js';
 import { withCurrentBrowserPage } from '../browser/current-page.js';
 import { CliEnvironmentError, CliUsageError } from '../errors/cli-errors.js';
@@ -31,7 +31,7 @@ async function loadDocument(
    document: { html: string; url: string },
 ): Promise<void> {
    if (isPageUrl(document.url)) {
-      await page.goto(document.url, { waitUntil: 'load' });
+      await gotoPage(page, document.url, { waitUntil: 'load' });
       await waitForDocumentSettled(page);
       return;
    }

@@ -11,6 +11,7 @@ import {
    startVirtualSession,
    withHarness,
 } from './testing/harness.js';
+import { stopStartedSession } from './tools/sr-session.js';
 
 const CLI_EXIT_ASSERTION = 4;
 const tempRoots: string[] = [];
@@ -174,6 +175,22 @@ describe('sr_session and sr_action tools', () => {
                expect(getInvalidContentText(orphaned.content)).toContain(
                   'No active screen reader session',
                );
+            });
+         });
+      },
+      ONE_MINUTE_MS,
+   );
+
+   it(
+      'stops the session it started when the server shuts down',
+      async () => {
+         await withStateDir(tempRoots, async () => {
+            await withHarness(async (harness) => {
+               await startVirtualSession(harness.client);
+
+               await stopStartedSession();
+
+               expect(await core.getActiveDriverSession()).toBeUndefined();
             });
          });
       },

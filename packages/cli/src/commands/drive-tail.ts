@@ -7,7 +7,11 @@ import {
    DRIVE_GROUPS,
    type DriveActionOptions,
 } from './drive-options.js';
-import { parseCountOption } from '../lib/parse-options.js';
+import {
+   parseCountOption,
+   parsePositiveCountOption,
+   parseTimeoutMs,
+} from '../lib/parse-options.js';
 
 const DEFAULT_LINES_COUNT = 10,
    DEFAULT_POLL_INTERVAL_MS = 250,
@@ -78,11 +82,10 @@ function resolveLinesCount(lines?: string): number {
 }
 
 function resolveIntervalMs(interval?: string): number {
-   const parsed = Number(interval);
-   if (parsed > 0) {
-      return Math.max(MIN_POLL_INTERVAL_MS, parsed);
-   }
-   return DEFAULT_POLL_INTERVAL_MS;
+   const parsed = parsePositiveCountOption(interval, 'interval');
+   return parsed === undefined
+      ? DEFAULT_POLL_INTERVAL_MS
+      : Math.max(MIN_POLL_INTERVAL_MS, parsed);
 }
 
 function findMaxIndex(entries: DriverTranscriptEntry[]): number {
@@ -143,6 +146,8 @@ function notifySessionEnded(json?: boolean): void {
 
 interface PollerContext {
    core: typeof Core;
+   /** The --timeout value, which limits each read of the transcript. */
+   requestOptions: Core.DriverRequestOptions;
    intervalMs: number;
    options: TailActionOptions;
    sessionId: string;
@@ -166,7 +171,10 @@ async function pollNextTick(context: PollerContext): Promise<void> {
       return;
    }
 
-   const current = await context.core.runDriverSessionAction({ action: 'transcript' });
+   const current = await context.core.runDriverSessionAction(
+      { action: 'transcript' },
+      context.requestOptions,
+   );
    const pending = collectPendingEntries(
       current.state.transcript,
       context.state.lastIndex,
@@ -206,8 +214,13 @@ export async function executeTailAction(options: TailActionOptions): Promise<voi
    }
 
    const intervalMs = resolveIntervalMs(options.interval),
-      linesCount = resolveLinesCount(options.lines);
-   const initial = await core.runDriverSessionAction({ action: 'transcript' });
+      linesCount = resolveLinesCount(options.lines),
+      timeoutMs = parseTimeoutMs(options.timeout);
+   const requestOptions = timeoutMs === undefined ? {} : { timeoutMs };
+   const initial = await core.runDriverSessionAction(
+      { action: 'transcript' },
+      requestOptions,
+   );
    const initialEntries = options.since
       ? core.selectTranscriptEntries(initial.state.transcript, { since: options.since })
       : resolveInitialEntries(initial.state.transcript, options, linesCount);
@@ -223,6 +236,7 @@ export async function executeTailAction(options: TailActionOptions): Promise<voi
 
    await pollNewAnnouncements({
       core,
+      requestOptions,
       intervalMs,
       options,
       sessionId: session.sessionId,
@@ -235,26 +249,16 @@ async function handleTailInvocation(options: TailActionOptions): Promise<void> {
    try {
       await executeTailAction(options);
    } catch (error) {
-      const [{ normalizeError }, { errorLine }] = await Promise.all([
-         import('../lib/helpers.js'),
-         import('../lib/format.js'),
-      ]);
-      const normalized = normalizeError(error);
-      process.exitCode = normalized.exitCode;
-      if (options.json) {
-         process.stdout.write(
-            `${JSON.stringify({
-               ok: false,
-               family: 'sr',
-               subcommand: 'tail',
-               errors: normalized.errors,
-            })}\n`,
-         );
-         return;
-      }
-      const first = normalized.errors[0];
-      process.stderr.write(
-         `${errorLine(first?.code ?? 'error', first?.message ?? String(error))}\n`,
+      const { reportCommandError } = await import('../lib/execute.js');
+      await reportCommandError(
+         {
+            family: 'sr',
+            subcommand: 'tail',
+            wcagVersion: undefined,
+            json: options.json,
+            verbose: options.verbose,
+         },
+         error,
       );
    }
 }

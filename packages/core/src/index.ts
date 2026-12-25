@@ -1,3 +1,4 @@
+export { cleanErrorMessage } from './errors/navigation-error.js';
 export {
    CliEnvironmentError,
    CliUsageError,
