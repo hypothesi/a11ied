@@ -66,6 +66,12 @@ async function prepareInstall(): Promise<string> {
          '--no-fund',
          '--no-package-lock',
          '--save-exact',
+         /*
+          * No hoisting, so a package can load only what it declares. A hoisted install
+          * also resolves an undeclared import, until another dependency of the user's
+          * project takes the hoisted place with a different version.
+          */
+         '--install-strategy=nested',
          ...files.map((file) => join(directory, file)),
       ],
       { cwd: directory },
