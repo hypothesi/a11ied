@@ -6,7 +6,15 @@ import {
    type AuditPage,
    type Unit,
 } from '@a11ied/audit';
-import { dim, fields, heading, listItems, section, table } from '../../lib/format.js';
+import {
+   count,
+   dim,
+   fields,
+   heading,
+   listItems,
+   section,
+   table,
+} from '../../lib/format.js';
 
 const TIME_START = 11;
 const TIME_END = 19;
@@ -94,7 +102,7 @@ export function renderStatus(status: AuditStatus): string {
          ['Target', `${config.target} (${config.platform})`],
          [
             'Scope',
-            `WCAG ${config.wcagVersion} ${config.level}, ${String(criteria.total)} criteria, ${String(status.pages.active)} ${config.platform === 'web' ? 'pages' : 'screens'}`,
+            `WCAG ${config.wcagVersion} ${config.level}, ${count(criteria.total, 'criterion', 'criteria')}, ${count(status.pages.active, config.platform === 'web' ? 'page' : 'screen')}`,
          ],
          ['Phase', PHASE_TEXT[status.phase]],
          [

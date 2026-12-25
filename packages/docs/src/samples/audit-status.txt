@@ -1,6 +1,6 @@
 PRACTICE_URL (team-audit)
 Target:    PRACTICE_URL (web)
-Scope:     WCAG 2.2 AA, 55 criteria, 1 pages
+Scope:     WCAG 2.2 AA, 55 criteria, 1 page
 Phase:     In progress
 Units:     [..............................] 0%  0/6 done, 0 in progress, 6 queued, 0 blocked
 Criteria:  3 fail, 0 pass, 0 not applicable, 0 not verified, 48 in progress, 4 not evaluated
