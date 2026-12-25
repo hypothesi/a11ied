@@ -5,8 +5,8 @@ import {
    driverFocusMatchSchema,
    portableDriverVerbSchema,
    type DriverFocusTarget,
-} from '#contracts';
-import { getPortableCommand } from '#core';
+} from '@a11ied/contracts';
+import { getPortableCommand } from '@a11ied/core';
 import { addPhraseOption } from '../lib/options.js';
 import { parseChoiceOption, parsePositiveCountOption } from '../lib/parse-options.js';
 import { getDriveKeyHelp } from './drive-key-help.js';

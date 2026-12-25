@@ -6,7 +6,7 @@ import {
    type CliOutputEnvelope,
    type DriverActionResult,
    type DriverCurrentItem,
-} from '#contracts';
+} from '@a11ied/contracts';
 import { count, dim, errorLine, fields, indent, title } from '../lib/format.js';
 import {
    navigationEntries,

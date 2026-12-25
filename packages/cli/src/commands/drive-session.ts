@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
-import type { AccessibilityDriverSession, DriverActionResult } from '#contracts';
-import { CliUsageError } from '#core';
+import type { AccessibilityDriverSession, DriverActionResult } from '@a11ied/contracts';
+import { CliUsageError } from '@a11ied/core';
 import type { CommandExecution } from '../lib/helpers.js';
 import {
    addDriveActionOptions,
@@ -29,7 +29,7 @@ interface StopActionOptions extends DriveActionOptions {
 async function requireActiveSession(): Promise<AccessibilityDriverSession> {
    const [{ createNoSessionError }, core] = await Promise.all([
       import('../lib/execute.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
    const session = await core.getActiveDriverSession();
    if (!session) {
@@ -47,7 +47,7 @@ export async function executeOpenAction(
    assertHttpUrl(url);
    const [{ resolvePageTarget }, core] = await Promise.all([
       import('../lib/execute.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
    const resolved = await resolvePageTarget({ target: url });
    const resolvedUrl = resolved.reportTarget.resolvedUrl;
@@ -69,7 +69,7 @@ async function writeStopTranscripts(
    result: DriverActionResult,
    options: StopActionOptions,
 ): Promise<Array<{ path: string; format: string }>> {
-   const core = await import('#core');
+   const core = await import('@a11ied/core');
    const transcript = core.buildDriverTranscript(result.session, result.state.transcript);
    const files = [];
    if (result.session.recording) {
@@ -96,7 +96,7 @@ async function executeStopAction(options: StopActionOptions): Promise<CommandExe
    if (options.sessionId === undefined) {
       await requireActiveSession();
    }
-   const core = await import('#core');
+   const core = await import('@a11ied/core');
    if (options.out) {
       await core.assertTranscriptPathWritable(options.out, options.format);
    }
@@ -114,7 +114,7 @@ async function executeStopAction(options: StopActionOptions): Promise<CommandExe
 async function executeStatusAction(
    options: DriveActionOptions,
 ): Promise<CommandExecution> {
-   const core = await import('#core');
+   const core = await import('@a11ied/core');
    const session = await core.getActiveDriverSession();
    if (!session) {
       return { result: { action: 'status', noSession: true } };

@@ -1,4 +1,4 @@
-import type { CliUsageError, PageCookie } from '#core';
+import type { CliUsageError, PageCookie } from '@a11ied/core';
 
 export interface AxeScanCliOptions {
    selector?: string;

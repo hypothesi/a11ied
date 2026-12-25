@@ -168,7 +168,7 @@ function registerSubmit(parent: Command): void {
             subcommand: 'submit',
             options,
             work: async (audit) => {
-               const { captureSubmissionEvidence } = await import('#core');
+               const { captureSubmissionEvidence } = await import('@a11ied/core');
                const { submission, problems } = await captureSubmissionEvidence(audit, {
                   unitId,
                   worker: options.worker,

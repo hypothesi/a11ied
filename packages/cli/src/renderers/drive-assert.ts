@@ -1,6 +1,6 @@
 import chalk from 'chalk';
-import type { CliOutputEnvelope } from '#contracts';
-import type { ExpectationResult } from '#core';
+import type { CliOutputEnvelope } from '@a11ied/contracts';
+import type { ExpectationResult } from '@a11ied/core';
 import { dim, fields, indent, title } from '../lib/format.js';
 import { verdictLines } from './drive.js';
 

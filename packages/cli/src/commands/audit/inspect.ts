@@ -21,7 +21,7 @@ import {
    plural,
 } from '@a11ied/audit';
 import type { Command } from 'commander';
-import { CliUsageError } from '#core';
+import { CliUsageError } from '@a11ied/core';
 import {
    parseChoiceOption,
    parsePortOption,

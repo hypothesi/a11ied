@@ -3,7 +3,7 @@ import {
    searchWcagCriteria,
    showWcagCriterion,
    showWcagUnderstanding,
-} from '#core';
+} from '@a11ied/core';
 import { errorLine } from '../lib/format.js';
 import {
    renderCriterionDetailLines,

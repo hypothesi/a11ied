@@ -1,7 +1,15 @@
 import { readFile } from 'node:fs/promises';
 
-import { axeBaselineSchema, type AxeBaseline, type AxeRunResult } from '#contracts';
-import { buildBaselineFromViolations, CliEnvironmentError, CliUsageError } from '#core';
+import {
+   axeBaselineSchema,
+   type AxeBaseline,
+   type AxeRunResult,
+} from '@a11ied/contracts';
+import {
+   buildBaselineFromViolations,
+   CliEnvironmentError,
+   CliUsageError,
+} from '@a11ied/core';
 import { writeOutputFile } from '../lib/write-output-file.js';
 
 const BASELINE_INDENT = 2;

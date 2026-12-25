@@ -1,4 +1,4 @@
-import type { CliOutputEnvelope } from '#contracts';
+import type { CliOutputEnvelope } from '@a11ied/contracts';
 import {
    badge,
    code,

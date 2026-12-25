@@ -4,9 +4,9 @@ import {
    type AxeFailOnImpact,
    type AxeRunResult,
    type AxeVerdict,
-} from '#contracts';
-import type * as Core from '#core';
-import type { DocumentLoad } from '#core';
+} from '@a11ied/contracts';
+import type * as Core from '@a11ied/core';
+import type { DocumentLoad } from '@a11ied/core';
 import {
    parseCookies,
    parseHeaders,
@@ -109,7 +109,7 @@ async function scanAxeTarget(
       await Promise.all([
          import('../lib/execute.js'),
          import('../lib/target-input.js'),
-         import('#core'),
+         import('@a11ied/core'),
       ]);
    const resolved = await resolvePageTarget(buildPageTargetInput(target, options, 'axe'));
    const result = await runAxeForSelection({
@@ -136,7 +136,7 @@ export async function handleAxeTargets(
       { assertBaselineOptions, resolveAxeBaseline },
       { withCriterionSuggestions },
    ] = await Promise.all([
-      import('#core'),
+      import('@a11ied/core'),
       import('./axe-baseline.js'),
       import('../lib/lookup-suggestions.js'),
    ]);

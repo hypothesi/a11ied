@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import { CliUsageError } from '#core';
+import { CliUsageError } from '@a11ied/core';
 import { TOP_LEVEL_GROUPS } from '../lib/help.js';
 import { addLookupOptions, addWcagVersionOption } from '../lib/options.js';
 import { withCriterionSuggestions } from '../lib/lookup-suggestions.js';

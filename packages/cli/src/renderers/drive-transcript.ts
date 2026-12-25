@@ -1,5 +1,5 @@
-import { driverTranscriptSchema, type CliOutputEnvelope } from '#contracts';
-import { formatTranscript } from '#core';
+import { driverTranscriptSchema, type CliOutputEnvelope } from '@a11ied/contracts';
+import { formatTranscript } from '@a11ied/core';
 import { dim } from '../lib/format.js';
 
 /** Renders `sr transcript` as the Markdown transcript plus the file it wrote, when any. */

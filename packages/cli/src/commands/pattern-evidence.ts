@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
 
-import { evidenceModeSchema, evidenceOutcomeSchema } from '#contracts';
+import { evidenceModeSchema, evidenceOutcomeSchema } from '@a11ied/contracts';
 
 import { addJsonOption, addVerboseOption } from '../lib/options.js';
 import { parseChoiceOption } from '../lib/parse-options.js';
@@ -60,7 +60,7 @@ async function hashWidget(
    const [{ resolvePageTarget }, { buildPageTargetInput }, core] = await Promise.all([
       import('../lib/execute.js'),
       import('../lib/target-input.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
    const resolved = await resolvePageTarget(
       buildPageTargetInput(target, {}, 'pattern record'),
@@ -118,7 +118,7 @@ function registerRecordCommand(patternCommand: Command): void {
          const [{ executeCommand }, renderers, core] = await Promise.all([
             import('../lib/execute.js'),
             import('../renderers/index.js'),
-            import('#core'),
+            import('@a11ied/core'),
          ]);
 
          await executeCommand(
@@ -193,7 +193,7 @@ function registerPendingCommand(patternCommand: Command): void {
          import('../lib/execute.js'),
          import('../lib/target-input.js'),
          import('../renderers/index.js'),
-         import('#core'),
+         import('@a11ied/core'),
       ]);
 
       await executeCommand(

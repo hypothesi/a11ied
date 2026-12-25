@@ -1,6 +1,6 @@
 import chalk from 'chalk';
-import type { CliOutputEnvelope, DriverBatchStep } from '#contracts';
-import type { BatchStepResult } from '#core';
+import type { CliOutputEnvelope, DriverBatchStep } from '@a11ied/contracts';
+import type { BatchStepResult } from '@a11ied/core';
 import { count, dim, symbols, title } from '../lib/format.js';
 import { verdictLines } from './drive.js';
 

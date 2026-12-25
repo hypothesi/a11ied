@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
-import { driverBatchStepSchema, type DriverBatchStep } from '#contracts';
-import { CliUsageError } from '#core';
+import { driverBatchStepSchema, type DriverBatchStep } from '@a11ied/contracts';
+import { CliUsageError } from '@a11ied/core';
 import type { CommandExecution } from '../lib/helpers.js';
 import {
    addDriveActionOptions,
@@ -96,7 +96,7 @@ async function executeBatchAction(
    options: BatchOptions,
 ): Promise<CommandExecution> {
    const [core, { createNoSessionError }] = await Promise.all([
-      import('#core'),
+      import('@a11ied/core'),
       import('../lib/execute.js'),
    ]);
    const steps = parseBatchSteps(await readBatchSource(file));

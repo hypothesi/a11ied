@@ -5,8 +5,8 @@ import {
    driverTranscriptSchema,
    type CliOutputEnvelope,
    type DriverLoopItem,
-} from '#contracts';
-import { formatTranscript } from '#core';
+} from '@a11ied/contracts';
+import { formatTranscript } from '@a11ied/core';
 import { count, dim, numberedItems, title } from '../lib/format.js';
 import { verdictLines } from './drive.js';
 

@@ -1,7 +1,7 @@
 import type { Command } from 'commander';
 
-import { cliExitCodes, type ApgCheckResult } from '#contracts';
-import { isSetAside } from '#core';
+import { cliExitCodes, type ApgCheckResult } from '@a11ied/contracts';
+import { isSetAside } from '@a11ied/core';
 
 import {
    addClickOption,
@@ -103,7 +103,7 @@ export function registerPatternCheckCommand(patternCommand: Command): void {
             import('../lib/execute.js'),
             import('../lib/target-input.js'),
             import('../renderers/index.js'),
-            import('#core'),
+            import('@a11ied/core'),
          ]);
 
          await executeCommand(

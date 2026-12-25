@@ -3,7 +3,7 @@ import {
    DEFAULT_READ_ALL_MAX,
    type CliMessage,
    type DriverActionResult,
-} from '#contracts';
+} from '@a11ied/contracts';
 import type { CommandExecution } from '../lib/helpers.js';
 import { addScreenReaderOption } from '../lib/options.js';
 import { parseMaxOption } from './drive-loops.js';
@@ -23,7 +23,7 @@ async function prepareWalkSession(
    url: string | undefined,
    options: WalkOptions,
 ): Promise<CliMessage[]> {
-   const core = await import('#core');
+   const core = await import('@a11ied/core');
    const session = await core.getActiveDriverSession();
    if (!session) {
       const started = await executeStartAction(url, options);
@@ -42,7 +42,7 @@ async function prepareWalkSession(
 }
 
 async function readFromTop(options: WalkOptions): Promise<DriverActionResult> {
-   const core = await import('#core');
+   const core = await import('@a11ied/core');
    const timeoutMs = parseTimeoutMs(options.timeout);
    await core.runDriverSessionAction({ action: 'top' }, { timeoutMs });
    return core.runDriverSessionAction(
@@ -58,7 +58,7 @@ async function executeWalkAction(
    url: string | undefined,
    options: WalkOptions,
 ): Promise<CommandExecution> {
-   const core = await import('#core');
+   const core = await import('@a11ied/core');
    if (options.out) {
       core.resolveTranscriptFormat(options.out, options.format);
    }

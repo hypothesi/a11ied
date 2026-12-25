@@ -15,7 +15,7 @@ export async function handleCheckEarlFormat(
 ): Promise<void> {
    const [{ runCheck }, { buildCheckEarlReport }] = await Promise.all([
       import('./check-actions.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
 
    const run = await runCheck(target, options);

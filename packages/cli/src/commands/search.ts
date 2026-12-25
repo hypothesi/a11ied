@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
 
-import { searchResultKindSchema } from '#contracts';
+import { searchResultKindSchema } from '@a11ied/contracts';
 
 import { TOP_LEVEL_GROUPS } from '../lib/help.js';
 import { addLookupOptions } from '../lib/options.js';

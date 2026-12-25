@@ -1,5 +1,5 @@
-import type { CliCommandFamily, CliOutputEnvelope } from '#contracts';
-import type * as CoreModuleNamespace from '#core';
+import type { CliCommandFamily, CliOutputEnvelope } from '@a11ied/contracts';
+import type * as CoreModuleNamespace from '@a11ied/core';
 import type * as RenderersNamespace from '../renderers/index.js';
 
 type CoreModule = typeof CoreModuleNamespace;
@@ -35,7 +35,7 @@ export async function runLookupCommand(input: LookupCommandInput): Promise<void>
    const [{ executeCommand }, renderers, core] = await Promise.all([
       import('./execute.js'),
       import('../renderers/index.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
 
    await executeCommand(

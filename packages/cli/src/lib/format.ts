@@ -1,7 +1,7 @@
 import chalk from 'chalk';
 import stringWidth from 'string-width';
 import wrapAnsi from 'wrap-ansi';
-import type { DoctorTextStyle } from '#core';
+import type { DoctorTextStyle } from '@a11ied/core';
 
 const DEFAULT_WIDTH = 80;
 const MAX_WIDTH = 110;

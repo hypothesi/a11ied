@@ -4,7 +4,7 @@ import {
    DEFAULT_WAIT_PAUSE_MS,
    DEFAULT_WAIT_TIMEOUT_MS,
    type DriverWaitPayload,
-} from '#contracts';
+} from '@a11ied/contracts';
 import type { CommandExecution } from '../lib/helpers.js';
 import { addJsonOption, addVerboseOption } from '../lib/options.js';
 import {
@@ -77,7 +77,7 @@ export function registerWaitCommand(driveCommand: Command): void {
       ] = await Promise.all([
          import('../lib/execute.js'),
          import('../renderers/drive.js'),
-         import('#core'),
+         import('@a11ied/core'),
       ]);
       const payload = buildWaitPayload(options);
       await executeDriveActionCommand({
@@ -98,7 +98,7 @@ async function executeExpectAction(
 ): Promise<CommandExecution> {
    const [{ createNoSessionError }, core] = await Promise.all([
       import('../lib/execute.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
    const matcher = core.parseTextMatcher(pattern);
    if (!(await core.getActiveDriverSession())) {

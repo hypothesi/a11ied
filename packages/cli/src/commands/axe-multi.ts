@@ -1,4 +1,4 @@
-import { cliExitCodes, type AxeRunResult, type AxeVerdict } from '#contracts';
+import { cliExitCodes, type AxeRunResult, type AxeVerdict } from '@a11ied/contracts';
 import type { AxeActionOptions } from './axe-actions.js';
 
 export interface AxeTargetReport {

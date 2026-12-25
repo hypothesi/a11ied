@@ -1,8 +1,8 @@
 import type { Command } from 'commander';
 import type * as ExecuteModule from '../lib/execute.js';
 import type * as RenderModule from '../renderers/drive.js';
-import { driverTableMoveSchema, type DriverTableMove } from '#contracts';
-import { CliUsageError, getActionVerdict } from '#core';
+import { driverTableMoveSchema, type DriverTableMove } from '@a11ied/contracts';
+import { CliUsageError, getActionVerdict } from '@a11ied/core';
 import {
    addDriveNavigationOptions,
    DRIVE_GROUPS,

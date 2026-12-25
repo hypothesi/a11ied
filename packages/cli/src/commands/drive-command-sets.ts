@@ -1,11 +1,11 @@
 import type { Command } from 'commander';
-import type { Platform } from '#contracts';
+import type { Platform } from '@a11ied/contracts';
 import type {
    DriverCommandList,
    DriverCommandSet,
    ListDriverCommandsOptions,
-} from '#core';
-import type * as Core from '#core';
+} from '@a11ied/core';
+import type * as Core from '@a11ied/core';
 import { addJsonOption, addVerboseOption } from '../lib/options.js';
 import type { CommandExecution } from '../lib/helpers.js';
 import { getPlatformCommandSets, getPlatformTargets } from './drive-key-help.js';
@@ -166,7 +166,7 @@ export function registerListCommand(driveCommand: Command): void {
    ).action(async (options: DriveCommandsOptions) => {
       const [{ executeCommand, parsePlatform }, core, renderers] = await Promise.all([
          import('../lib/execute.js'),
-         import('#core'),
+         import('@a11ied/core'),
          import('../renderers/drive-commands.js'),
       ]);
 

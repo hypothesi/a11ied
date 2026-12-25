@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { CliUsageError } from '#core';
+import { CliUsageError } from '@a11ied/core';
 
 /**
  * Reads a file whose path the user typed. A path that cannot be read is the user's to

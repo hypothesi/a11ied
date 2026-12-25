@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
-import type { CliOutputEnvelope } from '#contracts';
-import type { TalkBackKey, TalkBackStep } from '#core';
+import type { CliOutputEnvelope } from '@a11ied/contracts';
+import type { TalkBackKey, TalkBackStep } from '@a11ied/core';
 import { TOP_LEVEL_GROUPS } from '../lib/help.js';
 import type { CommandExecution } from '../lib/helpers.js';
 
@@ -43,7 +43,7 @@ async function run(
 }
 
 async function walk(options: WalkOptions): Promise<CommandExecution> {
-   const core = await import('#core');
+   const core = await import('@a11ied/core');
    const { key } = options;
    const count = Number(options.count);
    if (!core.isTalkBackKey(key)) {
@@ -90,7 +90,7 @@ export function registerTalkBackCommand(program: Command): void {
    addCommonOptions(talkback.command('on').summary('Turn TalkBack on.')).action(
       async (options: TalkBackOptions) => {
          await run('on', options, async () => {
-            const core = await import('#core');
+            const core = await import('@a11ied/core');
             await core.enableTalkBack({ serial: options.serial });
             return { result: { message: 'TalkBack is on.' } };
          });
@@ -100,7 +100,7 @@ export function registerTalkBackCommand(program: Command): void {
    addCommonOptions(talkback.command('off').summary('Turn TalkBack off.')).action(
       async (options: TalkBackOptions) => {
          await run('off', options, async () => {
-            const core = await import('#core');
+            const core = await import('@a11ied/core');
             await core.disableTalkBack({ serial: options.serial });
             return { result: { message: 'TalkBack is off.' } };
          });

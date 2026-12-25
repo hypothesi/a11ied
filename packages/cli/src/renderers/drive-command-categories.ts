@@ -1,4 +1,4 @@
-import type { SerializableDriverCommand } from '#core';
+import type { SerializableDriverCommand } from '@a11ied/core';
 
 /**
  * Categories in the order they print. The first pattern that matches the alias wins, so

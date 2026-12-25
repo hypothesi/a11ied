@@ -4,15 +4,6 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
    resolve: {
       alias: {
-         '#contracts': resolve(
-            import.meta.dirname,
-            'packages/cli/src/bridges/contracts.ts',
-         ),
-         '#core': resolve(import.meta.dirname, 'packages/cli/src/bridges/core.ts'),
-         '#mcp-server': resolve(
-            import.meta.dirname,
-            'packages/cli/src/bridges/mcp-server.ts',
-         ),
          '@a11ied/audit': resolve(import.meta.dirname, 'packages/audit/src/index.ts'),
          '@a11ied/compat': resolve(import.meta.dirname, 'packages/compat/src/index.ts'),
          '@a11ied/contracts': resolve(
@@ -77,7 +68,7 @@ export default defineConfig({
       maxWorkers: '50%',
       server: {
          deps: {
-            inline: [/^@a11ied\//, /^#(contracts|core|mcp-server)$/],
+            inline: [/^@a11ied\//],
          },
       },
    },

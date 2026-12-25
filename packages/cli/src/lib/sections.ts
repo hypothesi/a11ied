@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import { CliUsageError } from '#core';
+import { CliUsageError } from '@a11ied/core';
 
 const SECTION_SEPARATOR = ',';
 

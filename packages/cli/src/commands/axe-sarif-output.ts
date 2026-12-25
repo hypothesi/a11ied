@@ -1,4 +1,4 @@
-import { cliExitCodes } from '#contracts';
+import { cliExitCodes } from '@a11ied/contracts';
 import type { AxeActionOptions } from './axe-actions.js';
 import { writeOutputFile } from '../lib/write-output-file.js';
 
@@ -14,7 +14,7 @@ export async function handleAxeSarifFormat(
 ): Promise<void> {
    const [{ handleAxeTargets }, { buildAxeSarifLog }] = await Promise.all([
       import('./axe-actions.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
 
    const effectiveTargets = targets.length > 0 ? targets : [undefined];

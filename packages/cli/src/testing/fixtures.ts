@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, resolve } from 'node:path';
 
-import { DRIVER_MODE_ENV_VAR, STATE_DIR_ENV_VAR } from '#core';
+import { DRIVER_MODE_ENV_VAR, STATE_DIR_ENV_VAR } from '@a11ied/core';
 
 const HTTP_STATUS_OK = 200;
 const HTTP_STATUS_NOT_FOUND = 404;

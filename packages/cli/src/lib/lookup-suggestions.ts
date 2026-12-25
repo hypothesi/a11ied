@@ -1,4 +1,4 @@
-import type * as Core from '#core';
+import type * as Core from '@a11ied/core';
 import { listClosestMatches, type MatchCandidate } from './closest-matches.js';
 
 type CoreModule = typeof Core;

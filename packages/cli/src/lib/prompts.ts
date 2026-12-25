@@ -1,5 +1,5 @@
 import { confirm, isCancel, multiselect } from '@clack/prompts';
-import { CliUsageError } from '#core';
+import { CliUsageError } from '@a11ied/core';
 
 export interface ChoiceOption {
    readonly value: string;

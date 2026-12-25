@@ -1,5 +1,5 @@
-import { cliExitCodes } from '#contracts';
-import { CliEnvironmentError } from '#core';
+import { cliExitCodes } from '@a11ied/contracts';
+import { CliEnvironmentError } from '@a11ied/core';
 import { PACKAGE_NAME } from '../lib/constants.js';
 import { code, dim, symbols } from '../lib/format.js';
 import type { CommandExecution } from '../lib/helpers.js';

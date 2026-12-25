@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
-import { nativeInputPolicySchema, type CliMessage } from '#contracts';
-import { CliUsageError } from '#core';
+import { nativeInputPolicySchema, type CliMessage } from '@a11ied/contracts';
+import { CliUsageError } from '@a11ied/core';
 import type { CommandExecution } from '../lib/helpers.js';
 import {
    addJsonOption,
@@ -67,7 +67,7 @@ export async function executeStartAction(
    }
    const nativeInput = parsedPolicy.data;
    const [{ resolvePageTarget, resolveScreenReaderTarget, getCLIDriverMode }, core] =
-      await Promise.all([import('../lib/execute.js'), import('#core')]);
+      await Promise.all([import('../lib/execute.js'), import('@a11ied/core')]);
    const { target, warnings } = await resolveScreenReaderTarget(options);
    assertOneTarget(url, options);
    const resolved =

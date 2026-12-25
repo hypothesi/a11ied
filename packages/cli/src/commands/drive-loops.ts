@@ -8,8 +8,8 @@ import {
    DEFAULT_READ_ALL_MAX,
    driverElementsPayloadSchema,
    type DriverElementsPayload,
-} from '#contracts';
-import { CliUsageError, getActionVerdict } from '#core';
+} from '@a11ied/contracts';
+import { CliUsageError, getActionVerdict } from '@a11ied/core';
 import {
    addDriveActionOptions,
    addDriveNavigationOptions,

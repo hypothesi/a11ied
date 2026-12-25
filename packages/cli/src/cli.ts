@@ -4,7 +4,7 @@ import { runProgram } from './program.js';
 import { shouldShowUpdateNotice, shouldSkipStartupMaintenance } from './lib/startup.js';
 
 if (!shouldSkipStartupMaintenance(process.argv)) {
-   const { cleanupStaleDriverSessions } = await import('#core');
+   const { cleanupStaleDriverSessions } = await import('@a11ied/core');
    await cleanupStaleDriverSessions().catch(() => {
       // No-op
    });

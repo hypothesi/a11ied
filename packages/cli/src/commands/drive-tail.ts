@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
-import type * as Core from '#core';
-import type { DriverTranscriptEntry } from '#contracts';
+import type * as Core from '@a11ied/core';
+import type { DriverTranscriptEntry } from '@a11ied/contracts';
 import { addPhraseOption } from '../lib/options.js';
 import {
    addDriveActionOptions,
@@ -206,7 +206,7 @@ async function pollNewAnnouncements(context: PollerContext): Promise<void> {
 export async function executeTailAction(options: TailActionOptions): Promise<void> {
    const [{ createNoSessionError }, core] = await Promise.all([
       import('../lib/execute.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
    const session = await core.getActiveDriverSession();
    if (!session) {

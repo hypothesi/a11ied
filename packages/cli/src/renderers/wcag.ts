@@ -2,7 +2,7 @@ import {
    testMethodSummaryArtifactSchema,
    unifiedSearchResultSchema,
    type CliOutputEnvelope,
-} from '#contracts';
+} from '@a11ied/contracts';
 import {
    count,
    dim,

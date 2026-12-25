@@ -1,4 +1,4 @@
-import type { AriaTreeNode } from '#core';
+import type { AriaTreeNode } from '@a11ied/core';
 import { parseTimeoutMs } from '../lib/parse-options.js';
 
 export interface TreeActionOptions {
@@ -40,7 +40,7 @@ export async function handleTreeAction(
    const [{ resolvePageTarget }, { buildPageTargetInput }, core] = await Promise.all([
       import('../lib/execute.js'),
       import('../lib/target-input.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
    const resolved = await resolvePageTarget(
       buildPageTargetInput(target, options, 'tree'),

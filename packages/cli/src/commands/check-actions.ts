@@ -1,6 +1,6 @@
-import { cliExitCodes, wcagLevelSchema, type AxeVerdict } from '#contracts';
-import type * as Core from '#core';
-import type { PageCheck } from '#core';
+import { cliExitCodes, wcagLevelSchema, type AxeVerdict } from '@a11ied/contracts';
+import type * as Core from '@a11ied/core';
+import type { PageCheck } from '@a11ied/core';
 import { parseChoiceOption, parseTimeoutMs } from '../lib/parse-options.js';
 
 export interface CheckActionOptions {
@@ -24,7 +24,7 @@ async function buildVerdict(
    options: CheckActionOptions,
 ): Promise<AxeVerdict> {
    const [{ axeFailOnImpactSchema }, { resolveAxeBaseline }] = await Promise.all([
-      import('#contracts'),
+      import('@a11ied/contracts'),
       import('./axe-baseline.js'),
    ]);
    const failOn =
@@ -63,7 +63,7 @@ export async function runCheck(
    ] = await Promise.all([
       import('../lib/execute.js'),
       import('../lib/target-input.js'),
-      import('#core'),
+      import('@a11ied/core'),
       import('./axe-baseline.js'),
    ]);
    assertBaselineOptions(options);

@@ -21,9 +21,6 @@
       "sourceMap": true,
       "baseUrl": ".",
       "paths": {
-         "#contracts": ["packages/cli/src/bridges/contracts.ts"],
-         "#core": ["packages/cli/src/bridges/core.ts"],
-         "#mcp-server": ["packages/cli/src/bridges/mcp-server.ts"],
          "@a11ied/audit": ["packages/audit/src/index.ts"],
          "@a11ied/compat": ["packages/compat/src/index.ts"],
          "@a11ied/contracts": ["packages/contracts/src/index.ts"],

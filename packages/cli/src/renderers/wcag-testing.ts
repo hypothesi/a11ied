@@ -3,7 +3,7 @@ import type {
    AssessmentProcedure,
    CriterionTestMethod,
    EvidenceStrategy,
-} from '#contracts';
+} from '@a11ied/contracts';
 import { code, fields, indent, listItems, section, wrap } from '../lib/format.js';
 import {
    actRulesSection,

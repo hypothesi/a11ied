@@ -1,4 +1,4 @@
-import type { AccessibilityDriverSession } from '#contracts';
+import type { AccessibilityDriverSession } from '@a11ied/contracts';
 
 export function createMockDriveSession(stateDir: string): AccessibilityDriverSession {
    return {

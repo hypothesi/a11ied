@@ -1,4 +1,4 @@
-import type { ResolveDocumentTargetInput } from '#core';
+import type { ResolveDocumentTargetInput } from '@a11ied/core';
 import { parseTimeoutMs } from './parse-options.js';
 
 export interface CliTargetInputOptions {

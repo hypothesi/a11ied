@@ -21,7 +21,7 @@ async function executeTranscriptAction(
 ): Promise<CommandExecution> {
    const [{ createNoSessionError }, core] = await Promise.all([
       import('../lib/execute.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
    const session = await core.getActiveDriverSession();
    if (!session) {

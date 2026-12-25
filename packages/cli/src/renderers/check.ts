@@ -1,9 +1,9 @@
-import type { CliOutputEnvelope } from '#contracts';
+import type { CliOutputEnvelope } from '@a11ied/contracts';
 import {
    buildPageFollowUpCommands,
    getCriterionOutcome,
    type CheckCriterion,
-} from '#core';
+} from '@a11ied/core';
 import {
    badge,
    code,

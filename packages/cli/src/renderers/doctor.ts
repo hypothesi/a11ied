@@ -1,5 +1,5 @@
-import type { CliOutputEnvelope, DoctorReport } from '#contracts';
-import { renderDoctorText } from '#core';
+import type { CliOutputEnvelope, DoctorReport } from '@a11ied/contracts';
+import { renderDoctorText } from '@a11ied/core';
 import { doctorTextStyle } from '../lib/format.js';
 import type { RenderOptions } from './shared.js';
 

@@ -331,7 +331,7 @@ function registerDiscover(parent: Command): void {
          subcommand: 'discover',
          options,
          work: async (audit) => {
-            const { discoverAuditPages } = await import('#core');
+            const { discoverAuditPages } = await import('@a11ied/core');
             const discovered = await discoverAuditPages(audit, {
                url,
                maxPages: options.maxPages
@@ -388,7 +388,7 @@ function registerScan(parent: Command): void {
          subcommand: 'scan',
          options,
          work: async (audit) => {
-            const { scanAuditPages } = await import('#core');
+            const { scanAuditPages } = await import('@a11ied/core');
             const pages = await scanAuditPages(audit, {
                pageIds: options.page.length > 0 ? options.page : undefined,
                concurrency: options.concurrency

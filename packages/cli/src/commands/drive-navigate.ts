@@ -3,8 +3,8 @@ import {
    driverNavigationKindSchema,
    type DriverNavigatePayload,
    type DriverNavigationDirection,
-} from '#contracts';
-import { CliUsageError, getNavigationKindEntry } from '#core';
+} from '@a11ied/contracts';
+import { CliUsageError, getNavigationKindEntry } from '@a11ied/core';
 import {
    addDriveNavigationOptions,
    DRIVE_GROUPS,

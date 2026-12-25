@@ -43,11 +43,6 @@
    ],
    "type": "module",
    "types": "./dist/index.d.ts",
-   "imports": {
-      "#contracts": "./src/bridges/contracts.ts",
-      "#core": "./src/bridges/core.ts",
-      "#mcp-server": "./src/bridges/mcp-server.ts"
-   },
    "exports": {
       "./skills/ai.json": "./dist/skills/ai.json",
       "./skills/*": "./dist/skills/skills/*",

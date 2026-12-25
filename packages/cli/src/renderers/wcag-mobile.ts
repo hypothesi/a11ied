@@ -1,4 +1,4 @@
-import type { MobileGuidanceEntry } from '#contracts';
+import type { MobileGuidanceEntry } from '@a11ied/contracts';
 import { section, wrap } from '../lib/format.js';
 import { stripMarkdown } from '../lib/text.js';
 import { attributionLine, type RenderOptions } from './shared.js';

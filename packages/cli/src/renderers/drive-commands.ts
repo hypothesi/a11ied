@@ -1,6 +1,6 @@
 import chalk from 'chalk';
-import type { CliOutputEnvelope } from '#contracts';
-import type { DriverCommandList, SerializableDriverCommand } from '#core';
+import type { CliOutputEnvelope } from '@a11ied/contracts';
+import type { DriverCommandList, SerializableDriverCommand } from '@a11ied/core';
 import { dim, heading, title } from '../lib/format.js';
 import { groupByCategory } from './drive-command-categories.js';
 

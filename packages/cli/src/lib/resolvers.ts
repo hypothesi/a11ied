@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 
-import { platformSchema, type Platform, type TargetReference } from '#contracts';
+import { platformSchema, type Platform, type TargetReference } from '@a11ied/contracts';
 import {
    CliUsageError,
    describeResolvedTarget,
@@ -8,7 +8,7 @@ import {
    resolveDocumentTarget,
    type DocumentLoad,
    type ResolveDocumentTargetInput,
-} from '#core';
+} from '@a11ied/core';
 export function parsePlatform(target: string | undefined): Platform {
    if (!target) {
       const fallback = resolveDefaultTarget();

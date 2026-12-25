@@ -13,8 +13,8 @@ const mocks = vi.hoisted(() => ({
    wait: vi.fn(),
 }));
 
-vi.mock('#core', async () => {
-   const actual = await vi.importActual('#core');
+vi.mock('@a11ied/core', async () => {
+   const actual = await vi.importActual('@a11ied/core');
    return {
       ...actual,
       attachDocumentToDriverSession: mocks.attach,

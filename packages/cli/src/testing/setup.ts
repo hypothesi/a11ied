@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
-import { DRIVER_MODE_ENV_VAR } from '#core';
+import { DRIVER_MODE_ENV_VAR } from '@a11ied/core';
 import { cleanupTempRoots, createTestServer, type TestServerHandle } from './fixtures.js';
 export {
    createTestServer,

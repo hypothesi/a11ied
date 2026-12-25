@@ -9,7 +9,7 @@ import {
    type NormalizedCriterion,
    type NormalizedTechnique,
    type W3cDocumentSource,
-} from '#contracts';
+} from '@a11ied/contracts';
 import {
    badge,
    code,

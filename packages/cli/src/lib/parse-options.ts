@@ -1,5 +1,5 @@
 import { InvalidArgumentError } from 'commander';
-import { CliUsageError } from '#core';
+import { CliUsageError } from '@a11ied/core';
 
 /** A Zod enum, typed by the two members the parser uses so the CLI need not import Zod. */
 interface ChoiceSchema<Choice extends string> {

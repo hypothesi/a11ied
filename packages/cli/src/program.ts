@@ -1,5 +1,5 @@
 import { Command, CommanderError, type ParseOptions } from 'commander';
-import { cliExitCodes, doctorRequestSchema } from '#contracts';
+import { cliExitCodes, doctorRequestSchema } from '@a11ied/contracts';
 import { registerSessionCommands } from './commands/drive.js';
 import { registerAxeCommand } from './commands/axe.js';
 import { registerTreeCommand } from './commands/tree.js';
@@ -43,7 +43,7 @@ async function executeDoctorCommand(options: DoctorCommandOptions): Promise<void
    const [{ executeCommand }, { CliUsageError, createDoctorReport }, renderers] =
       await Promise.all([
          import('./lib/execute.js'),
-         import('#core'),
+         import('@a11ied/core'),
          import('./renderers/index.js'),
       ]);
 
@@ -109,7 +109,7 @@ function registerMcpCommand(program: Command): void {
       .summary('Serve the MCP tools over stdio.')
       .description('Start the MCP stdio server.')
       .action(async () => {
-         const { startMcpServer } = await import('#mcp-server');
+         const { startMcpServer } = await import('@a11ied/mcp-server');
          await startMcpServer();
       });
 }
@@ -122,7 +122,7 @@ function registerHelpAllCommand(program: Command): void {
       .description('Print help for the full command tree in one shot.')
       .action(async () => {
          const [core, renderers] = await Promise.all([
-            import('#core'),
+            import('@a11ied/core'),
             import('./renderers/drive.js'),
          ]);
          const driveCommands = renderers.formatDriveCommands(core.listDriverCommands());

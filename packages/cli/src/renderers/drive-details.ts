@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { driverNavigateRequestSchema, type DriverActionResult } from '#contracts';
+import { driverNavigateRequestSchema, type DriverActionResult } from '@a11ied/contracts';
 import { dim } from '../lib/format.js';
 
 type Entry = [string, string];

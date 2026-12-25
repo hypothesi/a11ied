@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import { DEFAULT_TARGET_TIMEOUT_MS } from '#core';
+import { DEFAULT_TARGET_TIMEOUT_MS } from '@a11ied/core';
 import {
    getPlatformScreenReaders,
    getPlatformTargets,

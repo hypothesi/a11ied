@@ -6,7 +6,7 @@ import {
    type Audit,
 } from '@a11ied/audit';
 import type { Command } from 'commander';
-import { CliUsageError } from '#core';
+import { CliUsageError } from '@a11ied/core';
 import type { CommandExecution } from '../../lib/helpers.js';
 
 export interface AuditBaseOptions {

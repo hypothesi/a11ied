@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import type { CaptureResult } from '#core';
+import type { CaptureResult } from '@a11ied/core';
 import { TOP_LEVEL_GROUPS } from '../lib/help.js';
 import {
    addJsonOption,
@@ -126,7 +126,7 @@ export function registerCaptureCommand(program: Command): void {
    ).action(async (url: string, options: CaptureOptions) => {
       const [{ executeCommand }, core] = await Promise.all([
          import('../lib/execute.js'),
-         import('#core'),
+         import('@a11ied/core'),
       ]);
       let rendered = '';
       await executeCommand(

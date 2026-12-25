@@ -16,26 +16,6 @@ const PACKED_SKILL_PATHS = [
    ...Object.values(skillsManifest.skills).map((skill) => skill.path),
 ];
 
-/** Left to the installed packages: native drivers, browsers, and everything they load. */
-const nodeExternals = [
-   '@guidepup/guidepup',
-   '@guidepup/setup',
-   '@guidepup/virtual-screen-reader',
-   '@guidepup/record',
-   'playwright',
-   'playwright-core',
-   'chromium-bidi',
-   'chromium-bidi/lib/cjs/bidiMapper/BidiMapper',
-   'chromium-bidi/lib/cjs/cdp/CdpConnection',
-   'jsdom',
-   'axe-core',
-   'proper-lockfile',
-   'pngjs',
-   'yaml',
-   '@modelcontextprotocol/sdk',
-   'vitest',
-];
-
 export default defineConfig([
    {
       entry: {
@@ -46,7 +26,6 @@ export default defineConfig([
       },
       format: ['esm'],
       dts: true,
-      external: nodeExternals,
       onSuccess: async (): Promise<void> => {
          await Promise.all(
             PACKED_SKILL_PATHS.map((path) =>

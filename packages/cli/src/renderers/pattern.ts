@@ -8,7 +8,7 @@ import {
    type ApgPattern,
    type CliOutputEnvelope,
    type W3cDocumentSource,
-} from '#contracts';
+} from '@a11ied/contracts';
 
 import { code, count, dim, markdownLines, section, table } from '../lib/format.js';
 import { attributionLine, W3C_SOFTWARE_AND_DOCUMENT_LICENSE } from './shared.js';

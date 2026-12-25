@@ -7,7 +7,7 @@ import {
    type DriverActionResult,
    type DriverMode,
    type Platform,
-} from '#contracts';
+} from '@a11ied/contracts';
 import {
    CliUsageError,
    getActiveDriverSession,
@@ -17,7 +17,7 @@ import {
    runDriverSessionAction,
    runEphemeralDriverAction,
    startDriverSession,
-} from '#core';
+} from '@a11ied/core';
 import type { DriveAutoStartOptions } from '../commands/drive-options.js';
 import { parseTimeoutMs } from './parse-options.js';
 import { errorLine } from './format.js';

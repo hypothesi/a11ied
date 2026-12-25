@@ -10,7 +10,7 @@ import {
    cliOutputEnvelopeSchema,
    criterionShowResultSchema,
    doctorReportSchema,
-} from '#contracts';
+} from '@a11ied/contracts';
 import { cleanupTempRoots, createTempRoot } from './fixtures.js';
 import { TEST_TIMEOUT_VERY_LONG } from './setup.js';
 

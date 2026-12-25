@@ -1,4 +1,8 @@
-import { cliCommandFamilySchema, cliExitCodes, type CliCommandFamily } from '#contracts';
+import {
+   cliCommandFamilySchema,
+   cliExitCodes,
+   type CliCommandFamily,
+} from '@a11ied/contracts';
 import type { Command, CommanderError } from 'commander';
 import { JSON_INDENT } from './constants.js';
 import { errorLine } from './format.js';

@@ -1,6 +1,6 @@
-import { cliExitCodes, type DoctorReport } from '#contracts';
-import type * as Core from '#core';
-import type { GuidepupSetupStep, GuidepupSetupStepResult } from '#core';
+import { cliExitCodes, type DoctorReport } from '@a11ied/contracts';
+import type * as Core from '@a11ied/core';
+import type { GuidepupSetupStep, GuidepupSetupStepResult } from '@a11ied/core';
 import type { DetectedEditor } from '@a1st/aix-core';
 import { CLI_VERSION } from '../lib/constants.js';
 import { code, dim, doctorTextStyle, heading, symbols } from '../lib/format.js';
@@ -327,7 +327,7 @@ function renderSetupResultText(core: typeof Core, setupResult: SetupResult): str
 export async function handleSetupAction(options: SetupOptions): Promise<void> {
    const [{ executeCommand }, core] = await Promise.all([
       import('../lib/execute.js'),
-      import('#core'),
+      import('@a11ied/core'),
    ]);
 
    let setupResult: SetupResult | undefined = undefined;

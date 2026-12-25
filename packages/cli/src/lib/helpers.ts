@@ -4,8 +4,8 @@ import {
    type CliCommandFamily,
    type CliMessage,
    type CliOutputEnvelope,
-} from '#contracts';
-import { cleanErrorMessage, CliEnvironmentError, CliUsageError } from '#core';
+} from '@a11ied/contracts';
+import { cleanErrorMessage, CliEnvironmentError, CliUsageError } from '@a11ied/core';
 import { CLI_VERSION, JSON_INDENT } from './constants.js';
 import { warningLine } from './format.js';
 import { writeOutputFile } from './write-output-file.js';

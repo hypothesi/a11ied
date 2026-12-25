@@ -4,8 +4,8 @@ import {
    evidenceRecordResultSchema,
    type ApgCheckResult,
    type CliOutputEnvelope,
-} from '#contracts';
-import { quoteShellArgument, type PendingPatternRows } from '#core';
+} from '@a11ied/contracts';
+import { quoteShellArgument, type PendingPatternRows } from '@a11ied/core';
 
 import { code, count, dim, section, symbols, table } from '../lib/format.js';
 import { apgAttribution, KEY_COLUMN_CAP, seeMoreLine } from './pattern.js';

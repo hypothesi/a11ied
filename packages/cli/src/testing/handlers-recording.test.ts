@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CliEnvironmentError } from '#core';
+import { CliEnvironmentError } from '@a11ied/core';
 
 import { createMockDriveSession } from './recording-fixtures.js';
 import { getCLIDriverMode } from '../lib/execute.js';
@@ -24,8 +24,8 @@ const coreMocks = vi.hoisted(() => ({
    waitForWindowFocusMock: vi.fn(),
 }));
 
-vi.mock('#core', async () => {
-   const actual = await vi.importActual('#core');
+vi.mock('@a11ied/core', async () => {
+   const actual = await vi.importActual('@a11ied/core');
 
    return {
       ...actual,
