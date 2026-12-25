@@ -1,6 +1,6 @@
 check  PRACTICE_URL
 
-✗ 10 problems to fix.
+✗ 10 failing elements under 3 rules.
 
 Problems
   1.1.1  Non-text Content  [A]

@@ -91,6 +91,16 @@ export function count(total: number, singular: string, plural = `${singular}s`):
    return `${total} ${plural}`;
 }
 
+/**
+ * A finding is one failing element under one rule. Both counts are printed because a
+ * count of findings alone reads as a count of rules or of criteria.
+ */
+export function countFailingElements(findings: readonly { ruleId: string }[]): string {
+   const ruleCount = new Set(findings.map((finding) => finding.ruleId)).size;
+
+   return `${count(findings.length, 'failing element')} under ${count(ruleCount, 'rule')}`;
+}
+
 function padCell(text: string, width: number): string {
    return `${text}${' '.repeat(Math.max(0, width - stringWidth(text)))}`;
 }

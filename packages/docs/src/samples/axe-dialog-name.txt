@@ -2,7 +2,7 @@ axe scan
   URL:        PRACTICE_URL#invite
   Selection:  chosen rules: aria-dialog-name
   Result:     1 failing element, 0 elements to check by hand, 0 passing elements
-  Verdict:    ✗ 1 problem to fix
+  Verdict:    ✗ 1 failing element under 1 rule
 
 Violations (1)
   ✗ aria-dialog-name  serious

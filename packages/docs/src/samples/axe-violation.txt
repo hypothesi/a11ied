@@ -2,7 +2,7 @@ axe scan
   URL:        PRACTICE_URL
   Selection:  all mapped axe rules
   Result:     10 failing elements, 0 elements to check by hand, 145 passing elements
-  Verdict:    ✗ 10 problems to fix
+  Verdict:    ✗ 10 failing elements under 3 rules
 
 Violations (3)
   ✗ button-name  critical  WCAG 4.1.2 (A)

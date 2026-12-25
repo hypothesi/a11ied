@@ -142,7 +142,7 @@ async function assertAxeTextOutput(baseUrl: string): Promise<void> {
        URL:        <base>/button-name-failure.html
        Selection:  the rules mapped to criterion 4.1.2
        Result:     1 failing element, 0 elements to check by hand, 2 passing elements
-       Verdict:    ✗ 1 problem to fix
+       Verdict:    ✗ 1 failing element under 1 rule
 
      Violations (1)
        ✗ button-name  critical  WCAG 4.1.2 (A)

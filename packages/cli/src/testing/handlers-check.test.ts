@@ -112,7 +112,7 @@ async function assertAuditVerboseTable(baseUrl: string): Promise<void> {
  */
 async function assertAuditTextStatesFindings(baseUrl: string): Promise<void> {
    const failing = await runCli(['check', `${baseUrl}/button-name-failure.html`]);
-   expect(failing.stdout).toContain('1 problem to fix');
+   expect(failing.stdout).toContain('1 failing element under 1 rule');
    expect(failing.stdout).toContain('4.1.2  Name, Role, Value');
    expect(failing.stdout).toContain('Buttons must have discernible text');
    expect(failing.stdout).toContain('1 failing element');

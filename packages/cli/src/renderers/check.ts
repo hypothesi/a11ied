@@ -8,6 +8,7 @@ import {
    badge,
    code,
    count,
+   countFailingElements,
    dim,
    indent,
    level,
@@ -71,7 +72,7 @@ type CriterionRollupEntry = CheckCriterion;
 interface CheckVerdict {
    passed: boolean;
    failOn: string;
-   failingFindings: unknown[];
+   failingFindings: { ruleId: string }[];
    baselinedCount: number;
 }
 
@@ -123,9 +124,7 @@ function headlineLines(report: CheckReport): string[] {
    if (passed) {
       return [`${symbols.pass} Nothing failed the automated checks.${accepted}`];
    }
-   return [
-      `${symbols.fail} ${count(failingFindings.length, 'problem')} to fix.${accepted}`,
-   ];
+   return [`${symbols.fail} ${countFailingElements(failingFindings)}.${accepted}`];
 }
 
 function elementLines(rule: AxeRule): string[] {

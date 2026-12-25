@@ -3,6 +3,7 @@ import {
    badge,
    code,
    count,
+   countFailingElements,
    dim,
    fields,
    indent,
@@ -212,7 +213,7 @@ interface AxeVerdict {
    passed: boolean;
    failOn: string;
    baselinedCount: number;
-   failingFindings: unknown[];
+   failingFindings: { ruleId: string }[];
 }
 
 /**
@@ -230,7 +231,7 @@ function formatVerdict(verdict: AxeVerdict): string {
    }
    const threshold =
       verdict.failOn === LOWEST_IMPACT ? '' : ` at ${verdict.failOn} impact or higher`;
-   return `${symbols.fail} ${count(verdict.failingFindings.length, 'problem')} to fix${threshold}${accepted}`;
+   return `${symbols.fail} ${countFailingElements(verdict.failingFindings)}${threshold}${accepted}`;
 }
 
 interface AxeReport {
