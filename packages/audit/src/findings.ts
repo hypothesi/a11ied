@@ -285,6 +285,27 @@ export function recordAutomatedFinding(
    });
 }
 
+/**
+ * Removes the open occurrences an earlier scan recorded on a page that the latest scan
+ * did not report again, so a defect that was fixed leaves the report. An occurrence a
+ * worker recorded or a reviewer dismissed is kept.
+ */
+export function clearUnreportedAutomatedFindings(
+   audit: Audit,
+   input: { pageId: string; source: string; reportedIds: readonly string[] },
+): void {
+   const reported = input.reportedIds.map(() => '?').join(', '),
+      unreported =
+         input.reportedIds.length > 0 ? ` AND findingId NOT IN (${reported})` : '';
+   run(
+      audit,
+      `DELETE FROM instances WHERE pageId = ? AND worker = ? AND unitId IS NULL AND status = 'open'${unreported}`,
+      input.pageId,
+      input.source,
+      ...input.reportedIds,
+   );
+}
+
 /** Dismisses a finding everywhere, or on one page, as a false positive. */
 export function dismissFinding(
    audit: Audit,

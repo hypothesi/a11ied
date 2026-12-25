@@ -5,6 +5,7 @@ import {
    STATE_SIGNAL_KIND,
    listActivePages,
    putSignal,
+   clearUnreportedAutomatedFindings,
    recordAutomatedFinding,
    type Audit,
    type AuditPage,
@@ -89,6 +90,8 @@ function assertAnswered(response: Response | undefined, locator: string): void {
    }
 }
 
+const AXE_SOURCE = 'axe';
+
 function isScannable(page: AuditPage): boolean {
    return /^https?:\/\//u.test(page.locator);
 }
@@ -127,15 +130,20 @@ async function scanPage(
          pageId: target.id,
          findings,
       });
-      for (const finding of findings) {
+      const reportedIds = findings.map((finding) => {
          const picture = pictures.get(finding.key + finding.criterion);
-         recordAutomatedFinding(audit, {
+         return recordAutomatedFinding(audit, {
             ...finding,
-            source: 'axe',
+            source: AXE_SOURCE,
             pageId: target.id,
             evidence: picture === undefined ? [] : [picture],
          });
-      }
+      });
+      clearUnreportedAutomatedFindings(audit, {
+         pageId: target.id,
+         source: AXE_SOURCE,
+         reportedIds,
+      });
       return findings.length;
    } finally {
       await page.context().close();

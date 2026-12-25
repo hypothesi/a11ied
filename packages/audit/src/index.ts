@@ -55,6 +55,7 @@ export {
    type ClaimRequest,
 } from './units.js';
 export {
+   clearUnreportedAutomatedFindings,
    dismissFinding,
    getFinding,
    listFindings,

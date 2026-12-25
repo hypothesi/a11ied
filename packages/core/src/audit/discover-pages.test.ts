@@ -123,3 +123,29 @@ describe('audit pages that are not the page the auditor chose', () => {
       BROWSER_TEST_TIMEOUT_MS,
    );
 });
+
+describe('scanning a page again after its defect was fixed', () => {
+   it(
+      'removes the finding the earlier scan recorded',
+      async () => {
+         const markup = { button: '<button></button>' },
+            site = await serve((_request, response) => {
+               response.setHeader('content-type', 'text/html');
+               response.end(
+                  `<html lang="en"><title>Team</title><main><h1>Team</h1>${markup.button}</main></html>`,
+               );
+            }),
+            store = start(site);
+         addPage(store, { locator: `${site}/`, name: 'Team' });
+         await scanAuditPages(store);
+         const before = listFindings(store).map((finding) => finding.criterion);
+         markup.button = '<button>Invite member</button>';
+
+         await scanAuditPages(store);
+
+         expect(before).to.eql(['4.1.2']);
+         expect(listFindings(store)).to.eql([]);
+      },
+      BROWSER_TEST_TIMEOUT_MS,
+   );
+});
