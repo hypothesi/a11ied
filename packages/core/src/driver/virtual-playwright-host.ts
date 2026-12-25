@@ -2,6 +2,7 @@ import {
    defaultVirtualDocument,
    ignoreError,
    readVirtualPageScript,
+   runInOrder,
    type VirtualHost,
    type VirtualSpeech,
    type VirtualCurrentItem,
@@ -207,20 +208,66 @@ async function activateBrowserCursor(
    }
 }
 
+const ESCAPE_KEY = 'Escape';
+
+/**
+ * A browser closes a modal dialog or a popover on Escape only for a key press it trusts.
+ * A key event that a script in the page dispatches is not trusted, so Escape comes from
+ * the browser's own keyboard.
+ */
+async function pressBrowserEscape(
+   context: NavigationRecoveryContext,
+): Promise<{ moved: boolean }> {
+   const { page } = context,
+      before = await readBrowserSnapshot(context);
+   await withPageReaction(page, VIRTUAL_ACTIVATION_BUDGET_MS, () =>
+      page.keyboard.press(ESCAPE_KEY),
+   );
+   const after = await readBrowserSnapshot(context);
+   return { moved: before.current.position !== after.current.position };
+}
+
+/** Presses one chord. Escape goes through the browser, every other key through the page. */
+async function pressBrowserChord(
+   context: NavigationRecoveryContext,
+   chord: string,
+): Promise<void> {
+   if (chord.trim() === ESCAPE_KEY) {
+      await pressBrowserEscape(context);
+      return;
+   }
+   await recoverNavigation(context, () =>
+      context.page.evaluate(
+         (pressed) => globalThis.a11iedVirtualRuntime.press([pressed]),
+         chord,
+      ),
+   );
+}
+
+function runBrowserPortable(
+   recovery: NavigationRecoveryContext,
+   verb: Parameters<VirtualHost['runPortable']>[0],
+): ReturnType<VirtualHost['runPortable']> {
+   if (verb === 'activate') {
+      return activateBrowserCursor(recovery);
+   }
+   if (verb === 'escape') {
+      return pressBrowserEscape(recovery);
+   }
+   return recoverNavigation(recovery, () =>
+      recovery.page.evaluate(
+         (wanted) => globalThis.a11iedVirtualRuntime.runPortable(wanted),
+         verb,
+      ),
+   );
+}
+
 function buildHostNavigationMethods(
    recovery: NavigationRecoveryContext,
 ): Pick<VirtualHost, 'runPortable' | 'navigate' | 'press' | 'type'> {
    const { page } = recovery;
    return {
-      runPortable: (verb) =>
-         verb === 'activate'
-            ? activateBrowserCursor(recovery)
-            : recoverNavigation(recovery, () =>
-                 page.evaluate(
-                    (wanted) => globalThis.a11iedVirtualRuntime.runPortable(wanted),
-                    verb,
-                 ),
-              ),
+      runPortable: (verb) => runBrowserPortable(recovery, verb),
       navigate: (request) =>
          recoverNavigation(recovery, () =>
             page.evaluate(
@@ -228,13 +275,7 @@ function buildHostNavigationMethods(
                request,
             ),
          ),
-      press: (keys) =>
-         recoverNavigation(recovery, () =>
-            page.evaluate(
-               (chords) => globalThis.a11iedVirtualRuntime.press(chords),
-               [...keys],
-            ),
-         ),
+      press: (keys) => runInOrder(keys, (chord) => pressBrowserChord(recovery, chord)),
       type: (text) =>
          recoverNavigation(recovery, () =>
             page.evaluate((typed) => globalThis.a11iedVirtualRuntime.type(typed), text),

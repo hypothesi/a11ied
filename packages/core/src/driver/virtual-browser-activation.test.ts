@@ -257,3 +257,39 @@ describe('browser virtual cursor interaction safety', () => {
       timeoutMs,
    );
 });
+
+describe('Escape in a modal dialog the browser opened', () => {
+   const MODAL_PAGE =
+      '<button onclick="document.querySelector(\'dialog\').showModal()">Invite</button>' +
+      '<dialog aria-label="Invite member"><input aria-label="Email address"></dialog>';
+
+   it(
+      'closes the dialog with the escape command',
+      async () => {
+         await withReader(async (page, host) => {
+            await host.navigate({ direction: 'next', kind: 'button' });
+            await host.runPortable('activate');
+
+            await host.runPortable('escape');
+
+            expect(await page.locator('dialog').getAttribute('open')).toBeNull();
+         }, MODAL_PAGE);
+      },
+      timeoutMs,
+   );
+
+   it(
+      'closes the dialog when Escape is one of the pressed keys',
+      async () => {
+         await withReader(async (page, host) => {
+            await host.navigate({ direction: 'next', kind: 'button' });
+            await host.runPortable('activate');
+
+            await host.press(['Escape']);
+
+            expect(await page.locator('dialog').getAttribute('open')).toBeNull();
+         }, MODAL_PAGE);
+      },
+      timeoutMs,
+   );
+});
