@@ -22,10 +22,6 @@ async function loadGeneratedJson<TData>(fileName: string): Promise<TData> {
    return JSON.parse(await readFile(resolve(generatedRoot, fileName), 'utf8')) as TData;
 }
 
-export const EXIT_VIOLATIONS = 2;
-export const EXIT_ENVIRONMENT = 3;
-export const EXIT_CONFIGURATION = 4;
-export const EXIT_INTERNAL = 5;
 export const EXPECTED_LOG_CURSOR = 2;
 
 interface VersionArtifacts {

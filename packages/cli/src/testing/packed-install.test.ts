@@ -32,7 +32,7 @@ const exec = promisify(execFile),
    ];
 const configSchema = z.object({
    mcpServers: z.object({
-      allied: z.object({ command: z.string(), args: z.array(z.string()) }),
+      a11ied: z.object({ command: z.string(), args: z.array(z.string()) }),
    }),
 });
 let installRoot = '';
@@ -182,8 +182,8 @@ describe('packed installation outside the workspace', () => {
          JSON.parse(await readFile(join(repoRoot, 'mcp.example.json'), 'utf8')),
       );
       await withStdioClient(
-         config.mcpServers.allied.command,
-         config.mcpServers.allied.args,
+         config.mcpServers.a11ied.command,
+         config.mcpServers.a11ied.args,
          repoRoot,
       );
    });

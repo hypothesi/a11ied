@@ -1,6 +1,6 @@
 {
    "mcpServers": {
-      "allied": {
+      "a11ied": {
          "type": "stdio",
          "command": "node",
          "args": ["./packages/cli/dist/cli.js", "mcp"]

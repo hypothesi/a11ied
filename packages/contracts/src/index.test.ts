@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
    accessibilityDriverSessionSchema,
    axeRunResultSchema,
+   cliExitCodes,
    cliExitCodeSchema,
    cliOutputEnvelopeSchema,
    criterionRelevanceLookupResultSchema,
@@ -18,10 +19,6 @@ import {
 } from './index.js';
 
 import {
-   EXIT_VIOLATIONS,
-   EXIT_ENVIRONMENT,
-   EXIT_CONFIGURATION,
-   EXIT_INTERNAL,
    EXPECTED_LOG_CURSOR,
    validateVersionArtifacts,
    createReadinessPayload,
@@ -78,11 +75,9 @@ describe('contracts cli payloads', () => {
 
       expect(envelope.command.family).toBe('wcag');
       expect(envelope.command.wcagVersion).toBe('2.2');
-      expect(cliExitCodeSchema.parse(0)).toBe(0);
-      expect(cliExitCodeSchema.parse(EXIT_VIOLATIONS)).toBe(EXIT_VIOLATIONS);
-      expect(cliExitCodeSchema.parse(EXIT_ENVIRONMENT)).toBe(EXIT_ENVIRONMENT);
-      expect(cliExitCodeSchema.parse(EXIT_CONFIGURATION)).toBe(EXIT_CONFIGURATION);
-      expect(cliExitCodeSchema.parse(EXIT_INTERNAL)).toBe(EXIT_INTERNAL);
+      expect(
+         Object.values(cliExitCodes).map((code) => cliExitCodeSchema.parse(code)),
+      ).toEqual(Object.values(cliExitCodes));
       expect(() => cliExitCodeSchema.parse(1)).toThrow();
    });
 });
