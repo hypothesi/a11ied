@@ -8,7 +8,13 @@ import {
    type Audit,
 } from './db.js';
 import { AuditError } from './errors.js';
-import { countRowSchema, findingRowSchema, instanceRowSchema } from './rows.js';
+import { resetUnit } from './reopen.js';
+import {
+   countRowSchema,
+   findingRowSchema,
+   idRowSchema,
+   instanceRowSchema,
+} from './rows.js';
 import type { Finding, FindingInstance, FindingSource, Severity } from './schema.js';
 
 const FINDING_COLUMNS =
@@ -306,7 +312,51 @@ export function clearUnreportedAutomatedFindings(
    );
 }
 
-/** Dismisses a finding everywhere, or on one page, as a false positive. */
+/**
+ * Reopens each unit that recorded a fail outcome which no open finding supports any more,
+ * so a worker checks that criterion again. Call inside a transaction.
+ */
+function reopenUnsupportedFailures(
+   audit: Audit,
+   input: { finding: Finding; pageIds: readonly string[]; actor: string; reason: string },
+): string[] {
+   const criteria = [input.finding.criterion, ...input.finding.related],
+      findings = listFindings(audit);
+   const unitIds = input.pageIds.flatMap((pageId) =>
+      criteria.flatMap((criterion) => {
+         const isSupported = findings.some(
+            (finding) =>
+               failsCriterion(finding, criterion) &&
+               finding.open.some((instance) => instance.pageId === pageId),
+         );
+         const failed = isSupported
+            ? undefined
+            : selectOne(
+                 audit,
+                 idRowSchema,
+                 "SELECT unitId AS id FROM results WHERE pageId = ? AND criterion = ? AND outcome = 'fail'",
+                 pageId,
+                 criterion,
+              );
+         return failed ? [failed.id] : [];
+      }),
+   );
+   const reopenedUnits = [...new Set(unitIds)];
+
+   for (const unitId of reopenedUnits) {
+      resetUnit(audit, {
+         unitId,
+         actor: input.actor,
+         reason: `${input.finding.id} (${input.finding.title}) was dismissed, and no other finding supports the fail outcome. Check the criteria again. Reason for the dismissal: ${input.reason}`,
+      });
+   }
+   return reopenedUnits;
+}
+
+/**
+ * Dismisses a finding everywhere, or on one page, as a false positive. A unit whose fail
+ * outcome rested on it goes back in the queue.
+ */
 export function dismissFinding(
    audit: Audit,
    input: {
@@ -315,14 +365,14 @@ export function dismissFinding(
       actor: string;
       pageId?: string | undefined;
    },
-): FindingRecord {
+): { finding: FindingRecord; reopenedUnits: string[] } {
    return transact(audit, () => {
       const finding = getFinding(audit, input.findingId);
-      const pages =
+      const pageIds =
          input.pageId === undefined
             ? [...new Set(finding.open.map((instance) => instance.pageId))]
             : [input.pageId];
-      for (const pageId of pages) {
+      for (const pageId of pageIds) {
          dismissOnPage(audit, {
             findingId: finding.id,
             pageId,
@@ -334,7 +384,15 @@ export function dismissFinding(
          type: 'finding-dismissed',
          message: `Dismissed ${finding.id} (${finding.title}): ${input.reason}`,
       });
-      return getFinding(audit, finding.id);
+      return {
+         finding: getFinding(audit, finding.id),
+         reopenedUnits: reopenUnsupportedFailures(audit, {
+            finding,
+            pageIds,
+            actor: input.actor,
+            reason: input.reason,
+         }),
+      };
    });
 }
 

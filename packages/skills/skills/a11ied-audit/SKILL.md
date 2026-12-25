@@ -184,7 +184,9 @@ activity.
 Before reporting, read `a1 audit findings` as an editor:
 
 - Merge duplicates: `a1 audit finding merge F3 F9 F12`.
-- Dismiss what is wrong, with the reason: `a1 audit finding dismiss F7 --reason "..."`.
+- Dismiss what is wrong, with the reason: `a1 audit finding dismiss F7 --reason "..."`. If a
+  worker recorded a failure that only this finding described, the command reopens that unit
+  and prints its id. Run a worker on it before you report.
 - Fix titles, severity, and wording that a developer could not act on:
   `a1 audit finding update F4 --severity serious --recommendation "..."`.
 - Check that each finding explains itself. The problem says what happens for the user and why,

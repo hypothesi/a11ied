@@ -8,6 +8,7 @@ import {
    buildAuditReport,
    claimNext,
    closeAudit,
+   dismissFinding,
    renderDashboardHtml,
    renderMarkdownReport,
    startAudit,
@@ -117,6 +118,23 @@ describe('audit report', () => {
       expect(markdown.slice(markdown.indexOf('### Criteria no page covers'))).toContain(
          '3.2.3, All pages and screens: Needs at least two pages or screens',
       );
+   });
+
+   it('stops reporting a failure whose only finding was dismissed', () => {
+      const audit = start(['2.4.7']);
+      addPage(audit, { locator: 'https://example.test/', name: 'Home' });
+      failFocus(audit, 'w1');
+
+      const dismissal = dismissFinding(audit, {
+         findingId: 'F1',
+         reason: 'The outline is visible.',
+         actor: 'lead',
+      });
+      const report = buildAuditReport(audit);
+
+      expect(dismissal.reopenedUnits).toHaveLength(1);
+      expect(report.verdict).toBe('incomplete');
+      expect(report.status.criteria.fail).toBe(0);
    });
 });
 

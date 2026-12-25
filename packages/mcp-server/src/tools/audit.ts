@@ -482,7 +482,8 @@ function registerFindingTools(server: McpServer): void {
       {
          title: 'Curate an audit finding',
          description:
-            'Dismiss a finding as wrong, merge duplicates into it, or rewrite its title, severity, text, or the reason it fails each criterion.',
+            'Dismiss a finding as wrong, merge duplicates into it, or rewrite its title, severity, text, or the reason it fails each criterion. ' +
+            'A dismissal that leaves a recorded failure with no finding reopens that unit and returns its id in reopenedUnits.',
          inputSchema: {
             ...auditRef,
             action: z.enum(['dismiss', 'merge', 'update']),
@@ -511,14 +512,12 @@ function registerFindingTools(server: McpServer): void {
          createToolResponse(
             await withAudit(input.audit, (audit) => {
                if (input.action === 'dismiss') {
-                  return {
-                     finding: dismissFinding(audit, {
-                        findingId: input.finding,
-                        reason: input.reason ?? '',
-                        pageId: input.pageId,
-                        actor: 'lead',
-                     }),
-                  };
+                  return dismissFinding(audit, {
+                     findingId: input.finding,
+                     reason: input.reason ?? '',
+                     pageId: input.pageId,
+                     actor: 'lead',
+                  });
                }
                if (input.action === 'merge') {
                   return {

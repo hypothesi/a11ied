@@ -30,6 +30,7 @@ import {
 } from '../../lib/parse-options.js';
 import {
    renderEvents,
+   renderDismissal,
    renderFinding,
    renderFindingList,
    renderStatus,
@@ -168,15 +169,14 @@ function registerFindingEdits(finding: Command): void {
          await runAuditCommand({
             subcommand: 'finding dismiss',
             options,
-            work: (audit) => ({
-               finding: dismissFinding(audit, {
+            work: (audit) =>
+               dismissFinding(audit, {
                   findingId,
                   reason: options.reason,
                   pageId: options.page,
                   actor: 'lead',
                }),
-            }),
-            text: (result) => renderFinding(result.finding),
+            text: renderDismissal,
          });
       },
    );

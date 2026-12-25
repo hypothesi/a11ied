@@ -245,7 +245,11 @@ a1 audit finding show F4</code></pre>
          <dt>Two findings describe one defect</dt>
          <dd><code>a1 audit finding merge F3 F9 F12</code></dd>
          <dt>A finding is wrong</dt>
-         <dd><code>a1 audit finding dismiss F7 --reason "..."</code></dd>
+         <dd>
+            <code>a1 audit finding dismiss F7 --reason "..."</code>. If a worker recorded a
+            failure that only this finding described, the command also puts that unit back in
+            the queue and prints its id, so a worker checks the criterion again.
+         </dd>
          <dt>A developer could not act on the wording, or the severity is off</dt>
          <dd><code>a1 audit finding update F4 --severity serious --recommendation "..."</code></dd>
          <dt><code>finding show</code> prints "No reason recorded"</dt>

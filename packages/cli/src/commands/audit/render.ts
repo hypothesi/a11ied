@@ -225,3 +225,19 @@ export function renderFinding(finding: FindingRecord): string {
       ),
    ].join('\n');
 }
+
+/** A dismissal that left a fail outcome without a finding also reopened that unit. */
+export function renderDismissal(result: {
+   finding: FindingRecord;
+   reopenedUnits: readonly string[];
+}): string {
+   const finding = renderFinding(result.finding);
+   if (result.reopenedUnits.length === 0) {
+      return finding;
+   }
+   return [
+      finding,
+      '',
+      `Reopened ${result.reopenedUnits.join(', ')}. A worker recorded a failure that no finding describes now, so the criteria are checked again.`,
+   ].join('\n');
+}
