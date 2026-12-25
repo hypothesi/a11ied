@@ -40,6 +40,7 @@ import {
    getDriverSocketPath,
    isInMemorySession,
    isProcessRunning,
+   isSessionBrokerProcess,
    readActiveSessionMetadata,
    removeSessionArtifacts,
    requireMatchingDriverSession,
@@ -96,11 +97,13 @@ export function setVoiceOverLivenessCheckerForTesting(
    checkVoiceOverRunning = checker;
 }
 
+/** Stops a broker that no longer answers. Never signals a process that is not that broker. */
 function terminateDeadBrokerProcess(session: AccessibilityDriverSession): void {
    if (
       session.brokerPid !== process.pid &&
       !isInMemorySession(session) &&
-      isProcessRunning(session.brokerPid)
+      isProcessRunning(session.brokerPid) &&
+      isSessionBrokerProcess(session.brokerPid, session.sessionId)
    ) {
       try {
          process.kill(session.brokerPid, 'SIGTERM');

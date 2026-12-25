@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { readFileSync, rmSync } from 'node:fs';
@@ -100,6 +101,42 @@ export async function readActiveSessionMetadata(): Promise<
    } catch {
       return undefined;
    }
+}
+
+const PROCESS_LOOKUP_TIMEOUT_MS = 5000;
+
+function readProcessCommand(pid: number): string | undefined {
+   const [command, args] =
+      process.platform === 'win32'
+         ? [
+              'powershell.exe',
+              [
+                 '-NoProfile',
+                 '-NonInteractive',
+                 '-Command',
+                 `(Get-CimInstance Win32_Process -Filter "ProcessId=${String(pid)}").CommandLine`,
+              ],
+           ]
+         : ['ps', ['-ww', '-p', String(pid), '-o', 'command=']];
+   try {
+      return execFileSync(command, args, {
+         encoding: 'utf8',
+         stdio: ['ignore', 'pipe', 'ignore'],
+         timeout: PROCESS_LOOKUP_TIMEOUT_MS,
+         windowsHide: true,
+      });
+   } catch {
+      return undefined;
+   }
+}
+
+/**
+ * Whether the process is the broker that was started for the session. After a restart or
+ * a crash, the operating system can give the process ID in a session file to another
+ * program. A process whose command line cannot be read is treated as another program.
+ */
+export function isSessionBrokerProcess(pid: number, sessionId: string): boolean {
+   return readProcessCommand(pid)?.includes(`--session-id ${sessionId}`) ?? false;
 }
 
 export function isProcessRunning(pid: number): boolean {

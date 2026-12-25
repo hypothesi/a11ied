@@ -1,3 +1,5 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -235,6 +237,37 @@ describe('driver runtime actions', () => {
             ).rejects.toMatchObject({
                code: 'recording-target-unsupported',
             } satisfies Partial<CliEnvironmentError>);
+         }),
+      TIMEOUT_MS,
+   );
+});
+
+describe('a session file whose process ID now belongs to another program', () => {
+   it(
+      'is removed without stopping that program',
+      () =>
+         withStateDir(tempRoots, async (stateDir) => {
+            const other = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)']),
+               sessionId = 'drv_reused_pid_test';
+            await once(other, 'spawn');
+            await writeSessionMetadata({
+               sessionId,
+               target: 'virtual',
+               targetType: 'simulated',
+               startedAt: new Date().toISOString(),
+               capabilities: driverCapabilities,
+               logCursor: 0,
+               metadataFile: resolve(stateDir, 'session.json'),
+               socketPath: getDriverSocketPath(sessionId),
+               brokerPid: other.pid ?? process.pid,
+            });
+
+            try {
+               expect(await cleanupStaleDriverSessions()).to.eql([sessionId]);
+               expect(sessionUtils.isProcessRunning(other.pid ?? 0)).toStrictEqual(true);
+            } finally {
+               other.kill('SIGKILL');
+            }
          }),
       TIMEOUT_MS,
    );
