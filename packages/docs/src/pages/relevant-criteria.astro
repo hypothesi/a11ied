@@ -50,6 +50,11 @@ const toc = [
          <code>navigation</code>. When a signal matches a criterion's tags, the criterion is
          relevant.
       </p>
+      <p>
+         A criterion is also relevant when the scan fails an element under it, or reports an
+         element it cannot decide. The scan found that element on the page, so no signal is
+         needed.
+      </p>
    </section>
 
    <section>
@@ -60,9 +65,9 @@ const toc = [
          <dt><code>not-detected</code></dt>
          <dd>a1 found nothing this criterion is about. The text report says "not seen".</dd>
          <dt><code>out-of-scope</code></dt>
-         <dd>The criterion does not apply to this kind of content.</dd>
+         <dd>The criterion does not apply to this kind of content. The text report says "n/a".</dd>
          <dt><code>unknown</code></dt>
-         <dd>The signals were not enough to say.</dd>
+         <dd>The signals were not enough to say. The text report says "unclear".</dd>
       </dl>
    </section>
 
@@ -71,10 +76,12 @@ const toc = [
       <p><code>a1 check --verbose</code> adds a table of every criterion.</p>
       <pre data-label="OUTPUT"><code>{checkVerbose.trimEnd()}</code></pre>
       <dl class="defs">
+         <dt>Outcome</dt>
+         <dd>What the scan alone settles: <code>failed</code> when a rule failed, <code>cantTell</code> when axe could not decide, and <code>notTested</code> for every other criterion. A scan never sets <code>passed</code>, because a person has to check the rest of the criterion.</dd>
          <dt>Scanner checks</dt>
-         <dd>What axe found for the criterion: failed, passed, or no rule.</dd>
+         <dd>What axe found for the criterion: <code>failed</code>, <code>passed</code>, <code>unresolved</code> when axe could not decide, or <code>no rule</code> when axe has no rule for it.</dd>
          <dt>Applies here</dt>
-         <dd><code>yes</code> for relevant, <code>not seen</code> for not-detected.</dd>
+         <dd>The state from the list above: <code>yes</code>, <code>not seen</code>, <code>n/a</code>, or <code>unclear</code>.</dd>
          <dt>How to check</dt>
          <dd>The <a href="/test-methods">test method</a>: a scan and a person, or a person.</dd>
       </dl>

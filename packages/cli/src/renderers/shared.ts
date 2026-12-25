@@ -32,26 +32,35 @@ export interface TechniqueReference {
    technology?: string | undefined;
 }
 
-/** What each relevance state means, in the order the text output lists them. */
+/**
+ * What each relevance state means, in the order the text output lists them. `label` is
+ * the word the "Applies here" column prints for the state.
+ */
 export const relevanceDefinitions: ReadonlyArray<{
    state: string;
+   label: string;
    definition: string;
 }> = [
    {
       state: 'relevant',
-      definition: 'a page signal (a form, a dialog, a live region) matched the criterion',
+      label: 'yes',
+      definition:
+         'a page signal (a form, a dialog, a live region) matched the criterion, or the scan found an element the criterion covers',
    },
    {
       state: 'not-detected',
+      label: 'not seen',
       definition:
          'no signal matched. The criterion may still apply to content the parser cannot see',
    },
    {
       state: 'out-of-scope',
+      label: 'n/a',
       definition: 'the criterion covers content this target cannot contain',
    },
    {
       state: 'unknown',
+      label: 'unclear',
       definition:
          'an interactive widget was found but no recognized pattern, so relevance is unresolved',
    },
@@ -139,7 +148,7 @@ export function actRulesSection(input: {
 
 export function relevanceDefinitionLines(): string[] {
    return relevanceDefinitions.map(
-      (entry) => `${code(entry.state)}: ${entry.definition}`,
+      (entry) => `${code(entry.label)}: ${entry.definition}`,
    );
 }
 

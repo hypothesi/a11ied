@@ -13,7 +13,11 @@ import {
    title,
    wrap,
 } from '../lib/format.js';
-import { relevanceDefinitionLines, type RenderOptions } from './shared.js';
+import {
+   relevanceDefinitionLines,
+   relevanceDefinitions,
+   type RenderOptions,
+} from './shared.js';
 
 const MAX_ELEMENTS_PER_PROBLEM = 3;
 const MAX_MANUAL_CHECKS = 5;
@@ -250,12 +254,17 @@ const AXE_VERDICTS: Readonly<Record<string, string>> = {
    'not-covered': `${symbols.skip} ${dim('no rule')}`,
 };
 
-const APPLIES_HERE: Readonly<Record<string, string>> = {
-   relevant: 'yes',
-   'not-detected': dim('not seen'),
-   'out-of-scope': dim('n/a'),
-   unknown: 'unclear',
-};
+const DIMMED_RELEVANCE_STATES: ReadonlySet<string> = new Set([
+   'not-detected',
+   'out-of-scope',
+]);
+
+const APPLIES_HERE: Readonly<Record<string, string>> = Object.fromEntries(
+   relevanceDefinitions.map((entry) => [
+      entry.state,
+      DIMMED_RELEVANCE_STATES.has(entry.state) ? dim(entry.label) : entry.label,
+   ]),
+);
 
 const HOW_TO_CHECK: Readonly<Record<string, string>> = {
    automated: 'scan',

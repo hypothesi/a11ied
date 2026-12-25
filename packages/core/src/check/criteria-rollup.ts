@@ -53,6 +53,14 @@ function resolveAxeVerdict(
    return 'not-covered';
 }
 
+/**
+ * Axe reports a failure or an undecided result only for an element it found, so the page
+ * has content the criterion is about even when no relevance signal matched.
+ */
+function hasScannedElement(axeVerdict: CheckCriterion['axeVerdict']): boolean {
+   return axeVerdict === 'fail' || axeVerdict === 'incomplete';
+}
+
 /** What a scan alone can say about a criterion. It can never say `passed`. */
 export type CheckOutcome = 'failed' | 'cantTell' | 'notTested';
 
@@ -82,7 +90,9 @@ export function buildCriteriaRollup(args: {
          title: criterion.title,
          level: criterion.level,
          axeVerdict,
-         relevance: args.relevanceStates[criterion.id] ?? 'not-detected',
+         relevance: hasScannedElement(axeVerdict)
+            ? 'relevant'
+            : (args.relevanceStates[criterion.id] ?? 'not-detected'),
          testMethod: testMethod.method,
          needsJudgment: axeVerdict !== 'fail',
       };

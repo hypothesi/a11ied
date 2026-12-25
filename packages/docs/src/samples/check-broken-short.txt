@@ -3,6 +3,7 @@ check  PRACTICE_URL
 ✗ 10 problems to fix.
 
 Problems
+  ...
   4.1.2  Name, Role, Value  [A]
       Buttons must have discernible text  critical
       3 failing elements:
@@ -12,7 +13,7 @@ Problems
   ...
 
 Check by hand
-  38 criteria this page triggers need a person:
-    • 2.1.1  Keyboard
-    • 2.4.3  Focus Order
+  39 criteria this page triggers need a person:
+    • 1.1.1  Non-text Content
+    • 1.3.1  Info and Relationships
     ...

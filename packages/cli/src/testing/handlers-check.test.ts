@@ -222,3 +222,30 @@ describe('CLI check conformance level', () => {
       TEST_TIMEOUT_LONG,
    );
 });
+
+describe('CLI check of a criterion the scan failed', () => {
+   it(
+      'reports the criterion as relevant when no page signal matched it',
+      async () => {
+         const result = await runCli([
+            'check',
+            '--html',
+            '<main><h1>Team</h1><img src="avatar.png"></main>',
+            '--json',
+         ]);
+         const json = parseJsonOutput(result.stdout);
+
+         expect(json.result).toHaveProperty(
+            'criteria',
+            expect.arrayContaining([
+               expect.objectContaining({
+                  id: '1.1.1',
+                  axeVerdict: 'fail',
+                  relevance: 'relevant',
+               }),
+            ]),
+         );
+      },
+      TEST_TIMEOUT_LONG,
+   );
+});
