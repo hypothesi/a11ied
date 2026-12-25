@@ -148,6 +148,7 @@ async function runAxeCommand(
          wcagVersion: options.wcag,
          json,
          verbose: options.verbose,
+         out: options.out,
       },
       async () => {
          if (isMultiTarget) {

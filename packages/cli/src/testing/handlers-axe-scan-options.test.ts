@@ -216,4 +216,25 @@ describe('cli run axe / multiple targets and sarif', () => {
       },
       TEST_TIMEOUT_LONG,
    );
+
+   it(
+      '--out writes the JSON report to the file and prints nothing',
+      async () => {
+         const file = join(await createTempRoot(tempRoots), 'axe.json');
+
+         const result = await runCli([
+            'axe',
+            `${testServer.getBaseUrl()}/basic-page.html`,
+            '--json',
+            '--out',
+            file,
+         ]);
+
+         expect(result.stdout).toStrictEqual('');
+         expect(parseJsonOutput(await readFile(file, 'utf8')).command).toMatchObject({
+            family: 'axe',
+         });
+      },
+      TEST_TIMEOUT_LONG,
+   );
 });
