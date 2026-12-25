@@ -9,8 +9,11 @@ import {
    claimNext,
    closeAudit,
    dismissFinding,
+   listUnits,
+   recordAutomatedFinding,
    renderDashboardHtml,
    renderMarkdownReport,
+   reopenUnit,
    startAudit,
    submitUnit,
    writeAuditReport,
@@ -135,6 +138,75 @@ describe('audit report', () => {
       expect(dismissal.reopenedUnits).toHaveLength(1);
       expect(report.verdict).toBe('incomplete');
       expect(report.status.criteria.fail).toBe(0);
+   });
+});
+
+describe('a unit submitted again after it was reopened', () => {
+   it('replaces the occurrence it recorded the first time', () => {
+      const audit = start(['2.4.7']);
+      addPage(audit, { locator: 'https://example.test/', name: 'Home' });
+      failFocus(audit, 'w1');
+      const unitId = listUnits(audit)[0]?.id ?? '';
+
+      reopenUnit(audit, { unitId, actor: 'lead', reason: 'Add a screenshot.' });
+      failFocus(audit, 'w1');
+      const [finding] = buildAuditReport(audit).findings;
+
+      expect(finding?.occurrences).toHaveLength(1);
+   });
+});
+
+describe('a confirmed automated finding', () => {
+   it('fails the other criteria the worker gives, each with its reason', () => {
+      const audit = start(['4.1.2', '1.1.1']);
+      addPage(audit, { locator: 'https://example.test/' });
+      const findingId = recordAutomatedFinding(audit, {
+         pageId: 'P1',
+         criterion: '4.1.2',
+         key: 'axe:button-name:button',
+         title: 'Buttons must have discernible text (<button>)',
+         severity: 'critical',
+         description: 'Ensure buttons have discernible text.',
+         impact: 'i',
+         recommendation: 'r',
+         source: 'axe',
+         location: 'button.icon',
+         detail: '1 element',
+      });
+      const unit = claimNext(audit, { worker: 'w1' });
+
+      submitUnit(audit, {
+         unitId: unit?.id ?? '',
+         worker: 'w1',
+         submission: {
+            results: (unit?.criteria ?? []).map((criterion) => ({
+               criterion,
+               outcome: 'fail',
+               note: 'The button holds only an unlabelled icon.',
+            })),
+            confirm: [
+               {
+                  finding: findingId,
+                  title: 'Icon button has no name',
+                  description: 'The button holds only a trash can icon.',
+                  impact: 'Screen reader users hear "button" with no name.',
+                  recommendation: 'Add aria-label="Remove member".',
+                  reason: '4.1.2 requires a name for each control. This one has none.',
+                  alsoFails: [
+                     { criterion: '1.1.1', reason: 'The icon has no text alternative.' },
+                  ],
+               },
+            ],
+         },
+      });
+      const [finding] = buildAuditReport(audit).findings;
+
+      expect(unit?.criteria).toEqual(expect.arrayContaining(['4.1.2', '1.1.1']));
+      expect(finding?.failures.map((failure) => failure.criterion.id)).toEqual([
+         '4.1.2',
+         '1.1.1',
+      ]);
+      expect(finding?.failures[1]?.reason).toBe('The icon has no text alternative.');
    });
 });
 

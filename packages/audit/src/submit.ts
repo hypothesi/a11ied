@@ -226,6 +226,18 @@ function checkConfirmations({ unit, submission, openOnPage }: SubmitContext): st
    return [...unknown, ...both, ...undescribed];
 }
 
+function checkConfirmedCriteria({ audit, submission }: SubmitContext): string[] {
+   const scope = getConfig(audit).criteria;
+   return submission.confirm.flatMap((confirmation) =>
+      confirmation.alsoFails
+         .filter((each) => !scope.includes(each.criterion))
+         .map(
+            (each) =>
+               `confirm: ${confirmation.finding} alsoFails ${each.criterion}, which is outside this audit's scope. Leave it out or mention it in the summary.`,
+         ),
+   );
+}
+
 function checkDismissals({ unit, submission, openOnPage }: SubmitContext): string[] {
    return submission.dismiss
       .filter(
@@ -256,9 +268,13 @@ function checkConsistency({ unit, submission, openOnPage }: SubmitContext): stri
                !dismissed.has(finding.id.toLowerCase()),
          )
          .map((finding) => finding.id);
-      const reported = submission.findings.some((finding) =>
-         listFailedCriteria(finding).includes(result.criterion),
-      );
+      const reported =
+         submission.findings.some((finding) =>
+            listFailedCriteria(finding).includes(result.criterion),
+         ) ||
+         submission.confirm.some((confirmation) =>
+            confirmation.alsoFails.some((each) => each.criterion === result.criterion),
+         );
       const hasFinding = reported || stillOpen.length > 0;
       if (result.outcome === 'fail' && !hasFinding) {
          return [
@@ -298,16 +314,23 @@ function collectReasons(finding: FindingInput): Record<string, string> {
  * example when a different test pass meets it. The finding then counts against that
  * criterion too. A reason already recorded for a criterion is kept.
  */
-function addRelatedCriteria(audit: Audit, findingId: string, input: FindingInput): void {
+function addRelatedCriteria(
+   audit: Audit,
+   findingId: string,
+   {
+      reasons,
+      criteria,
+   }: { reasons: Record<string, string>; criteria: readonly string[] },
+): void {
    const finding = getFinding(audit, findingId);
-   const related = [
-      ...new Set([...finding.related, ...listFailedCriteria(input)]),
-   ].filter((criterion) => criterion !== finding.criterion);
+   const related = [...new Set([...finding.related, ...criteria])].filter(
+      (criterion) => criterion !== finding.criterion,
+   );
    run(
       audit,
       'UPDATE findings SET related = ?, reasons = ? WHERE id = ?',
       JSON.stringify(related),
-      JSON.stringify({ ...collectReasons(input), ...finding.reasons }),
+      JSON.stringify({ ...reasons, ...finding.reasons }),
       findingId,
    );
 }
@@ -319,6 +342,12 @@ function addRelatedCriteria(audit: Audit, findingId: string, input: FindingInput
 function applyConfirmations({ audit, worker, submission }: SubmitContext): string[] {
    return submission.confirm.flatMap((confirmation) => {
       const finding = getFinding(audit, confirmation.finding);
+      addRelatedCriteria(audit, finding.id, {
+         reasons: Object.fromEntries(
+            confirmation.alsoFails.map((each) => [each.criterion, each.reason]),
+         ),
+         criteria: confirmation.alsoFails.map((each) => each.criterion),
+      });
       if (!isAwaitingDescription(finding)) {
          return [];
       }
@@ -360,6 +389,7 @@ function applyFindings({
 }: SubmitContext): Pick<SubmitReceipt, 'created' | 'attached'> {
    const created: string[] = [];
    const attached: string[] = [];
+   const replaced = new Set<string>();
    for (const finding of submission.findings) {
       const candidate = toNewFinding(finding);
       const existingId =
@@ -368,9 +398,25 @@ function applyFindings({
             : getFinding(audit, finding.sameAs).id;
       const findingId = existingId ?? insertFinding(audit, candidate);
       if (existingId !== undefined) {
-         addRelatedCriteria(audit, existingId, finding);
+         addRelatedCriteria(audit, existingId, {
+            reasons: collectReasons(finding),
+            criteria: listFailedCriteria(finding),
+         });
       }
       (existingId === undefined ? created : attached).push(findingId);
+      /*
+       * A reopened unit reports its findings again. Each one replaces the occurrences the
+       * unit recorded for that finding before, so the report does not list them twice.
+       */
+      if (!replaced.has(findingId)) {
+         run(
+            audit,
+            "DELETE FROM instances WHERE findingId = ? AND unitId = ? AND status = 'open'",
+            findingId,
+            unit.id,
+         );
+         replaced.add(findingId);
+      }
       insertInstance(audit, {
          findingId,
          pageId: unit.pageId,
@@ -453,6 +499,7 @@ export function submitUnit(
          ...checkDismissals(context),
          ...checkConsistency(context),
          ...checkConfirmations(context),
+         ...checkConfirmedCriteria(context),
          ...checkVisualEvidence(context),
          ...checkStates(audit, unit, submission.states),
       ];

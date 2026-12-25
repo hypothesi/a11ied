@@ -189,6 +189,9 @@ Before reporting, read `a1 audit findings` as an editor:
   and prints its id. Run a worker on it before you report.
 - Fix titles, severity, and wording that a developer could not act on:
   `a1 audit finding update F4 --severity serious --recommendation "..."`.
+- To change where a finding occurs or its screenshot, reopen the unit that reported it
+  (`a1 audit reopen <unit> --reason "..."`) and have a worker submit the unit again. The
+  occurrences in the new submission replace the ones that unit recorded before.
 - Check that each finding explains itself. The problem says what happens for the user and why,
   with measured values. "Why it fails" says, for each criterion, what the criterion requires
   and what the page does instead. Rewrite one that does not:

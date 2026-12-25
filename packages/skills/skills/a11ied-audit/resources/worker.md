@@ -125,8 +125,10 @@ Check the packet's "Findings already recorded" first:
 - An automated finding marked "SCANNER WORDING" still says what a rule checks, not what is
   wrong on this page. If it is real, describe it in `confirm`:
   `{"finding": "F1", "title", "description", "impact", "recommendation", "reason"}`, written
-  from what you observed. Your text replaces the scanner's. The submission is rejected until
-  the finding is in `confirm` or `dismiss`.
+  from what you observed. Your text replaces the scanner's. Add `"severity"` when the
+  scanner's severity is wrong for this page, and `"alsoFails": [{"criterion", "reason"}]`
+  when the same defect fails a criterion the rule does not test. The submission is rejected
+  until the finding is in `confirm` or `dismiss`.
 
 A new finding needs:
 

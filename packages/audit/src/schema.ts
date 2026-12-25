@@ -164,6 +164,8 @@ export const confirmationInputSchema = z.object({
    recommendation: z.string().trim().min(1).max(MAX_TEXT_LENGTH),
    /** How the defect fails the finding's criterion. */
    reason: reasonSchema,
+   /** Other criteria the same defect fails, which the scanner's rule does not test. */
+   alsoFails: z.array(alsoFailsSchema).default([]),
 });
 export type ConfirmationInput = z.infer<typeof confirmationInputSchema>;
 
