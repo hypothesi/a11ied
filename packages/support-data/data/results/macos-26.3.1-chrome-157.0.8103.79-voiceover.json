@@ -1,6 +1,6 @@
 {
    "schemaVersion": 1,
-   "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+   "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
    "environment": {
       "id": "macos-voiceover-chrome",
       "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -14,13 +14,13 @@
       "browserType": "browser",
       "usageOrder": 1,
       "screenReader": "VoiceOver",
-      "screenReaderVersion": "0.0.1-VoiceOver4"
+      "screenReaderVersion": "26.3.1"
    },
    "status": "tested",
    "runs": [
       {
          "testSlug": "aria-labelledby-single-id",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -34,7 +34,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:06:30.930Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -119,7 +119,7 @@
       },
       {
          "testSlug": "aria-labelledby-multiple-ids",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -133,7 +133,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:06:38.830Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -231,7 +231,7 @@
       },
       {
          "testSlug": "aria-labelledby-reverse-dom-order",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -245,7 +245,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:07:09.289Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -343,7 +343,7 @@
       },
       {
          "testSlug": "aria-labelledby-self-reference",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -357,7 +357,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:07:37.198Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -434,7 +434,7 @@
       },
       {
          "testSlug": "aria-labelledby-display-none-target",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -448,7 +448,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:07:46.213Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -533,7 +533,7 @@
       },
       {
          "testSlug": "aria-labelledby-aria-hidden-target",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -547,7 +547,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:07:54.703Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -632,7 +632,7 @@
       },
       {
          "testSlug": "aria-labelledby-precedence-over-aria-label",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -646,7 +646,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:10:33.001Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -736,7 +736,7 @@
       },
       {
          "testSlug": "aria-labelledby-broken-id-fallback",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -750,7 +750,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:11:02.084Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -827,7 +827,7 @@
       },
       {
          "testSlug": "aria-labelledby-chained-no-recursion",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -841,7 +841,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:11:24.742Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -952,7 +952,7 @@
       },
       {
          "testSlug": "aria-labelledby-prohibited-generic-div",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -966,7 +966,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:11:44.132Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -1054,7 +1054,7 @@
       },
       {
          "testSlug": "aria-label-button-override",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -1068,7 +1068,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:12:15.070Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -1153,7 +1153,7 @@
       },
       {
          "testSlug": "aria-label-landmark-nav",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -1167,7 +1167,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:22:05.853Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -1251,7 +1251,7 @@
       },
       {
          "testSlug": "aria-label-prohibited-span",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -1265,7 +1265,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:13:12.230Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -1349,7 +1349,7 @@
       },
       {
          "testSlug": "aria-describedby-input-hint",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -1363,7 +1363,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:13:27.465Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -1454,7 +1454,7 @@
       },
       {
          "testSlug": "aria-describedby-multiple-ids",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -1468,7 +1468,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:22:28.222Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -1568,7 +1568,7 @@
       },
       {
          "testSlug": "aria-describedby-hidden-target",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -1582,7 +1582,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:14:06.840Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -1669,7 +1669,7 @@
       },
       {
          "testSlug": "aria-hidden-true-text",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -1683,7 +1683,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:14:35.574Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -1759,7 +1759,7 @@
       },
       {
          "testSlug": "aria-hidden-false-inside-true",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -1773,7 +1773,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:14:45.480Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -1857,7 +1857,7 @@
       },
       {
          "testSlug": "aria-expanded-false-initial",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -1871,7 +1871,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:14:54.122Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -1957,7 +1957,7 @@
       },
       {
          "testSlug": "aria-expanded-toggle-dynamic",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -1971,7 +1971,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:15:06.695Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -2062,7 +2062,7 @@
       },
       {
          "testSlug": "aria-disabled-button",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -2076,7 +2076,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:15:36.577Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -2162,7 +2162,7 @@
       },
       {
          "testSlug": "aria-disabled-link",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -2176,7 +2176,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:22:56.304Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -2263,7 +2263,7 @@
       },
       {
          "testSlug": "aria-current-page",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -2277,7 +2277,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:23:27.962Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -2376,7 +2376,7 @@
       },
       {
          "testSlug": "aria-current-step",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -2390,7 +2390,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:16:59.577Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -2486,7 +2486,7 @@
       },
       {
          "testSlug": "aria-live-polite-update",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -2500,7 +2500,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:24:22.043Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -2577,7 +2577,7 @@
       },
       {
          "testSlug": "aria-live-assertive-update",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -2591,7 +2591,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:24:36.386Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",
@@ -2668,7 +2668,7 @@
       },
       {
          "testSlug": "role-alert-dynamic",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | google-chrome | 157.0.8103.79 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-chrome",
             "label": "macOS 26.3.1 · Google Chrome 157.0.8103.79 · VoiceOver",
@@ -2682,7 +2682,7 @@
             "browserType": "browser",
             "usageOrder": 1,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T21:26:53.481Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Google Chrome)",

@@ -9,14 +9,17 @@ import {
    formatCompactRatio,
    formatRowBrowser,
    formatRowOsVersion,
-   formatScreenReader,
    formatShortDate,
    formatVersion,
    groupByScreenReaderAndOs,
 } from '../../lib/support-grouping';
 import { formatGroupCount, formatRowScreenReader } from '../../lib/support-rows';
 import '../../styles/support-rows.css';
-import type { EnvironmentResultFile, TestRunRecord } from '@a11ied/support-data/types';
+import {
+   type EnvironmentResultFile,
+   formatNameAndVersion,
+   type TestRunRecord,
+} from '@a11ied/support-data/types';
 
 export interface Props {
    testSlug: string;
@@ -112,7 +115,7 @@ const groupedCards = groupByScreenReaderAndOs(cards, ({ envFile }) => ({
                            <div class="srRow-body">
                               <div class="srRow-metaStrip">
                                  <span>
-                                    <strong>Screen reader:</strong> {formatScreenReader(env.screenReader, env.screenReaderVersion)}
+                                    <strong>Screen reader:</strong> {formatNameAndVersion(env.screenReader, env.screenReaderVersion)}
                                  </span>
                                  <span aria-hidden="true">·</span>
                                  <span>

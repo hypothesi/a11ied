@@ -10,14 +10,15 @@ import TestCaseViewer from '../../../components/support/test-case-viewer.astro';
 import TestOutcomes from '../../../components/support/test-outcomes.astro';
 import {
    deriveOutcomeFromSummary,
+   type FeatureEnvironmentResult,
    formatCategoryLabel,
+   formatNameAndVersion,
    getTestCaseBySlug,
    listEnvironmentFiles,
    listFeatureSummaryForTestAttribute,
    resolveCaseAssertions,
-   screenReaderTests,
-   type FeatureEnvironmentResult,
    type ScreenReaderTestCase,
+   screenReaderTests,
 } from '@a11ied/support-data';
 import DocShell from '../../../layouts/doc-shell.astro';
 import { docsLinks } from '../../../lib/nav';
@@ -25,7 +26,6 @@ import {
    formatCompactRatio,
    formatRowBrowser,
    formatRowOsVersion,
-   formatScreenReader,
    formatShortDate,
    formatVersion,
    groupByScreenReaderAndOs,
@@ -259,7 +259,7 @@ const toc = [
                                        <div class="srRow-body">
                                           <div class="srRow-metaStrip">
                                              <span>
-                                                <strong>Screen reader:</strong> {formatScreenReader(env.screenReader, env.screenReaderVersion)}
+                                                <strong>Screen reader:</strong> {formatNameAndVersion(env.screenReader, env.screenReaderVersion)}
                                              </span>
                                              <span aria-hidden="true">·</span>
                                              <span>

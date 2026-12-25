@@ -237,6 +237,18 @@ export function buildEnvironmentKey(
       .join(' | ');
 }
 
+const MISSING_VERSION = /^(pending|not recorded|not specified)/i;
+
+/**
+ * Joins a product name and its version for display. A version of "Pending" or "Not
+ * recorded ..." is a gap in the data, so only the name is returned.
+ */
+export function formatNameAndVersion(name: string, version: string): string {
+   const trimmed = version.trim();
+
+   return MISSING_VERSION.test(trimmed) ? name : `${name} ${trimmed}`.trim();
+}
+
 export function formatOutcomeLabel(outcome: TestOutcome): string {
    switch (outcome) {
       case 'pass': {

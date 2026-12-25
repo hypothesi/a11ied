@@ -506,11 +506,12 @@ export async function runMacOSVoiceOverTarget({
    const paths = resolveA11iedPaths();
    const { voiceOver } = await import(paths.guidepupEntry);
    const macInfo = readMacOSInfo();
+   const [macOSVersion] = macInfo.osVersion.split(' ');
    const browserSession = await createBrowserSession(browser, paths.playwrightEntry);
 
    const environment = {
       id: `macos-voiceover-${browser}`,
-      label: `macOS ${macInfo.osVersion.split(' ')[0]} · ${browserSession.browserName} ${browserSession.browserVersion} · VoiceOver`,
+      label: `macOS ${macOSVersion} · ${browserSession.browserName} ${browserSession.browserVersion} · VoiceOver`,
       shortLabel: SHORT_LABELS[browser] ?? `macOS VO (${browser})`,
       platformGroup: 'macos-voiceover',
       device: macInfo.device,
@@ -521,7 +522,9 @@ export async function runMacOSVoiceOverTarget({
       browserType: browserSession.browserType,
       usageOrder: USAGE_PRIORITY[browser] ?? USAGE_FALLBACK,
       screenReader: 'VoiceOver',
-      screenReaderVersion: String(voiceOver.version),
+      // VoiceOver ships with macOS and ARIA-AT identifies it by the macOS version.
+      // Guidepup reports the version of its driver, not the version of VoiceOver.
+      screenReaderVersion: macOSVersion,
    };
    const environmentKey = buildEnvironmentKey(environment);
 

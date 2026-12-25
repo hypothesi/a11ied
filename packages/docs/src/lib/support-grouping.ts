@@ -252,12 +252,23 @@ export function groupByScreenReaderAndOs<TItem>(
 
 export const NOT_TESTED_LABEL = 'Not tested';
 
+const NOT_RECORDED_PREFIX = /^not recorded/i;
+
 /**
  * The data records "Pending" as the version of an environment that has not been tested
- * yet. A reader is shown that it is not tested instead.
+ * yet, and "Not recorded by ARIA-AT" where ARIA-AT gives no version. Printed after a
+ * product name, neither reads as a version, so each becomes a note in parentheses.
  */
 export function formatVersion(version: string): string {
-   return version.trim().toLowerCase() === 'pending' ? `(${NOT_TESTED_LABEL})` : version;
+   const trimmed = version.trim();
+
+   if (trimmed.toLowerCase() === 'pending') {
+      return `(${NOT_TESTED_LABEL})`;
+   }
+   if (NOT_RECORDED_PREFIX.test(trimmed)) {
+      return `(version ${trimmed.replace(NOT_RECORDED_PREFIX, 'not recorded')})`;
+   }
+   return trimmed;
 }
 
 export function formatRowOsVersion(os: string, osVersion: string): string {
@@ -310,26 +321,6 @@ export function formatFeatureSummary(feature: FeatureReport): string {
       return `Screen reader support for ${feature.title} across ${titles}${suffix}.`;
    }
    return `Screen reader support for ${feature.title}.`;
-}
-
-const MISSING_VERSION = /^(pending|not recorded)/i;
-
-/**
- * A version of "Pending" or "Not recorded ..." is a gap in the data, so only the name is
- * shown.
- */
-export function formatNameAndVersion(name: string, version: string): string {
-   return MISSING_VERSION.test(version.trim()) ? name : `${name} ${version}`.trim();
-}
-
-/**
- * Some runs recorded the version of the automation driver, such as "0.0.1-VoiceOver4",
- * where the screen reader's own version belongs. That is not a version a reader can use.
- */
-export function formatScreenReader(name: string, version: string): string {
-   const product = name.split(' ')[0] ?? name;
-   const isDriverVersion = version.toLowerCase().includes(product.toLowerCase());
-   return isDriverVersion ? name : formatNameAndVersion(name, version);
 }
 
 const LICENSE_NAME_AND_URL = /^(?<name>.+?)\s*\((?<url>https?:\/\/[^)\s]+)\)$/;

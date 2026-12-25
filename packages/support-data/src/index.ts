@@ -33,6 +33,7 @@ export {
    createEmptyPriorityCounts,
    deriveOutcomeFromSummary,
    formatCategoryLabel,
+   formatNameAndVersion,
    formatOutcomeLabel,
    summarizeAssertions,
 } from './types.js';

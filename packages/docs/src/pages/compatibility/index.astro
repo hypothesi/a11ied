@@ -8,7 +8,10 @@ import {
    resolveBrowserslistTargets,
 } from '@a11ied/compat';
 import {
+   type FeatureEnvironmentResult,
+   type FeatureReport,
    formatCategoryLabel,
+   formatNameAndVersion,
    getAriaAtSummary,
    getRunForTestAndEnvironment,
    getSummaryCounts,
@@ -20,8 +23,6 @@ import {
    listFeatures,
    listFeatureSummaryForTestAttribute,
    screenReaderTests,
-   type FeatureEnvironmentResult,
-   type FeatureReport,
    type TestOutcome,
 } from '@a11ied/support-data';
 import InfoTip from '../../components/info-tip.astro';
@@ -35,10 +36,8 @@ import { docsLinks } from '../../lib/nav';
 import { normalizeBrowserFamily } from '../../lib/platforms';
 import {
    formatFeatureSummary,
-   formatNameAndVersion,
    formatRowBrowser,
    formatRowOsVersion,
-   formatScreenReader,
    isVirtualScreenReader,
    normalizeOsName,
    normalizeScreenReaderType,
@@ -357,7 +356,7 @@ function buildTileDetail(
 ): TileDetailPayload {
    const webviewLabel = env.browserType === 'webview' ? ' · WebView' : '';
    const sourceLabel = env.source === 'local' ? 'a11ied' : 'W3C ARIA-AT';
-   const title = `${formatScreenReader(env.screenReader, env.screenReaderVersion)} on ${formatRowBrowser(env.browser, env.browserVersion)}${webviewLabel}`;
+   const title = `${formatNameAndVersion(env.screenReader, env.screenReaderVersion)} on ${formatRowBrowser(env.browser, env.browserVersion)}${webviewLabel}`;
    const recorded = env.testedAt ? env.testedAt.slice(0, DATE_PREFIX_LEN) : NOT_TESTED_LABEL;
    const meta = `OS: ${formatRowOsVersion(env.os, env.osVersion)} · Device: ${env.device} · Source: ${sourceLabel} · Recorded: ${recorded}`;
 
@@ -1262,7 +1261,7 @@ const toc = [
                   const env = envFile.environment;
                   return (
                      <tr>
-                        <th scope="row">{formatScreenReader(env.screenReader, env.screenReaderVersion)}</th>
+                        <th scope="row">{formatNameAndVersion(env.screenReader, env.screenReaderVersion)}</th>
                         <td>
                            <PlatformIcon browser={env.browser} browserType={env.browserType} size={14} />
                            {formatNameAndVersion(env.browser, env.browserVersion)}
@@ -1303,7 +1302,7 @@ const toc = [
             <tbody>
                {ariaAtEnvironments.map((env) => (
                   <tr>
-                     <th scope="row">{formatScreenReader(env.screenReader, env.screenReaderVersion)}</th>
+                     <th scope="row">{formatNameAndVersion(env.screenReader, env.screenReaderVersion)}</th>
                      <td>
                         <PlatformIcon browser={env.browser} size={14} />
                         {formatNameAndVersion(env.browser, env.browserVersion)}

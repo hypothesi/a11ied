@@ -20,6 +20,7 @@ import {
    formatRowBrowser,
    formatRowOsVersion,
    formatShortDate,
+   formatVersion,
    groupByScreenReaderAndOs,
    parseLicense,
 } from '../../../lib/support-grouping';
@@ -209,7 +210,7 @@ const toc = [
                                        </span>
                                        <span aria-hidden="true">·</span>
                                        <span>
-                                          <strong>OS:</strong> {report.os} {report.osVersion}
+                                          <strong>OS:</strong> {report.os} {formatVersion(report.osVersion)}
                                        </span>
                                        <span aria-hidden="true">·</span>
                                        <span>

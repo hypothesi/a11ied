@@ -10,15 +10,16 @@ import ResultRow from '../../../../components/support/result-row.astro';
 import SegmentBar from '../../../../components/support/segment-bar.astro';
 import SupportShare from '../../../../components/support/support-share.astro';
 import {
-   deriveOutcomeFromSummary,
-   getAriaAtSummary,
-   listFeatures,
-   summarizeAssertions,
    type AriaAtFeatureDrilldownItem,
+   deriveOutcomeFromSummary,
    type FeatureEnvironmentResult,
    type FeatureReport,
    type FeatureType,
+   formatNameAndVersion,
+   getAriaAtSummary,
+   listFeatures,
    type LocalFeatureDrilldownItem,
+   summarizeAssertions,
 } from '@a11ied/support-data';
 import type { AssertionSummary, TestOutcome } from '@a11ied/support-data/types';
 import DocShell from '../../../../layouts/doc-shell.astro';
@@ -28,7 +29,6 @@ import {
    formatCompactRatio,
    formatFeatureSummary,
    formatRowOsVersion,
-   formatScreenReader,
    formatShortDate,
    groupByScreenReaderAndOs,
    isVirtualScreenReader,
@@ -151,7 +151,7 @@ function listRowFacts(env: FeatureEnvironmentResult): readonly RowFact[] {
    const isOsVersionShown = formatRowOsVersion(env.os, env.osVersion) !== normalizeOsName(env.os);
 
    if (isVirtualScreenReader(env.screenReader)) {
-      facts.push({ label: 'Screen reader', value: formatScreenReader(env.screenReader, env.screenReaderVersion) });
+      facts.push({ label: 'Screen reader', value: formatNameAndVersion(env.screenReader, env.screenReaderVersion) });
    }
    if (!isOsVersionShown && env.osVersion.trim() !== '') {
       facts.push({ label: 'OS version', value: env.osVersion });
@@ -466,7 +466,7 @@ const toc = [ { id: 'env-support-heading', label: 'Test results' } ];
                         outcome={outcome}
                         ratioText={ratioText}
                         screenReaderGroup={placed.screenReaderType}
-                        screenReaderLabel={formatScreenReader(placed.screenReaderType, placed.env.screenReaderVersion)}
+                        screenReaderLabel={formatNameAndVersion(placed.screenReaderType, placed.env.screenReaderVersion)}
                         leadWithScreenReader
                         os={placed.env.os}
                         osGroup={placed.osGroup}

@@ -1,4 +1,4 @@
-import type { AssertionPriority } from '@a11ied/support-data';
+import { type AssertionPriority, formatNameAndVersion } from '@a11ied/support-data';
 import { resolveBrowserslistTargets } from './browserslist.js';
 import { matchFeatureToTargets } from './matching.js';
 import { normalizeFeatureUsage, resolveFeatureReport } from './normalize.js';
@@ -57,7 +57,14 @@ function toEnvironmentImpact(
 }
 
 function formatImpactLabel(impact: DiagnosticEnvironmentImpact): string {
-   return `${impact.screenReader} ${impact.screenReaderVersion} + ${impact.browser} ${impact.browserVersion} (${impact.os} ${impact.osVersion})`;
+   const browser = formatNameAndVersion(impact.browser, impact.browserVersion),
+      os = formatNameAndVersion(impact.os, impact.osVersion),
+      screenReader = formatNameAndVersion(
+         impact.screenReader,
+         impact.screenReaderVersion,
+      );
+
+   return `${screenReader} + ${browser} (${os})`;
 }
 
 interface DiagnosticBuildInput {

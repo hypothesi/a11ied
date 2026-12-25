@@ -1,5 +1,8 @@
-import { formatOutcomeLabel, type TestOutcome } from '@a11ied/support-data/types';
-import { formatScreenReader } from './support-grouping';
+import {
+   formatNameAndVersion,
+   formatOutcomeLabel,
+   type TestOutcome,
+} from '@a11ied/support-data/types';
 
 const OUTCOME_ORDER: readonly TestOutcome[] = [
    'pass',
@@ -34,7 +37,7 @@ export function formatGroupCount(outcomes: readonly string[], noun: string): str
 
 /** The screen reader label for a row, or nothing when it only repeats the group heading. */
 export function formatRowScreenReader(groupTitle: string, version: string): string {
-   const label = formatScreenReader(groupTitle, version);
+   const label = formatNameAndVersion(groupTitle, version);
 
    return label === groupTitle ? '' : label;
 }

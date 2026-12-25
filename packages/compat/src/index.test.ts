@@ -156,4 +156,17 @@ describe('@a11ied/compat Browserslist diagnostics', () => {
       expect(exactMismatch.matchedEnvironments.length).toBe(0);
       expect(exactMismatch.untestedTargets.length).toBeGreaterThan(0);
    });
+
+   it('leaves a version that the data does not record out of a message', () => {
+      const report = checkCompatibility({
+         browserslist: 'chrome 139, chrome 157',
+         usages: ['aria-live', 'aria-expanded'],
+      });
+
+      const messages = report.diagnostics.map((diag) => diag.message).join('\n');
+
+      expect(messages).toContain('(Windows)');
+      expect(messages).toContain('VoiceOver 26.3.1 + Google Chrome');
+      expect(messages).not.toMatch(/not recorded|pending/i);
+   });
 });

@@ -1,6 +1,6 @@
 {
    "schemaVersion": 1,
-   "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+   "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
    "environment": {
       "id": "macos-voiceover-firefox",
       "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -14,13 +14,13 @@
       "browserType": "browser",
       "usageOrder": 3,
       "screenReader": "VoiceOver",
-      "screenReaderVersion": "0.0.1-VoiceOver4"
+      "screenReaderVersion": "26.3.1"
    },
    "status": "tested",
    "runs": [
       {
          "testSlug": "aria-labelledby-single-id",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -34,7 +34,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:58:43.223Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -119,7 +119,7 @@
       },
       {
          "testSlug": "aria-labelledby-multiple-ids",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -133,7 +133,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:58:52.539Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -231,7 +231,7 @@
       },
       {
          "testSlug": "aria-labelledby-reverse-dom-order",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -245,7 +245,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:59:01.777Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -343,7 +343,7 @@
       },
       {
          "testSlug": "aria-labelledby-self-reference",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -357,7 +357,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:59:10.714Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -434,7 +434,7 @@
       },
       {
          "testSlug": "aria-labelledby-display-none-target",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -448,7 +448,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:59:20.117Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -533,7 +533,7 @@
       },
       {
          "testSlug": "aria-labelledby-aria-hidden-target",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -547,7 +547,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:59:28.957Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -632,7 +632,7 @@
       },
       {
          "testSlug": "aria-labelledby-precedence-over-aria-label",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -646,7 +646,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:16:36.497Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -736,7 +736,7 @@
       },
       {
          "testSlug": "aria-labelledby-broken-id-fallback",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -750,7 +750,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T19:59:54.028Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -827,7 +827,7 @@
       },
       {
          "testSlug": "aria-labelledby-chained-no-recursion",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -841,7 +841,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:00:05.125Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -952,7 +952,7 @@
       },
       {
          "testSlug": "aria-labelledby-prohibited-generic-div",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -966,7 +966,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:00:15.192Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -1054,7 +1054,7 @@
       },
       {
          "testSlug": "aria-label-button-override",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -1068,7 +1068,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:00:24.016Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -1153,7 +1153,7 @@
       },
       {
          "testSlug": "aria-label-landmark-nav",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -1167,7 +1167,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:00:33.666Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -1251,7 +1251,7 @@
       },
       {
          "testSlug": "aria-label-prohibited-span",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -1265,7 +1265,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:00:45.863Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -1349,7 +1349,7 @@
       },
       {
          "testSlug": "aria-describedby-input-hint",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -1363,7 +1363,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:00:55.537Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -1455,7 +1455,7 @@
       },
       {
          "testSlug": "aria-describedby-multiple-ids",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -1469,7 +1469,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:01:04.948Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -1569,7 +1569,7 @@
       },
       {
          "testSlug": "aria-describedby-hidden-target",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -1583,7 +1583,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:01:13.791Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -1670,7 +1670,7 @@
       },
       {
          "testSlug": "aria-hidden-true-text",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -1684,7 +1684,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:01:23.944Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -1760,7 +1760,7 @@
       },
       {
          "testSlug": "aria-hidden-false-inside-true",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -1774,7 +1774,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:01:35.028Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -1858,7 +1858,7 @@
       },
       {
          "testSlug": "aria-expanded-false-initial",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -1872,7 +1872,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:01:43.584Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -1958,7 +1958,7 @@
       },
       {
          "testSlug": "aria-expanded-toggle-dynamic",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -1972,7 +1972,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:01:56.543Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -2063,7 +2063,7 @@
       },
       {
          "testSlug": "aria-disabled-button",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -2077,7 +2077,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:02:05.078Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -2163,7 +2163,7 @@
       },
       {
          "testSlug": "aria-disabled-link",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -2177,7 +2177,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:02:15.179Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -2263,7 +2263,7 @@
       },
       {
          "testSlug": "aria-current-page",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -2277,7 +2277,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:02:25.488Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -2376,7 +2376,7 @@
       },
       {
          "testSlug": "aria-current-step",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -2390,7 +2390,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:02:35.872Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -2485,7 +2485,7 @@
       },
       {
          "testSlug": "aria-live-polite-update",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -2499,7 +2499,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:02:50.411Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -2576,7 +2576,7 @@
       },
       {
          "testSlug": "aria-live-assertive-update",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -2590,7 +2590,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T20:03:08.718Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
@@ -2667,7 +2667,7 @@
       },
       {
          "testSlug": "role-alert-dynamic",
-         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 0.0.1-voiceover4",
+         "environmentKey": "macbook-pro-(apple-m1-pro) | macos | 26.3.1-(arm64) | firefox | 156.0.1 | voiceover | 26.3.1",
          "environment": {
             "id": "macos-voiceover-firefox",
             "label": "macOS 26.3.1 · Firefox 156.0.1 · VoiceOver",
@@ -2681,7 +2681,7 @@
             "browserType": "browser",
             "usageOrder": 3,
             "screenReader": "VoiceOver",
-            "screenReaderVersion": "0.0.1-VoiceOver4"
+            "screenReaderVersion": "26.3.1"
          },
          "runAt": "2026-11-20T21:28:21.401Z",
          "driver": "a11ied/@guidepup/guidepup (voiceover, Firefox)",
