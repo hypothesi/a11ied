@@ -1,0 +1,31 @@
+name: rerun-screen-readers
+
+# A screen-readers run sometimes fails for a reason outside this repository: GitHub has no
+# macOS runner for the job, Chrome does not come to the front on Windows, or the reader
+# starts and says nothing. The same commit passes on a new runner. This workflow runs the
+# failed jobs again, so a run fails only after three attempts. Each attempt keeps its log.
+on:
+   workflow_run:
+      workflows:
+         - screen-readers
+      types:
+         - completed
+
+permissions:
+   contents: read
+
+jobs:
+   rerun:
+      name: Run the failed jobs again
+      if: >-
+         github.event.workflow_run.conclusion == 'failure'
+         && github.event.workflow_run.run_attempt < 3
+      runs-on: ubuntu-latest
+      permissions:
+         actions: write
+      steps:
+         - name: Run the failed jobs again
+           env:
+              GH_TOKEN: ${{ github.token }}
+              RUN_ID: ${{ github.event.workflow_run.id }}
+           run: gh run rerun "$RUN_ID" --failed --repo "$GITHUB_REPOSITORY"

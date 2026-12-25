@@ -2,7 +2,8 @@ name: screen-readers
 
 # Real VoiceOver and NVDA runs are slower and less predictable than the rest of the
 # suite, so they do not gate pull requests. They run on every push to master, once a
-# day, and on demand.
+# day, and on demand. When a run fails, rerun-screen-readers.yml runs its failed jobs
+# again on new runners, twice at most.
 on:
    push:
       branches:
