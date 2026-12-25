@@ -8,6 +8,7 @@ import { CliUsageError } from '../errors/cli-errors.js';
 import { screenshotElement } from './element.js';
 import { screenshotFullPage } from './full-page.js';
 import { parseHttpUrl } from '../targets/parse.js';
+import { parseAriaSnapshot } from '../tree/parse.js';
 
 const DEFAULT_VIEWPORT = { width: 1280, height: 900 };
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -49,12 +50,14 @@ export interface CapturePageOptions {
 export interface FocusedElement {
    tag: string;
    role: string;
+   /** The accessible name, as the browser's accessibility tree has it. */
    name: string;
    box: { left: number; top: number; width: number; height: number };
    /** False when the element has no size, is hidden, or lies outside the viewport. */
    inViewport: boolean;
    /** True when another element covers its center point. */
    covered: boolean;
+   /** The computed outline, or `none` when the outline style draws nothing. */
    outline: string;
    boxShadow: string;
 }
@@ -135,8 +138,18 @@ async function readFocusVisibility(
    });
 }
 
+/**
+ * Reads the focused element's name from the accessibility tree, so a field that a
+ * `<label>` names prints that name. Focus inside a web component matches on its host too,
+ * and the last match is the element itself.
+ */
+async function readFocusedName(page: Page): Promise<string> {
+   const [node] = parseAriaSnapshot(await page.locator(':focus').last().ariaSnapshot());
+   return (node?.name ?? '').slice(0, NAME_LIMIT);
+}
+
 async function readFocusedElement(page: Page): Promise<CaptureResult['focused']> {
-   const described = await page.evaluate((nameLimit) => {
+   const described = await page.evaluate(() => {
       let element = document.activeElement;
       while (element?.shadowRoot?.activeElement) {
          element = element.shadowRoot.activeElement;
@@ -149,24 +162,27 @@ async function readFocusedElement(page: Page): Promise<CaptureResult['focused']>
       return {
          tag: element.tagName.toLowerCase(),
          role: element.getAttribute('role') ?? '',
-         name: (element.getAttribute('aria-label') ?? element.textContent ?? '')
-            .replaceAll(/\s+/gu, ' ')
-            .trim()
-            .slice(0, nameLimit),
          box: {
             left: Math.round(rect.left),
             top: Math.round(rect.top),
             width: Math.round(rect.width),
             height: Math.round(rect.height),
          },
-         outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
+         outline:
+            style.outlineStyle === 'none'
+               ? 'none'
+               : `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
          boxShadow: style.boxShadow,
       };
-   }, NAME_LIMIT);
+   });
    if (!described) {
       return undefined;
    }
-   return { ...described, ...(await readFocusVisibility(page)) };
+   return {
+      ...described,
+      name: await readFocusedName(page),
+      ...(await readFocusVisibility(page)),
+   };
 }
 
 async function readPageState(

@@ -46,7 +46,7 @@ const toc = [
          <dt><code>Page</code></dt>
          <dd>The page title and the address the browser ended on.</dd>
          <dt><code>Viewport</code></dt>
-         <dd>The window size in CSS pixels, before zoom, and the zoom.</dd>
+         <dd>The window size in CSS pixels, before zoom, and the zoom. With zoom, the line also gives the size the page is laid out in.</dd>
          <dt><code>Horizontal overflow</code></dt>
          <dd>How far the page scrolls sideways, in CSS pixels. <code>none</code> means it does not scroll sideways.</dd>
          <dt><code>Focus</code></dt>
@@ -93,9 +93,9 @@ const toc = [
       <p>
          <code>--zoom 2</code> lays the page out 640 CSS pixels wide and draws it at twice the
          pixel density. A browser does the same when you zoom a 1280 by 900 window to 200%.
-         The <code>Viewport</code> line shows the window before zoom, and the picture is 1280
-         pixels wide. Positions in the <code>Focus</code> lines are in the zoomed page's CSS
-         pixels, out of 640.
+         The <code>Viewport</code> line shows the window before zoom and the laid-out size,
+         and the picture is 1280 pixels wide. Positions in the <code>Focus</code> lines are in
+         the laid-out size, out of 640.
       </p>
       <p>
          <code>Horizontal overflow: none</code> means nothing scrolls sideways at 640 px. Open
@@ -150,13 +150,13 @@ a1 capture {fixedURL} --press "Tab*5" --out focus-5-fixed.png</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(captureFocus, practiceURL)}</code></pre>
       <dl class="defs">
          <dt><code>Focus</code></dt>
-         <dd>The element's tag and text, then its position from the top-left corner of the window and its width and height, in CSS pixels. The text is the <code>aria-label</code> attribute, or the element's own text when it has none. It is not always the accessible name: a field named by a <code>&lt;label&gt;</code> prints <code>""</code>. Use <a href="/reference/cli#tree"><code>a1 tree</code></a> to read names.</dd>
+         <dd>The element's tag and accessible name, then its position from the top-left corner of the window and its width and height, in CSS pixels. <code>""</code> means the element has no accessible name.</dd>
          <dt><code>in viewport</code></dt>
          <dd><code>no</code> when the element has no size, is hidden, or its center is outside the window.</dd>
          <dt><code>covered by another element</code></dt>
          <dd><code>yes</code> when a different element is on top at the center of the focused element.</dd>
          <dt><code>outline</code>, <code>box-shadow</code></dt>
-         <dd>The element's computed CSS values while it has focus.</dd>
+         <dd>The element's computed CSS values while it has focus. <code>outline: none</code> means the outline style draws nothing.</dd>
       </dl>
       <p>
          Five presses reach <strong>Invite member</strong> on the broken page and the
@@ -228,8 +228,7 @@ a1 capture {fixedURL} --press "Tab*5" --out focus-5-fixed.png</code></pre>
 a1 capture {fixedURL} --click "[data-open-invite]" --out dialog-fixed.png</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(captureClick, practiceURL)}</code></pre>
       <p>
-         On the fixed page, opening the dialog moves focus to the email field. It prints
-         <code>""</code> because the field's name comes from its <code>&lt;label&gt;</code>. On
+         On the fixed page, opening the dialog moves focus to the email field. On
          the broken page, focus stays on <strong>Invite member</strong>, which is now behind
          the dialog's backdrop, so it prints <code>covered by another element: yes</code>.
       </p>
@@ -243,8 +242,7 @@ a1 capture {fixedURL} --click "[data-open-invite]" --out dialog-fixed.png</code>
 a1 capture {fixedURL} --click "[data-open-invite]" --press Tab --out dialog-tab-fixed.png</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(captureClickTab, practiceURL)}</code></pre>
       <p>
-         On the fixed page, Tab moves to the Role field inside the dialog. Its text is the
-         options of the <code>&lt;select&gt;</code>, not its name. On the broken page, Tab moves
+         On the fixed page, Tab moves to the Role field inside the dialog. On the broken page, Tab moves
          to the first remove button in the table behind the dialog. Open
          <code>dialog-tab.png</code>: the outline shows through the see-through backdrop, so
          <code>covered: yes</code> does not mean the user cannot see it. The failure is that

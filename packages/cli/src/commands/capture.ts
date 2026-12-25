@@ -36,12 +36,27 @@ Examples:
   a1 capture https://example.com --click "#menu" --press Tab --out menu-open.png
 `;
 
+/**
+ * With zoom, the page is laid out in fewer CSS pixels than the window has, and the Focus
+ * positions are in those pixels, so the line gives both sizes.
+ */
+function renderViewport(result: CaptureResult): string {
+   const { viewport, zoom } = result;
+   const size = `${String(viewport.width)}x${String(viewport.height)} at ${String(zoom * PERCENT)}% zoom`;
+   if (zoom === 1) {
+      return `Viewport: ${size}`;
+   }
+   const height = Math.round(viewport.height / zoom),
+      width = Math.round(viewport.width / zoom);
+   return `Viewport: ${size}, laid out as ${String(width)}x${String(height)} CSS pixels`;
+}
+
 function renderCapture(result: CaptureResult): string {
    const { focused } = result;
    const lines = [
       `Saved ${result.file}`,
       `Page: ${result.title} (${result.url})`,
-      `Viewport: ${String(result.viewport.width)}x${String(result.viewport.height)} at ${String(result.zoom * PERCENT)}% zoom`,
+      renderViewport(result),
       result.horizontalOverflowPx > 0
          ? `Horizontal overflow: ${String(result.horizontalOverflowPx)}px wider than the viewport`
          : 'Horizontal overflow: none',

@@ -1,5 +1,5 @@
 Saved /home/you/zoom-200.png
 Page: Team | Northwind (PRACTICE_URL)
-Viewport: 1280x900 at 200% zoom
+Viewport: 1280x900 at 200% zoom, laid out as 640x450 CSS pixels
 Horizontal overflow: none
 Focus: nothing focused
