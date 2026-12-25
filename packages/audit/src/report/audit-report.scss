@@ -258,6 +258,7 @@ p {
 
 .report-tile--moderate,
 .report-tile--cannot-tell,
+.report-tile--not-evaluated,
 .report-tile--pending {
    --a1-report-tile-color: var(--a1-report-moderate-color);
 }
@@ -423,8 +424,8 @@ td a[href^='#'] {
    /* A fixed width keeps a tall capture from shrinking to a sliver; its top shows here. */
    inline-size: 100%;
    block-size: auto;
-   /* Tall enough to show a 1280 by 900 capture, the default viewport, without cropping. */
-   max-block-size: 16rem;
+   /* As tall as the picture is wide, so a capture of a common viewport is not cropped. */
+   max-block-size: 22rem;
    object-fit: cover;
    object-position: top;
 }

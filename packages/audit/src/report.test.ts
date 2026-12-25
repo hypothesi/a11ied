@@ -3,21 +3,27 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+   addLimitation,
    addPage,
    blockUnit,
    buildAuditReport,
+   buildWorkPacket,
    claimNext,
    closeAudit,
    dismissFinding,
    listUnits,
    recordAutomatedFinding,
    renderDashboardHtml,
+   putSignal,
    renderMarkdownReport,
+   renderWorkPacket,
    reopenUnit,
    startAudit,
+   STATE_SIGNAL_KIND,
    submitUnit,
    writeAuditReport,
    type Audit,
+   type StateInput,
 } from './index.js';
 
 const PAGE_COUNT = 2;
@@ -115,7 +121,10 @@ describe('audit report', () => {
       expect(report.final).toBe(false);
       expect(report.verdict).toBe('incomplete');
       expect(markdown).toContain('Interim');
-      expect(markdown).toContain('| 3 | 0 | 0 | 0 | 1 | 2 |');
+      expect(markdown).toContain(
+         '| Criteria | Fail | Pass | Not applicable | Not verified | Not evaluated | Not finished |',
+      );
+      expect(markdown).toContain('| 3 | 0 | 0 | 0 | 0 | 1 | 2 |');
       expect(unfinished).toContain('was blocked: Needs a login.');
       expect(unfinished).toContain('1 test pass has not been completed: keyboard.');
       expect(markdown.slice(markdown.indexOf('### Criteria no page covers'))).toContain(
@@ -138,6 +147,76 @@ describe('audit report', () => {
       expect(dismissal.reopenedUnits).toHaveLength(1);
       expect(report.verdict).toBe('incomplete');
       expect(report.status.criteria.fail).toBe(0);
+   });
+});
+
+describe('states that several test passes name', () => {
+   /** Claims the next unit, passes its criteria, and records the states it tested. */
+   function passWithStates(audit: Audit, states: StateInput[]): string {
+      const unit = claimNext(audit, { worker: 'w1' });
+      const packet = unit ? renderWorkPacket(buildWorkPacket(audit, unit)) : '';
+      submitUnit(audit, {
+         unitId: unit?.id ?? '',
+         worker: 'w1',
+         submission: {
+            results: (unit?.criteria ?? []).map((criterion) => ({
+               criterion,
+               outcome: 'pass',
+               note: 'Checked and found no problem.',
+            })),
+            states,
+         },
+      });
+      return packet;
+   }
+
+   it('lists a state once and gives a later pass the names already used', () => {
+      const audit = start(['2.4.7', '3.3.1']);
+      addPage(audit, { locator: 'https://example.test/', name: 'Home' });
+      putSignal(audit, {
+         pageId: 'P1',
+         kind: STATE_SIGNAL_KIND,
+         data: {
+            triggers: [{ id: 'S1', kind: 'control', label: 'Menu', selector: '#menu' }],
+            omitted: 0,
+         },
+      });
+      passWithStates(audit, [
+         { name: 'Menu open', covers: ['S1'], tested: true, note: 'Opened it.' },
+         { name: 'Form with errors', covers: [], tested: true, note: 'Sent it empty.' },
+      ]);
+
+      const secondPacket = passWithStates(audit, [
+         {
+            name: 'Menu opened by keyboard',
+            covers: ['S1'],
+            tested: true,
+            note: 'Enter.',
+         },
+         { name: 'Form with errors', covers: [], tested: true, note: 'Sent it empty.' },
+      ]);
+
+      expect(secondPacket).toContain('- Form with errors');
+      expect(buildAuditReport(audit).pages[0]?.statesTested).toEqual([
+         'Menu opened by keyboard',
+         'Form with errors',
+      ]);
+   });
+});
+
+describe('a limitation on several criteria', () => {
+   it('is one line in the report that lists every criterion', () => {
+      const audit = start(['2.4.7', '3.3.1']);
+
+      addLimitation(audit, { criterion: '2.4.7,3.3.1', text: 'No screen reader.' });
+
+      expect(buildAuditReport(audit).gaps[0]).toMatchObject({
+         kind: 'limitation',
+         criterion: '2.4.7, 3.3.1',
+      });
+      expect(() =>
+         addLimitation(audit, { criterion: '2.4.7,1.4.3', text: 'No device.' }),
+      ).toThrow('1.4.3 is not in this audit');
    });
 });
 

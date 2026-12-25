@@ -6,7 +6,10 @@ import { AuditError } from './errors.js';
 const LIMITATIONS_KEY = 'limitations';
 
 const limitationSchema = z.object({
-   /** The criterion the limitation weakens, or undefined when it affects the whole audit. */
+   /**
+    * The criteria the limitation weakens, as a list such as "1.3.1, 4.1.2", or undefined
+    * when it affects the whole audit.
+    */
    criterion: z.string().optional(),
    text: z.string().min(1),
    createdAt: z.string(),
@@ -16,7 +19,7 @@ export type AuditLimitation = z.infer<typeof limitationSchema>;
 /**
  * Lists what the audit as a whole could not do, such as testing with a screen reader.
  * Unlike a cannot-tell result these are not tied to one page, and the report lists them
- * as not verified so readers can see which passes rest on weaker testing.
+ * as limits of the testing so readers can see which passes rest on weaker testing.
  */
 export function listLimitations(audit: Audit): AuditLimitation[] {
    const stored = getMeta(audit, LIMITATIONS_KEY);
@@ -31,13 +34,19 @@ export function addLimitation(
    if (text === '') {
       throw new AuditError('invalid-limitation', 'Describe what could not be tested.');
    }
-   const { criterion } = input;
-   if (criterion !== undefined && !getConfig(audit).criteria.includes(criterion)) {
+   const scope = getConfig(audit).criteria;
+   const criteria = (input.criterion ?? '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => id !== '');
+   const outOfScope = criteria.filter((id) => !scope.includes(id));
+   if (outOfScope.length > 0) {
       throw new AuditError(
          'criterion-out-of-scope',
-         `${criterion} is not in this audit's scope.`,
+         `${outOfScope.join(', ')} ${outOfScope.length === 1 ? 'is' : 'are'} not in this audit's scope.`,
       );
    }
+   const criterion = criteria.length === 0 ? undefined : criteria.join(', ');
    return transact(audit, () => {
       const limitation = {
          ...(criterion === undefined ? {} : { criterion }),

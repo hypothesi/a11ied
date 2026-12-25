@@ -13,7 +13,9 @@ import {
    METHOD_PARAGRAPHS,
    SEVERITY_LABELS,
    REPORT_STANDING_LABELS,
-   countUndecided,
+   GAPS_SECTION_INTRO,
+   GAPS_SECTION_TITLE,
+   listCriteriaCounts,
    describeCriteria,
    describeGapPlace,
    describePlacePages,
@@ -98,15 +100,15 @@ function renderContents(report: AuditReport): string[] {
 
 function renderSummaryTable(report: AuditReport): string[] {
    const { findings, criteria } = report.status;
-   const { notVerified, notFinished } = countUndecided(report);
+   const counts = listCriteriaCounts(report);
    return [
       '| Findings | Critical | Serious | Moderate | Minor |',
       '| --- | --- | --- | --- | --- |',
       `| ${String(findings.total)} | ${String(findings.critical)} | ${String(findings.serious)} | ${String(findings.moderate)} | ${String(findings.minor)} |`,
       '',
-      '| Criteria | Fail | Pass | Not applicable | Not verified | Not finished |',
-      '| --- | --- | --- | --- | --- | --- |',
-      `| ${String(criteria.total)} | ${String(criteria.fail)} | ${String(criteria.pass)} | ${String(criteria['not-applicable'])} | ${String(notVerified)} | ${String(notFinished)} |`,
+      `| Criteria | ${counts.map((each) => each.label).join(' | ')} |`,
+      `| --- | ${counts.map(() => '---').join(' | ')} |`,
+      `| ${String(criteria.total)} | ${counts.map((each) => String(each.count)).join(' | ')} |`,
    ];
 }
 
@@ -229,9 +231,9 @@ function renderGaps(report: AuditReport): string[] {
       return [];
    }
    return [
-      '## Not verified',
+      `## ${GAPS_SECTION_TITLE}`,
       '',
-      'These checks have no result. They are not passes.',
+      GAPS_SECTION_INTRO,
       '',
       ...groups.flatMap((group) => renderGapGroup(group)),
    ];

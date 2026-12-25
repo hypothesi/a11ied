@@ -1,5 +1,6 @@
 import {
    addLimitation,
+   GAPS_SECTION_TITLE,
    listLimitations,
    removeLimitation,
    addPage,
@@ -418,7 +419,8 @@ function registerUnitStateTools(server: McpServer): void {
          title: 'Record an audit limitation',
          description:
             'Record something the whole audit could not test, such as no screen reader or no physical device. ' +
-            'The report lists it under Not verified. For a gap on one page, submit the criterion as cannot-tell instead. ' +
+            `The report lists it under "${GAPS_SECTION_TITLE}". For a gap on one page, submit the criterion as cannot-tell instead. ` +
+            'criterion takes one criterion or several separated by commas. ' +
             'Pass remove (a 1-based position) instead of text to drop a limitation once that testing is done.',
          inputSchema: {
             ...auditRef,

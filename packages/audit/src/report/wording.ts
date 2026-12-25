@@ -86,11 +86,17 @@ export function describeScope(report: AuditReport): string {
    return `${plural(report.pages.length, `${kind} or state`, `${kind}s and states`)} of ${report.config.target}`;
 }
 
+/** The heading of the report section that `groupGaps` fills. */
+export const GAPS_SECTION_TITLE = 'Limits and undecided checks';
+
+export const GAPS_SECTION_INTRO =
+   'The limits of the testing, and the checks that have no result. A check with no result is not a pass.';
+
 export const METHOD_PARAGRAPHS: readonly string[] = [
    'Each page or screen was tested in passes that group related success criteria: names and structure as assistive technology receives them, keyboard operation, visual presentation, media and motion, forms, and pointer input. Checks that compare pages were run once across the whole set.',
    'An automated scan (axe-core and page measurements) ran first. A failure the scanner is certain of is reported directly. Scanner output is never used to pass a criterion: every pass, not-applicable, and remaining failure was decided by an auditing agent that operated the page and inspected the result.',
-   'Each page was judged in every state it can reach that the auditor found, such as open menus, dialogs, and forms showing errors; the scan lists the controls that open them so none is skipped by accident. The scope table names the states tested. A state left untested appears under "Not verified".',
-   'A criterion fails when at least one audited page or screen fails it. "Not verified" marks checks that could not be completed, with the reason. Results apply to the audited scope on the audit dates and do not cover pages, states, or content outside it.',
+   `Each page was judged in every state it can reach that the auditor found, such as open menus, dialogs, and forms showing errors; the scan lists the controls that open them so none is skipped by accident. The scope table names the states tested. A state left untested appears under "${GAPS_SECTION_TITLE}".`,
+   'A criterion fails when at least one audited page or screen fails it. "Not verified" marks a criterion the auditor tried and could not decide, with the reason. "Not evaluated" marks a criterion that no test pass in this audit covers. Results apply to the audited scope on the audit dates and do not cover pages, states, or content outside it.',
 ];
 
 export function describeSource(source: Finding['source']): string {
@@ -123,16 +129,41 @@ export function describeCriteria(finding: ReportFinding): string {
    return `${finding.criterion.id} ${finding.criterion.title}${also}`;
 }
 
-/** How many criteria the audit could not decide, kept apart from those with work left. */
-export function countUndecided(report: AuditReport): {
-   notVerified: number;
-   notFinished: number;
-} {
+export interface CriteriaCount {
+   standing: CriterionStanding;
+   label: string;
+   count: number;
+}
+
+const SUMMARY_LABELS: Readonly<Record<CriterionStanding, string>> = {
+   ...REPORT_STANDING_LABELS,
+   fail: 'Fail',
+   pass: 'Pass',
+};
+
+const SUMMARY_ORDER: readonly CriterionStanding[] = [
+   'fail',
+   'pass',
+   'not-applicable',
+   'cannot-tell',
+   'not-evaluated',
+   'pending',
+];
+
+/**
+ * The summary's criteria counts, under the same labels as the criteria table. "Not
+ * evaluated" is left out when it is zero, which it is unless no test pass covers a
+ * criterion.
+ */
+export function listCriteriaCounts(report: AuditReport): CriteriaCount[] {
    const { criteria } = report.status;
-   return {
-      notVerified: criteria['cannot-tell'] + criteria['not-evaluated'],
-      notFinished: criteria.pending,
-   };
+   return SUMMARY_ORDER.filter(
+      (standing) => standing !== 'not-evaluated' || criteria[standing] > 0,
+   ).map((standing) => ({
+      standing,
+      label: SUMMARY_LABELS[standing],
+      count: criteria[standing],
+   }));
 }
 
 export interface GapGroup {
@@ -200,7 +231,7 @@ export function listSections(report: AuditReport): ReportSection[] {
       { id: 'priorities', title: 'What to fix first' },
       ...(report.findings.length > 0 ? [{ id: 'findings', title: 'Findings' }] : []),
       { id: 'criteria', title: 'Results by success criterion' },
-      ...(report.gaps.length > 0 ? [{ id: 'gaps', title: 'Not verified' }] : []),
+      ...(report.gaps.length > 0 ? [{ id: 'gaps', title: GAPS_SECTION_TITLE }] : []),
       { id: 'scope', title: 'Scope and method' },
    ];
 }

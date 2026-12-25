@@ -164,7 +164,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Limitation',
       definition:
-         'Something a whole audit could not test, such as a screen reader that was not available. The report lists it under Not verified.',
+         'Something a whole audit could not test, such as a screen reader that was not available. The report lists it under Limits and undecided checks.',
    },
    {
       term: 'Live region',

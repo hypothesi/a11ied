@@ -219,13 +219,13 @@ a1 audit log --unit P3.forms</code></pre>
          <dt>A unit cannot be tested</dt>
          <dd>The worker blocks it with <code>a1 audit block &lt;unit&gt; --worker &lt;name&gt; --reason "..."</code>, and work on other units continues. Fix the cause, then <code>a1 audit reopen &lt;unit&gt; --reason "..."</code>.</dd>
          <dt>One criterion cannot be decided</dt>
-         <dd>The worker records it as <code>cannot-tell</code> with the reason. The report lists it under Not verified.</dd>
+         <dd>The worker records it as <code>cannot-tell</code> with the reason. The report marks the criterion Not verified and gives the reason under Limits and undecided checks.</dd>
          <dt>A rule forbids part of a test</dt>
          <dd>A rule against sending a form still lets workers test its validation. Only what lies past the forbidden step, such as the success message, is <code>cannot-tell</code>.</dd>
          <dt>A state could not be reached</dt>
          <dd>The scan lists the controls that open a menu, dialog, or tab, and every submission accounts for each. One a worker could not reach is recorded as not tested.</dd>
          <dt>A tool or device is missing</dt>
-         <dd>Record it for the whole audit with <code>a1 audit limitation "..." --criterion 4.1.2</code>. The report lists it under Not verified.</dd>
+         <dd>Record it for the whole audit with <code>a1 audit limitation "..." --criterion 1.3.1,4.1.2</code>. The report lists it under Limits and undecided checks.</dd>
          <dt>A unit keeps failing</dt>
          <dd>After three abandoned attempts it blocks itself. Read <code>a1 audit log --unit &lt;id&gt;</code>.</dd>
          <dt>A result looks wrong</dt>
@@ -283,9 +283,9 @@ a1 audit finding show F4</code></pre>
          <dt>Findings</dt>
          <dd>For each: the problem, why it fails each criterion, who it affects, the fix, where it occurs, and a screenshot of the element with an outline around it.</dd>
          <dt>Results by criterion</dt>
-         <dd>Fails, Passes, Not applicable, Not verified, or Not evaluated, for every criterion in scope.</dd>
-         <dt>Not verified</dt>
-         <dd>What could not be established, and why.</dd>
+         <dd>Fails, Passes, Not applicable, Not verified, or Not evaluated, for every criterion in scope. Not verified means the auditor tried and could not decide. Not evaluated means no test pass covers the criterion, such as a criterion that compares pages in an audit of one page.</dd>
+         <dt>Limits and undecided checks</dt>
+         <dd>The tools or access the audit did not have, and every check with no result, each with the reason.</dd>
          <dt>Scope and method</dt>
          <dd>The pages and states tested, what was excluded, and how the testing was done.</dd>
       </dl>
@@ -296,7 +296,7 @@ a1 audit finding show F4</code></pre>
       </p>
       <p>
          A report written before every unit is done is marked interim. A report never states
-         conformance while a criterion is failing, unfinished, or not verified.
+         conformance while a criterion is failing, unfinished, not verified, or not evaluated.
       </p>
    </section>
 

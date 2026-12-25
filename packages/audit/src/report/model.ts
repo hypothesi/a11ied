@@ -280,6 +280,30 @@ function listUntestedStateGaps(
    });
 }
 
+/**
+ * One name for each state that was tested. Each test pass words a state its own way, so
+ * states that cover the same scan triggers count as one state, under the name that comes
+ * first in the list.
+ */
+function listTestedStateNames(states: readonly PageState[]): string[] {
+   const seen = new Set<string>();
+   return states.flatMap((state) => {
+      const keys = [
+         `name:${state.name.toLowerCase()}`,
+         ...(state.covers.length > 0
+            ? [`covers:${state.covers.toSorted().join(',')}`]
+            : []),
+      ];
+      if (!state.tested || keys.some((key) => seen.has(key))) {
+         return [];
+      }
+      for (const key of keys) {
+         seen.add(key);
+      }
+      return [state.name];
+   });
+}
+
 function toReportPage(
    page: AuditPage,
    context: {
@@ -292,13 +316,9 @@ function toReportPage(
    const own = units.filter((unit) => unit.pageId === page.id);
    return {
       ...page,
-      statesTested: [
-         ...new Set(
-            states
-               .filter((state) => state.pageId === page.id && state.tested)
-               .map((state) => state.name),
-         ),
-      ],
+      statesTested: listTestedStateNames(
+         states.filter((state) => state.pageId === page.id),
+      ),
       unitsDone: own.filter((unit) => unit.status === 'done').length,
       unitsTotal: own.length,
       findingCount: findings.filter((finding) =>

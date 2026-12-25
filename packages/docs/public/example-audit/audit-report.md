@@ -30,7 +30,7 @@
     * [F8: "Members" heading skips from level 1 to level 3](#F8)
     * [F15: Required "Email address" field is not marked as required](#F15)
 * [Results by success criterion](#results-by-success-criterion)
-* [Not verified](#not-verified)
+* [Limits and undecided checks](#limits-and-undecided-checks)
 * [Scope and method](#scope-and-method)
 
 ## Summary
@@ -41,9 +41,9 @@ Northwind team settings (a11ied practice page) does not meet WCAG 2.2 Level AA. 
 | --- | --- | --- | --- | --- |
 | 14 | 1 | 6 | 4 | 3 |
 
-| Criteria | Fail | Pass | Not applicable | Not verified | Not finished |
-| --- | --- | --- | --- | --- | --- |
-| 55 | 11 | 20 | 20 | 4 | 0 |
+| Criteria | Fail | Pass | Not applicable | Not verified | Not evaluated | Not finished |
+| --- | --- | --- | --- | --- | --- | --- |
+| 55 | 11 | 20 | 20 | 0 | 4 | 0 |
 
 ## What to fix first
 
@@ -409,9 +409,9 @@ Minor | [3.3.2 Labels or Instructions](https://www.w3.org/WAI/WCAG22/Understandi
 | 4.1.2 Name, Role, Value | A | Fails | [F1](#F1), [F5](#F5), [F6](#F6) |
 | 4.1.3 Status Messages | AA | Fails | [F7](#F7) |
 
-## Not verified
+## Limits and undecided checks
 
-These checks have no result. They are not passes.
+The limits of the testing, and the checks that have no result. A check with no result is not a pass.
 
 ### Limits of the testing
 
@@ -433,12 +433,12 @@ No page or screen in the audit was tested for these criteria.
 
 | ID | Page or screen | Location | States tested | Findings |
 | --- | --- | --- | --- | --- |
-| P1 | https://hypothesi.github.io/a11ied/demo/team/ | https://hypothesi.github.io/a11ied/demo/team/ | Status filter chips chosen in turn, Invite member dialog open, Row icon buttons activated, Invite dialog after empty and invalid submits, After an invitation is sent, Member filter with text typed, Status filter chips, Row icon buttons, After an invitation is sent from the keyboard, Invite dialog after an empty submit, Status filter chips clicked in turn, Row icon buttons clicked, Page at 320 px wide, Status filter chips activated in turn, Invite dialog after an empty or invalid submit, Status filter chips selected in turn, Row icon buttons hovered and focused, Page at 320 px wide and at 400 percent zoom | 14 |
+| P1 | https://hypothesi.github.io/a11ied/demo/team/ | https://hypothesi.github.io/a11ied/demo/team/ | Status filter chips chosen in turn, Invite member dialog open, Row icon buttons activated, Invite dialog after empty and invalid submits, After an invitation is sent, Member filter with text typed, After an invitation is sent from the keyboard, Invite dialog after an empty submit, Page at 320 px wide, Invite dialog after an empty or invalid submit, Page at 320 px wide and at 400 percent zoom | 14 |
 
 Each page or screen was tested in passes that group related success criteria: names and structure as assistive technology receives them, keyboard operation, visual presentation, media and motion, forms, and pointer input. Checks that compare pages were run once across the whole set.
 
 An automated scan (axe-core and page measurements) ran first. A failure the scanner is certain of is reported directly. Scanner output is never used to pass a criterion: every pass, not-applicable, and remaining failure was decided by an auditing agent that operated the page and inspected the result.
 
-Each page was judged in every state it can reach that the auditor found, such as open menus, dialogs, and forms showing errors; the scan lists the controls that open them so none is skipped by accident. The scope table names the states tested. A state left untested appears under "Not verified".
+Each page was judged in every state it can reach that the auditor found, such as open menus, dialogs, and forms showing errors; the scan lists the controls that open them so none is skipped by accident. The scope table names the states tested. A state left untested appears under "Limits and undecided checks".
 
-A criterion fails when at least one audited page or screen fails it. "Not verified" marks checks that could not be completed, with the reason. Results apply to the audited scope on the audit dates and do not cover pages, states, or content outside it.
+A criterion fails when at least one audited page or screen fails it. "Not verified" marks a criterion the auditor tried and could not decide, with the reason. "Not evaluated" marks a criterion that no test pass in this audit covers. Results apply to the audited scope on the audit dates and do not cover pages, states, or content outside it.

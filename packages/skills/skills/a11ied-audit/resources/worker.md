@@ -50,8 +50,10 @@ The packet lists what the scan found under "States to cover", each with an id su
 a selector. Every id must appear in the `covers` of some entry in `states`, or the submission is
 rejected. The list comes from markup (buttons, `aria-expanded`, `aria-haspopup`, tabs, `summary`,
 frames, web components, and forms), so it misses things like hover content and controls built
-from plain `div`s. Add any state you find with empty `covers`. A state you cannot reach goes in
-with `tested: false` and the reason, and it appears under "Not verified" in the report.
+from plain `div`s. Add any state you find with empty `covers`. When the packet lists states
+that other test passes recorded on this page, give a state you also test the same name, so the
+report lists it once. A state you cannot reach goes in with `tested: false` and the reason, and
+it appears under "Limits and undecided checks" in the report.
 
 Before any `a1 sr` command, run the `export A11IED_STATE_DIR=...` line from the packet. It gives
 you a private session; without it you will collide with other workers. Stop your session with

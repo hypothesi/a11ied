@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import {
    addLimitation,
+   GAPS_SECTION_TITLE,
    AuditError,
    listLimitations,
    removeLimitation,
@@ -321,7 +322,7 @@ function runLimitation(
       throw new AuditError('invalid-limitation', 'Describe what could not be tested.');
    }
    const added = addLimitation(audit, { text, criterion: options.criterion });
-   return `Recorded limitation${added.criterion === undefined ? '' : ` on ${added.criterion}`}. It appears under Not verified in the report.`;
+   return `Recorded limitation${added.criterion === undefined ? '' : ` on ${added.criterion}`}. It appears under "${GAPS_SECTION_TITLE}" in the report.`;
 }
 
 function registerLimitation(parent: Command): void {
@@ -331,11 +332,14 @@ function registerLimitation(parent: Command): void {
          .summary('Record, list, or remove something the whole audit could not test.')
          .description(
             'Use this for a gap that applies to every page or screen, such as no screen ' +
-               'reader or no physical device being available. The report lists it under Not ' +
-               'verified. For a gap on one page, record the criterion as cannot-tell instead. ' +
+               `reader or no physical device being available. The report lists it under "${GAPS_SECTION_TITLE}". ` +
+               'For a gap on one page, record the criterion as cannot-tell instead. ' +
                'Remove a limitation once the testing it describes has been done.',
          )
-         .option('--criterion <id>', 'The criterion the gap weakens, such as 4.1.2.')
+         .option(
+            '--criterion <ids>',
+            'The criteria the gap weakens, separated by commas, such as 1.3.1,4.1.2.',
+         )
          .option('--list', 'List the recorded limitations with their numbers.')
          .option('--remove <number>', 'Remove the limitation with this number.'),
    ).action(async (text: string | undefined, options: LimitationOptions) => {

@@ -16,7 +16,9 @@ import {
    SEVERITY_LABELS,
    SEVERITY_MEANINGS,
    REPORT_STANDING_LABELS,
-   countUndecided,
+   GAPS_SECTION_INTRO,
+   GAPS_SECTION_TITLE,
+   listCriteriaCounts,
    describeCriteria,
    describeGapPlace,
    describeOtherPages,
@@ -134,8 +136,7 @@ function tile(count: number, label: string, kind: string): string {
 }
 
 function renderSummary(report: AuditReport): string {
-   const { findings, criteria } = report.status;
-   const { notVerified, notFinished } = countUndecided(report);
+   const { findings } = report.status;
    return [
       '<section aria-labelledby="summary"><h2 id="summary">Summary</h2>',
       `<p class="report-verdict report-verdict--${report.verdict}">${escapeHtml(describeVerdict(report))}</p>`,
@@ -144,11 +145,9 @@ function renderSummary(report: AuditReport): string {
          tile(findings[severity], SEVERITY_LABELS[severity], severity),
       ),
       '</ul><h3>Success criteria</h3><ul class="report-tiles">',
-      tile(criteria.fail, 'Fail', 'fail'),
-      tile(criteria.pass, 'Pass', 'pass'),
-      tile(criteria['not-applicable'], 'Not applicable', 'not-applicable'),
-      tile(notVerified, 'Not verified', 'cannot-tell'),
-      tile(notFinished, 'Not finished', 'pending'),
+      ...listCriteriaCounts(report).map(({ count, label, standing }) =>
+         tile(count, label, standing),
+      ),
       '</ul></section>',
    ].join('');
 }
@@ -304,7 +303,7 @@ function renderGaps(report: AuditReport): string {
          .join('');
       return `<h3>${escapeHtml(group.title)}</h3><p>${escapeHtml(group.intro)}</p><ul>${items}</ul>`;
    });
-   return `<section aria-labelledby="gaps"><h2 id="gaps">Not verified</h2><p>These checks have no result. They are not passes.</p>${blocks.join('')}</section>`;
+   return `<section aria-labelledby="gaps"><h2 id="gaps">${GAPS_SECTION_TITLE}</h2><p>${escapeHtml(GAPS_SECTION_INTRO)}</p>${blocks.join('')}</section>`;
 }
 
 /**

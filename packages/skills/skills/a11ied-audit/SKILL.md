@@ -173,7 +173,8 @@ activity.
   fix: `a1 audit reopen <unit> --reason "<what changed>"`.
 - When a tool or device the audit needs is unavailable for every page, such as a screen reader
   or a physical phone, record it once: `a1 audit limitation "<what was not possible>"
-  --criterion <id>`. The report lists it under Not verified.
+  --criterion <ids>`, with the criteria it weakens separated by commas. The report lists it
+  under "Limits and undecided checks".
 - A unit blocked as "abandoned 3 times" defeated three workers. Read `a1 audit log --unit <id>`
   before reopening it, and consider splitting the page.
 - Do not stop while units are queued or in progress. A finished tool call, a draft report, or a
@@ -223,12 +224,13 @@ before the interruption may have stopped: offer it again if the user was using i
 
 - A criterion passes only when a worker tested it on that page. Never copy a pass from one
   page to another because they look alike.
-- Never report conformance while any criterion is failing, unfinished, or not verified. The
+- Never report conformance while any criterion is failing, unfinished, not verified, or not
+  evaluated. The
   report states this for you; do not soften it.
 - Stay inside the audit rules. A rule forbids an effect, such as sending a message, not the
   steps before it: client-side validation, confirmation steps, and cancel paths are still
   tested. Record `cannot-tell` only for what lies past the forbidden effect.
 - A page includes every state it can reach. Workers account for each state the scan lists
-  and add the ones it misses; an untested state shows in the report as not verified.
+  and add the ones it misses; an untested state shows in the report under "Limits and undecided checks".
 - Label simulated screen reader output as simulated. It does not establish VoiceOver or NVDA
   behavior.

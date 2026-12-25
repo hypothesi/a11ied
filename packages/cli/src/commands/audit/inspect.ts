@@ -12,6 +12,7 @@ import {
    renderDashboardHtml,
    REPORT_FORMATS,
    severitySchema,
+   GAPS_SECTION_TITLE,
    startDashboardServer,
    updateFinding,
    writeAuditReport,
@@ -408,7 +409,7 @@ function registerReport(parent: Command): void {
          },
          text: (result) =>
             [
-               `${result.final ? 'Final' : 'Interim'} report: ${plural(result.findings, 'finding', 'findings')}, ${plural(result.gaps, 'item', 'items')} not verified or not finished.`,
+               `${result.final ? 'Final' : 'Interim'} report: ${plural(result.findings, 'finding', 'findings')}, ${plural(result.gaps, 'item', 'items')} under "${GAPS_SECTION_TITLE}".`,
                ...result.files.map((file) => `  ${file}`),
             ].join('\n'),
       });

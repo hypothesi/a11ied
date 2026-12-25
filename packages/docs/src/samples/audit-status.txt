@@ -5,6 +5,7 @@ Phase:     In progress
 Units:     [..............................] 0%  0/6 done, 0 in progress, 6 queued, 0 blocked
 Criteria:  3 fail, 0 pass, 0 not applicable, 0 not verified, 48 in progress, 4 not evaluated
 Findings:  4 (2 critical, 2 serious, 0 moderate, 0 minor)
+Not evaluated: no test pass covers these criteria. A criterion that compares pages needs two pages in the audit.
 
 Test passes
   Pass       Done  Working  Queued  Blocked

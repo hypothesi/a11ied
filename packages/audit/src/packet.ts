@@ -5,7 +5,7 @@ import { getPassProcedure, getTestPass } from './passes.js';
 import type { AuditConfig, AuditPage, StateInventory, Unit } from './schema.js';
 import { getCriterionInfo, type CriterionInfo } from './scope.js';
 import { listSignals } from './signals.js';
-import { getStateInventory } from './states.js';
+import { getStateInventory, listPageStates } from './states.js';
 import { listPriorResults, type PriorResult } from './reopen.js';
 import { plural } from './report/wording.js';
 import { getPage, listActivePages, SITE_PAGE_ID } from './pages.js';
@@ -47,6 +47,11 @@ export interface WorkPacket {
    knownFindings: KnownFinding[];
    /** Controls the scan found that change what the page shows; each must be accounted for. */
    stateInventory: StateInventory | undefined;
+   /**
+    * Names other units gave to states of this page that no scan trigger covers. A worker
+    * who tests the same state reuses the name, so the report lists the state once.
+    */
+   recordedStates: string[];
    /** What this unit recorded before it was last reopened, so a re-test starts from it. */
    priorResults: PriorResult[];
    /** Every page in the audit, for site-wide units only. */
@@ -54,6 +59,16 @@ export interface WorkPacket {
    evidenceDir: string;
    /** A private screen reader session directory, so parallel workers do not collide. */
    stateDir: string;
+}
+
+function listRecordedStates(audit: Audit, unit: Unit): string[] {
+   if (unit.pageId === SITE_PAGE_ID) {
+      return [];
+   }
+   const names = listPageStates(audit, unit.pageId)
+      .filter((state) => state.unitId !== unit.id && state.covers.length === 0)
+      .map((state) => state.name);
+   return [...new Set(names)];
 }
 
 function listKnownFindings(audit: Audit, unit: Unit): KnownFinding[] {
@@ -144,6 +159,7 @@ export function buildWorkPacket(audit: Audit, unit: Unit): WorkPacket {
       priorResults: listPriorResults(audit, unit.id),
       stateInventory:
          unit.pageId === SITE_PAGE_ID ? undefined : getStateInventory(audit, unit.pageId),
+      recordedStates: listRecordedStates(audit, unit),
       pages:
          unit.pageId === SITE_PAGE_ID
             ? listActivePages(audit).map((page) => ({
@@ -245,6 +261,12 @@ function renderStates(packet: WorkPacket): string[] {
                       `- and ${String(omitted)} more like these; cover them in a state that names them as a group.`,
                    ]
                  : []),
+           ]),
+      ...(packet.recordedStates.length === 0
+         ? []
+         : [
+              'Other test passes recorded these states on this page. When you test one of them, give it the same name:',
+              ...packet.recordedStates.map((name) => `- ${name}`),
            ]),
    ];
 }

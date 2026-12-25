@@ -93,6 +93,10 @@ export function renderEvents(events: readonly AuditEvent[]): string[] {
    );
 }
 
+/** Explains why a finished audit can still have criteria with no result. */
+const NOT_EVALUATED_NOTE =
+   'Not evaluated: no test pass covers these criteria. A criterion that compares pages needs two pages in the audit.';
+
 /** Renders the progress summary an operator or lead agent checks. */
 export function renderStatus(status: AuditStatus): string {
    const { config, units, findings, criteria } = status;
@@ -118,6 +122,7 @@ export function renderStatus(status: AuditStatus): string {
             `${String(findings.total)} (${String(findings.critical)} critical, ${String(findings.serious)} serious, ${String(findings.moderate)} moderate, ${String(findings.minor)} minor)`,
          ],
       ]),
+      ...(criteria['not-evaluated'] > 0 ? [NOT_EVALUATED_NOTE] : []),
       ...section(
          'Test passes',
          table(
