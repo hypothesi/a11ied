@@ -96,8 +96,14 @@ async function executeExpectAction(
    pattern: string,
    options: ExpectOptions,
 ): Promise<CommandExecution> {
-   const core = await import('#core');
+   const [{ createNoSessionError }, core] = await Promise.all([
+      import('../lib/execute.js'),
+      import('#core'),
+   ]);
    const matcher = core.parseTextMatcher(pattern);
+   if (!(await core.getActiveDriverSession())) {
+      throw createNoSessionError();
+   }
    const result = await core.runDriverSessionAction(
       { action: 'transcript' },
       { timeoutMs: parseTimeoutMs(options.timeout) },

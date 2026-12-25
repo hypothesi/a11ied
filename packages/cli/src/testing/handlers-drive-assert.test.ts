@@ -6,6 +6,7 @@ import {
    parseJsonOutput,
    EXIT_ASSERTION,
    EXIT_SUCCESS,
+   EXIT_USAGE,
    TEST_TIMEOUT_LONG,
    useTestServer,
    type CliResult,
@@ -195,6 +196,20 @@ describe('cli sr expect and wait', () => {
    it(
       'catches a phrase that another process produces while it polls',
       withSession(assertWaitCatchesAPhraseFromAnotherProcess),
+      TEST_TIMEOUT_LONG,
+   );
+});
+
+describe('cli sr expect with no active session', () => {
+   it(
+      'exits 2 with the same error as the other sr commands',
+      () =>
+         withStateDir(tempRoots, async () => {
+            const run = await runCli(['sr', 'expect', 'Save']);
+
+            expect(run.status).toBe(EXIT_USAGE);
+            expect(run.stderr).toContain('missing-session');
+         }),
       TEST_TIMEOUT_LONG,
    );
 });
