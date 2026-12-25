@@ -180,15 +180,29 @@ export async function collectStateInventory(page: Page): Promise<StateInventory>
       fieldSelector: FIELD_SELECTOR,
       interactiveSelector: INTERACTIVE_SELECTOR,
    });
-   const triggers = raw.map((entry, index): StateTrigger => ({
-      id: `S${String(index + 1)}`,
-      kind: entry.kind,
-      label:
+   const selectors = raw.map((entry) => toSelector(entry));
+   const triggers = raw.map((entry, index): StateTrigger => {
+      const selector = selectors[index] ?? toSelector(entry);
+      const label =
          entry.kind === 'form'
             ? describeForm(entry)
-            : entry.label || describeUnnamed(entry),
-      selector: toSelector(entry),
-   }));
+            : entry.label || describeUnnamed(entry);
+      const total = selectors.filter((other) => other === selector).length;
+      const id = `S${String(index + 1)}`;
+      if (total === 1) {
+         return { id, kind: entry.kind, label, selector };
+      }
+      // Several elements share this selector, so each one is found by its position instead.
+      const position = selectors
+         .slice(0, index)
+         .filter((other) => other === selector).length;
+      return {
+         id,
+         kind: entry.kind,
+         label: `${label} (${String(position + 1)} of ${String(total)})`,
+         selector: `${entry.tag} >> nth=${String(entry.nth)}`,
+      };
+   });
    return {
       triggers: triggers.slice(0, TRIGGER_LIMIT),
       omitted: Math.max(0, triggers.length - TRIGGER_LIMIT),

@@ -59,6 +59,15 @@ async function photographFindings(
    input: { pageId: string; findings: readonly AxeFinding[] },
 ): Promise<Map<string, string>> {
    const files = new Map<string, string>();
+   /*
+    * The keyboard walk leaves focus on its last stop, and that focus ring would be drawn
+    * in every picture that includes the stop.
+    */
+   await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) {
+         document.activeElement.blur();
+      }
+   });
    await runInOrder(input.findings, async (finding) => {
       const name = `${finding.criterion}-${finding.key}`.replaceAll(
          UNSAFE_FILE_CHARACTERS,

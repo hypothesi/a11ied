@@ -94,7 +94,8 @@ function mediaSignal(facts: PageFacts): unknown {
 function formsSignal(facts: PageFacts): unknown {
    return {
       formCount: facts.forms,
-      controls: facts.controls.slice(0, HEADING_LIMIT),
+      controlsShownOnLoad: facts.controls.slice(0, HEADING_LIMIT),
+      controlsNotShownOnLoad: facts.hiddenControls,
    };
 }
 

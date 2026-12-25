@@ -58,6 +58,46 @@ describe('state inventory', () => {
       ]);
    });
 
+   it('gives controls with no name and the same class one selector each', async () => {
+      // The first button is hidden, so the page's second to fourth buttons are listed.
+      const html = [
+         '<button class="icon" hidden></button>',
+         '<button class="icon"></button>',
+         '<button class="icon"></button>',
+         '<button class="icon"></button>',
+      ].join('');
+      const found: number[] = [];
+      let inventory: StateInventory = { triggers: [], omitted: 0 };
+
+      await withLoadedPage(
+         { kind: 'goto', url: `${server.getBaseUrl()}/link-navigation.html` },
+         async (page) => {
+            await page.setContent(html);
+            inventory = await collectStateInventory(page);
+            found.push(
+               ...(await Promise.all(
+                  inventory.triggers.map((trigger) =>
+                     page
+                        .locator(trigger.selector)
+                        .evaluate((element) =>
+                           [...document.querySelectorAll<Element>('button')].indexOf(
+                              element,
+                           ),
+                        ),
+                  ),
+               )),
+            );
+         },
+      );
+
+      expect(inventory.triggers.map((trigger) => trigger.label)).toEqual([
+         'button.icon (1 of 3)',
+         'button.icon (2 of 3)',
+         'button.icon (3 of 3)',
+      ]);
+      expect(found).toEqual(inventory.triggers.map((_trigger, index) => index + 1));
+   });
+
    it('gives selectors that find each control again', async () => {
       const inventory = await inventoryOf(PAGE);
       const counts: number[] = [];

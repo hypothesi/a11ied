@@ -50,7 +50,10 @@ export interface BaseFacts {
    svgImgs: { hidden: boolean; label: string | null; inInteractive: boolean }[];
    links: { name: string; href: string | null; text: string }[];
    unnamedButtons: string[];
+   /** The fields shown when the page loads. */
    controls: Control[];
+   /** Fields that are in the document but not shown, such as those of a closed dialog. */
+   hiddenControls: number;
    forms: number;
    media: {
       video: number;
