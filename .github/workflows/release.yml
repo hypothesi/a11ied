@@ -17,6 +17,7 @@ jobs:
    version:
       runs-on: ubuntu-latest
       permissions:
+         actions: write
          contents: write
          pull-requests: write
       outputs:
@@ -45,6 +46,16 @@ jobs:
               version-script: npm run version-packages
               pr-title: 'chore: version packages'
               commit-message: 'chore: version packages'
+
+         # GitHub starts no pull_request run for a pull request that the workflow token
+         # opened, so the version pull request would merge untested. A manual run is the
+         # one event this token can start. Its checks are attached to the newest commit on
+         # the branch, which is the commit the pull request shows.
+         - name: Run CI on the version pull request
+           if: steps.changesets.outputs.pr-number != ''
+           env:
+              GH_TOKEN: ${{ github.token }}
+           run: gh workflow run ci.yml --ref "changeset-release/${GITHUB_REF_NAME}"
 
          - name: Find a version not yet on npm or GitHub
            id: plan

@@ -41,7 +41,9 @@ The `release` workflow (`.github/workflows/release.yml`) runs on every push to `
 
 1. While changesets are waiting, it keeps a "chore: version packages" pull request open
    with the new version and changelogs. That pull request is opened with the workflow's
-   own token, so GitHub does not run CI on it; check it before merging.
+   own token, and GitHub starts no `pull_request` run for it. The workflow starts the
+   `ci` workflow on the pull request's branch itself, as a manual run, each time it opens
+   or updates the pull request. Wait for that run before merging.
 2. Merging that pull request leaves a version that npm does not have yet. The workflow's
    `publish` job then runs data validation, standards, tests, and `npm run pack:check`,
    publishes every package with provenance in dependency order, and creates one GitHub

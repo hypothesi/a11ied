@@ -5,6 +5,9 @@ on:
    push:
       branches:
          - master
+   # The release workflow starts a run on the version pull request's branch this way,
+   # because GitHub starts no pull_request run for a pull request the workflow token opened.
+   workflow_dispatch:
 
 permissions:
    contents: read
