@@ -58,9 +58,8 @@ const toc = [
       <p>Check that adb lists exactly one device:</p>
       <pre><code>adb devices</code></pre>
       <p>
-         Do this every time before a walk. When no device is listed, <code>a1 talkback
-         walk</code> waits and prints nothing. It does not time out and does not report an
-         error. Press Ctrl+C to stop it.
+         When no device is listed, <code>a1 talkback walk</code> exits 3 and tells you to
+         check <code>adb devices</code>.
       </p>
       <p>
          When more than one device is listed, add <code>--serial &lt;id&gt;</code> to every
@@ -75,13 +74,15 @@ const toc = [
 
    <section>
       <h2 id="record">Record what TalkBack says</h2>
-      <p>These commands change two things on the device:</p>
-      <dl class="defs defs--wide">
-         <dt>Other accessibility services</dt>
-         <dd><code>on</code> sets TalkBack as the only enabled accessibility service. <code>off</code> clears the list. Either one turns off any other accessibility service that was on, such as Switch Access. Turn those on again in the device's settings.</dd>
-         <dt>The device log</dt>
-         <dd><code>walk</code> clears the device log before each press. Save any log you need before you run it.</dd>
-      </dl>
+      <p>
+         <code>walk</code> clears the device log before each press. Save any log you need
+         before you run it.
+      </p>
+      <p>
+         <code>on</code> adds TalkBack to the accessibility services that are enabled on the
+         device, and <code>off</code> removes it. A service that was already on, such as
+         Switch Access, stays on.
+      </p>
       <p>Open the screen you want to test on the device. Then run:</p>
       <pre><code>a1 talkback on
 a1 talkback walk --count 20
@@ -158,7 +159,7 @@ a1 talkback off</code></pre>
       </dl>
       <p>
          A walk returns the same <code>steps</code> list as <code>--json</code>. The tool has
-         the same limits as the CLI, including the wait when no device is attached. See the
+         the same limits as the CLI. See the
          <a href="/reference/mcp#other">MCP reference</a>.
       </p>
    </section>

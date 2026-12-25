@@ -12,6 +12,14 @@ const TALKBACK_PACKAGE = 'com.google.android.marvin.talkback';
 const LOGCAT_BUFFER_BYTES = 67_108_864;
 const SETTLE_MS = 2000;
 const ENABLE_SETTLE_MS = 4000;
+/**
+ * No adb command a1 sends takes this long on a device that answers. Without a limit, `adb
+ * logcat` waits for a device to be attached and never returns.
+ */
+const ADB_TIMEOUT_MS = 20_000;
+const SERVICE_SEPARATOR = ':';
+/** What `settings get` prints for a setting that was never written. */
+const UNSET_SETTING = 'null';
 const SPOKEN_TEXT = /action=SPEAK\s+text="(?<text>[^"]*)"/u;
 const VERBOSE_TALKBACK_LINE = /\sV talkback:/u;
 
@@ -64,6 +72,7 @@ async function adb(options: AdbOptions, args: readonly string[]): Promise<string
    try {
       const { stdout } = await execFileAsync('adb', [...serial, ...args], {
          maxBuffer: LOGCAT_BUFFER_BYTES,
+         timeout: ADB_TIMEOUT_MS,
       });
       return stdout;
    } catch (error) {
@@ -97,14 +106,34 @@ async function assertTalkBackInstalled(options: AdbOptions): Promise<void> {
    }
 }
 
+/**
+ * Adds TalkBack to, or removes it from, the device's list of enabled accessibility
+ * services, and keeps every other service in the list.
+ */
+export function listEnabledServices(current: string, enabled: boolean): string[] {
+   const setting = current.trim();
+   const others = (setting === UNSET_SETTING ? '' : setting)
+      .split(SERVICE_SEPARATOR)
+      .filter((service) => service !== '' && !service.startsWith(`${TALKBACK_PACKAGE}/`));
+   return enabled ? [...others, TALKBACK_SERVICE] : others;
+}
+
 async function setTalkBack(options: AdbOptions, enabled: boolean): Promise<void> {
+   const current = await adb(options, [
+      'shell',
+      'settings',
+      'get',
+      'secure',
+      'enabled_accessibility_services',
+   ]);
+   const services = listEnabledServices(current, enabled);
    await adb(options, [
       'shell',
       'settings',
       'put',
       'secure',
       'enabled_accessibility_services',
-      enabled ? TALKBACK_SERVICE : '""',
+      services.length > 0 ? services.join(SERVICE_SEPARATOR) : '""',
    ]);
    await adb(options, [
       'shell',
@@ -112,7 +141,7 @@ async function setTalkBack(options: AdbOptions, enabled: boolean): Promise<void>
       'put',
       'secure',
       'accessibility_enabled',
-      enabled ? '1' : '0',
+      services.length > 0 ? '1' : '0',
    ]);
 }
 
@@ -160,6 +189,8 @@ async function walkFrom(
 export async function walkWithTalkBack(
    input: AdbOptions & { keys: readonly TalkBackKey[] },
 ): Promise<TalkBackStep[]> {
+   // Fails at once when no device is attached. `adb logcat` would wait for one instead.
+   await adb(input, ['get-state']);
    const walked = await walkFrom(input, input.keys, { steps: [], sawVerboseLog: false });
    if (!walked.sawVerboseLog) {
       throw new CliEnvironmentError(

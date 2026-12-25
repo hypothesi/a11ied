@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isTalkBackKey, parseTalkBackSpeech } from './talkback.js';
+import { isTalkBackKey, listEnabledServices, parseTalkBackSpeech } from './talkback.js';
 
 const LOG = [
    '11-17 10:30:18.900  3353  3353 D talkback: ProcessorEventQueue: Processing event: TYPE_VIEW_CLICKED',
@@ -28,5 +28,29 @@ describe('TalkBack speech log', () => {
    it('accepts only the keys a walk can press', () => {
       expect(isTalkBackKey('next')).toBe(true);
       expect(isTalkBackKey('constructor')).toBe(false);
+   });
+});
+
+describe('enabled accessibility services', () => {
+   const SWITCH_ACCESS =
+         'com.google.android.accessibility.switchaccess/com.android.switchaccess.SwitchAccessService',
+      TALKBACK =
+         'com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService';
+
+   it('turns TalkBack on and keeps a service that was already on', () => {
+      expect(listEnabledServices(`${SWITCH_ACCESS}\n`, true)).toEqual([
+         SWITCH_ACCESS,
+         TALKBACK,
+      ]);
+   });
+
+   it('turns TalkBack off and keeps the other service', () => {
+      expect(listEnabledServices(`${TALKBACK}:${SWITCH_ACCESS}\n`, false)).toEqual([
+         SWITCH_ACCESS,
+      ]);
+   });
+
+   it('reads a setting that was never written as an empty list', () => {
+      expect(listEnabledServices('null\n', false)).toEqual([]);
    });
 });
