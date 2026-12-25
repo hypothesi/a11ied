@@ -13,6 +13,7 @@ import { cleanupTempRoots, withStateDir } from '../../../cli/src/testing/fixture
 
 import {
    type CliEnvironmentError,
+   type CliUsageError,
    cleanupStaleDriverSessions,
    getActiveDriverSession,
    getActiveSessionFile,
@@ -175,8 +176,8 @@ describe('driver runtime sessions', () => {
             expect(await getActiveDriverSession()).toBeUndefined();
 
             await expect(getDriverSessionStatus()).rejects.toMatchObject({
-               code: 'session-not-found',
-            } satisfies Partial<CliEnvironmentError>);
+               code: 'missing-session',
+            } satisfies Partial<CliUsageError>);
          }),
       TIMEOUT_MS,
    );
@@ -191,8 +192,8 @@ describe('driver runtime sessions', () => {
       withStateDir(tempRoots, async () => {
          expect(await getActiveDriverSession()).toBeUndefined();
          await expect(getDriverSessionStatus()).rejects.toMatchObject({
-            code: 'session-not-found',
-         } satisfies Partial<CliEnvironmentError>);
+            code: 'missing-session',
+         } satisfies Partial<CliUsageError>);
       }));
 });
 
