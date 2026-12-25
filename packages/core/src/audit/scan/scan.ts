@@ -15,7 +15,7 @@ import {
    mapWithConcurrency,
    openProbePage,
 } from '@a11ied/observe';
-import type { Browser, Page } from 'playwright';
+import type { Browser, Page, Response } from 'playwright';
 import { runAxe } from '../../axe/runtime.js';
 import { gotoSettled } from '../../browser/load.js';
 import { launchAutomationBrowser } from '../../browser/runtime.js';
@@ -74,6 +74,21 @@ async function photographFindings(
    return files;
 }
 
+const HTTP_ERROR_MIN = 400;
+
+/**
+ * An error response still renders a document, and scanning that would record the error
+ * page's failures under the audited page's name.
+ */
+function assertAnswered(response: Response | undefined, locator: string): void {
+   const status = response?.status();
+   if (status !== undefined && status >= HTTP_ERROR_MIN) {
+      throw new Error(
+         `${locator} answered HTTP ${String(status)}, so the page was not scanned. Check the address, or pass --storage-state for a page behind a sign-in.`,
+      );
+   }
+}
+
 function isScannable(page: AuditPage): boolean {
    return /^https?:\/\//u.test(page.locator);
 }
@@ -89,7 +104,10 @@ async function scanPage(
       storageStatePath: input.storageStatePath,
    });
    try {
-      await gotoSettled(page, target.locator, { timeoutMs });
+      assertAnswered(
+         await gotoSettled(page, target.locator, { timeoutMs }),
+         target.locator,
+      );
       const axe = await runAxe(
          { kind: 'goto', url: target.locator },
          { wcagVersion: config.wcagVersion, level: config.level, page },
