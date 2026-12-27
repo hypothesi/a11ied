@@ -23,7 +23,7 @@ const toc = [
 
 <DocShell
    title="Set up an AI agent"
-   summary="<p>An AI coding agent needs two things to test with a11ied: instructions for how to test, and a way to run a11ied. This page sets up both for Claude Code, Codex, Cursor, or any other coding agent, then shows what to ask for.</p>"
+   summary="<p>An AI coding agent needs two things to test with a11ied: instructions, and a way to run a11ied. This page sets up both for any coding agent, then shows what to ask for.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -31,7 +31,7 @@ const toc = [
       <h2 id="what">What an agent needs</h2>
       <dl class="defs">
          <dt>The skills</dt>
-         <dd>Instructions the agent loads when a task calls for them. They teach it how to test with a11ied: what to run first, which screen reader to use, and how to report what it found.</dd>
+         <dd>Instructions the agent loads when a task needs them: what to run first, which screen reader to use, and how to report what it found.</dd>
          <dt>A way to run a11ied</dt>
          <dd>The <code>a1</code> command in a terminal, or the MCP server, which gives the agent the same commands as tools. Install either one. The skills work with both.</dd>
       </dl>
@@ -60,20 +60,12 @@ const toc = [
    <section>
       <h2 id="setup">Set up everything at once</h2>
       <pre><code>npx a11ied setup</code></pre>
-      <ol>
-         <li>Setup offers to install <code>a1</code> globally.</li>
-         <li>
-            It finds the coding agents on your machine. Select the skills, the MCP server,
-            or both, and the agents that get them. They are installed for every project.
-         </li>
-         <li>
-            It offers to set up VoiceOver on macOS or NVDA on Windows, which changes system
-            settings. The simulated screen reader needs no setup.
-         </li>
-      </ol>
       <p>
-         Restart the agent so it loads the skills and the MCP server. The sections below do
-         the agent steps one at a time.
+         Setup asks before each step: it installs <code>a1</code> globally, adds the skills
+         and the MCP server to the coding agents you select, and sets up VoiceOver or NVDA,
+         which changes system settings. See
+         <a href="/reference/cli#setup"><code>a1 setup</code></a> for each step. Restart the
+         agent so it loads the skills and the MCP server.
       </p>
    </section>
 
@@ -104,8 +96,8 @@ copilot plugin install a11ied@a11ied</code></pre>
       <p>
          <a href="https://aix.a1st.dev/">aix</a> finds the coding agents on your machine and
          asks which one gets the skills. <code>--user</code> installs them for every project.
-         Add <code>--target claude-code</code>, <code>--target codex</code>, or another agent
-         name to skip the question. Restart the agent so it loads them.
+         Add <code>--target claude-code</code> or another agent name to skip the question.
+         Restart the agent so it loads them.
       </p>
       <p>This installs two skills.</p>
       <dl class="defs">
@@ -114,7 +106,7 @@ copilot plugin install a11ied@a11ied</code></pre>
          <dt><code>a11ied-audit</code></dt>
          <dd>For a full WCAG audit with parallel workers and a report. See <a href="/guides/audit">audit a site with AI agents</a>.</dd>
       </dl>
-      <p>To update the skills, run the install command again. It replaces them with the current ones.</p>
+      <p>To update the skills, run the install command again.</p>
    </section>
 
    <section>
@@ -122,14 +114,14 @@ copilot plugin install a11ied@a11ied</code></pre>
       <h3>The CLI</h3>
       <pre><code>npx a11ied setup</code></pre>
       <p>
-         Say yes to the global install. The agent runs <code>a1</code> commands in its
-         terminal, the same ones you would type.
+         Say yes to the global install. The agent then runs <code>a1</code> commands in its
+         terminal.
       </p>
       <h3>The MCP server</h3>
       <p>
-         <abbr title="Model Context Protocol">MCP</abbr> is the standard that lets an agent
-         call outside tools. Add a11ied to the MCP configuration your agent reads, then
-         restart the agent. The server runs on your machine and opens no network port.
+         Add a11ied to the <abbr title="Model Context Protocol">MCP</abbr> configuration your
+         agent reads, then restart the agent. The server runs on your machine and opens no
+         network port.
       </p>
       <pre data-label="CONFIG"><code>{mcpConfig.trimEnd()}</code></pre>
       <dl class="defs">
@@ -152,7 +144,7 @@ copilot plugin install a11ied@a11ied</code></pre>
       <pre data-label="AI AGENT PROMPT"><code>Run the a11ied doctor check and tell me what is ready on this machine.</code></pre>
       <p>
          <code>doctor</code> reports which browser a11ied will use and which screen readers
-         are set up. You and the agent then both know what a11ied can run on this machine.
+         are set up.
       </p>
    </section>
 
@@ -177,29 +169,22 @@ copilot plugin install a11ied@a11ied</code></pre>
       <pre data-label="AI AGENT PROMPT"><code>Use the a11ied simulated screen reader on http://localhost:3000/checkout. Open the payment dialog and check three things: focus moves into the dialog, the dialog announces its name, and Escape returns focus to the button that opened it. Quote the announcements. Stop the session when you finish.</code></pre>
       <p>
          In a terminal the agent runs the <a href="/guides/screen-reader"><code>a1 sr</code>
-         commands</a>. Over MCP it uses four tools.
+         commands</a>. Over MCP it uses the
+         <a href="/reference/mcp#sr">screen reader tools</a>. For the simulated screen
+         reader, the agent passes <code>target: "virtual"</code> to <code>sr_session</code>.
+         On a machine where VoiceOver or NVDA is the default, it must also pass
+         <code>allowVirtual: true</code>.
       </p>
-      <dl class="defs">
-         <dt><code>sr_session</code></dt>
-         <dd>Starts and stops the session. For the simulated screen reader, the agent passes <code>target: "virtual"</code>. On a machine where VoiceOver or NVDA is the default, the agent must also pass <code>allowVirtual: true</code> to state that it knows the result is a simulation.</dd>
-         <dt><code>sr_action</code></dt>
-         <dd>One step: move, press a key, type, set a checkpoint.</dd>
-         <dt><code>sr_expect</code></dt>
-         <dd>Checks that something was announced.</dd>
-         <dt><code>sr_transcript</code></dt>
-         <dd>Returns everything the screen reader said.</dd>
-      </dl>
       <p>
          Tell the agent to stop the session. A VoiceOver or NVDA session keeps control of the
          screen reader until something stops it.
       </p>
       <p>
          Two agents that work at the same time share one session by default, and a session
-         one of them starts replaces the other's. Give each agent its own session by setting
+         one of them starts replaces the other's. To separate them, set
          <a href="/reference/cli#environment"><code>A11IED_STATE_DIR</code></a> to a
-         different folder in each agent's environment. An
-         <a href="/guides/audit">audit</a> does this for its workers: each work packet
-         tells the worker which folder to set.
+         different folder for each agent. In an <a href="/guides/audit">audit</a>, each work
+         packet tells the worker which folder to set.
       </p>
    </section>
 
@@ -229,10 +214,6 @@ copilot plugin install a11ied@a11ied</code></pre>
          <dd>A scan covers part of some criteria. The rest need a screen reader, the keyboard, or judgment.</dd>
          <dt>Start simulated, finish real</dt>
          <dd>The simulated screen reader for quick runs. VoiceOver or NVDA when the question is what the real one does.</dd>
-         <dt>Keep results apart</dt>
-         <dd>Scan results, transcripts, and judgments are reported separately. A clean scan is never reported as meeting WCAG.</dd>
-         <dt>Label simulated output</dt>
-         <dd>Output from the simulated screen reader is never presented as VoiceOver or NVDA.</dd>
       </dl>
    </section>
 
@@ -240,8 +221,8 @@ copilot plugin install a11ied@a11ied</code></pre>
       <h2 id="mistakes">Reporting rules to give the agent</h2>
       <p>The skills write both of these rules into the agent's instructions. Without the skills, give them yourself.</p>
       <dl class="defs defs--wide">
-         <dt>Report scan results and hand-checked results separately</dt>
-         <dd>Without this rule an agent writes "the scan passed, so the page meets WCAG". A scanner decides part of some criteria and none of them fully. See <a href="/test-methods">how each criterion is tested</a>.</dd>
+         <dt>Report scan results, transcripts, and judgments separately</dt>
+         <dd>Without this rule an agent writes "the scan passed, so the page meets WCAG". See <a href="/test-methods">how each criterion is tested</a>.</dd>
          <dt>Say whether the screen reader was real or simulated</dt>
          <dd>Without this rule an agent writes "VoiceOver says..." about a simulated run. Every session reports <code>targetType</code>: <code>real</code> or <code>simulated</code>. Ask the agent to include it.</dd>
       </dl>

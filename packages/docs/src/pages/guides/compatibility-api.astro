@@ -24,7 +24,7 @@ const toc = [
 
 <DocShell
    title="Check screen reader support in code"
-   summary={`<p><code>@a11ied/compat</code> answers the question the <a href="/compatibility">compatibility tables</a> answer, in code. Give it your Browserslist query and the ARIA and HTML features you use. It tells you which screen readers in those browsers fail each feature. Use it in a lint rule, an editor extension, or a build step.</p>`}
+   summary={`<p>Give <code>@a11ied/compat</code> your Browserslist query and the ARIA and HTML features you use, and it tells you which screen readers in those browsers fail each feature. Use it in a lint rule, an editor extension, or a build step.</p>`}
    links={docsLinks}
    toc={toc}
 >
@@ -32,10 +32,10 @@ const toc = [
       <h2 id="install">Install</h2>
       <pre><code>npm install --save-dev @a11ied/compat</code></pre>
       <p>
-         The package needs Node.js 24 or later. The results ship inside the package, so a
-         check makes no network request and gives the same answer every time. They are the
-         same results the <a href="/compatibility">screen reader compatibility</a> tables
-         show: W3C ARIA-AT reports, and test cases a11ied ran.
+         The package needs Node.js 24 or later. It includes the results the
+         <a href="/compatibility">screen reader compatibility</a> tables show: W3C ARIA-AT
+         reports, and test cases a11ied ran. A check makes no network request and gives the
+         same answer every time.
       </p>
    </section>
 
@@ -43,33 +43,33 @@ const toc = [
       <h2 id="check">Check the features you use</h2>
       <p>
          <code>checkCompatibility</code> takes a Browserslist query and a list of features.
-         It returns one diagnostic for each way a feature fails in the browsers you named.
+         It returns one diagnostic for each way a feature fails in those browsers.
       </p>
       <pre data-label="check-features.ts"><code>{checkExample.trimEnd()}</code></pre>
       <pre data-label="OUTPUT"><code>{checkOutput.trimEnd()}</code></pre>
       <p>
-         Each message gives the first screen reader, browser, and operating system that
-         fails, and counts the rest. <code>RFC 2119 MUST</code> and <code>SHOULD</code> are
-         the priority of the check that failed. See
-         <a href="#diagnostics">read the diagnostics</a>. The report has five parts.
+         Each message gives the first failing screen reader, browser, and operating system,
+         and counts the rest. <code>MUST</code> and <code>SHOULD</code> are
+         <a href="#diagnostics">the priority</a> of the check that failed. The report has
+         five parts.
       </p>
       <dl class="defs">
          <dt><code>browserslistQuery</code></dt>
-         <dd>The query the check used, such as <code>defaults</code> when it found no configuration.</dd>
+         <dd>The query the check used.</dd>
          <dt><code>diagnostics</code></dt>
-         <dd>The problems found. Print this list in a build script, or report it from a lint rule you write. a11ied does not ship a lint rule.</dd>
+         <dd>The problems found, to print in a build script or report from a lint rule you write. a11ied does not ship a lint rule.</dd>
          <dt><code>results</code></dt>
          <dd>One entry per feature, with every matched test result. See <a href="#one">check one feature</a>.</dd>
          <dt><code>targets</code></dt>
          <dd>The browsers the query resolved to.</dd>
          <dt><code>summary</code></dt>
-         <dd><code>usagesChecked</code>: the number of features checked. <code>errors</code>, <code>warnings</code>, and <code>infos</code>: the number of diagnostics at each severity. <code>hasErrors</code> is true when there is at least one error, and <code>hasIssues</code> when there is an error or a warning.</dd>
+         <dd><code>usagesChecked</code> is the number of features checked. <code>errors</code>, <code>warnings</code>, and <code>infos</code> count the diagnostics at each severity. <code>hasErrors</code> is true with at least one error, and <code>hasIssues</code> with an error or a warning.</dd>
       </dl>
    </section>
 
    <section>
       <h2 id="usages">Ways to write a feature</h2>
-      <p>A feature is a string, or an object when you want the diagnostic to include a location.</p>
+      <p>A feature is a string, or an object when the diagnostic needs a location.</p>
       <dl class="defs">
          <dt><code>'aria-pressed'</code></dt>
          <dd>An ARIA attribute.</dd>
@@ -86,13 +86,12 @@ const toc = [
          <dt><code>feature</code></dt>
          <dd>One of the strings above.</dd>
          <dt><code>element</code>, <code>location</code></dt>
-         <dd>Optional. The markup, and where it is: any of <code>file</code>, <code>line</code>, <code>column</code>, <code>endLine</code>, and <code>endColumn</code>. Both are copied onto the diagnostic unchanged.</dd>
+         <dd>Optional. The markup, and where it is: any of <code>file</code>, <code>line</code>, <code>column</code>, <code>endLine</code>, and <code>endColumn</code>.</dd>
          <dt><code>type</code></dt>
          <dd><code>'aria'</code> or <code>'html'</code>. Replaces the type the string implies.</dd>
       </dl>
       <p>
-         A feature string the data does not have gets the status <code>unknown-feature</code>. Pass
-         <code>reportUnknownFeatures: true</code> to get a diagnostic for it.
+         A feature the data does not have gets the status <code>unknown-feature</code>.
          <a href="#query"><code>listSupportedFeatures()</code></a> returns the 60 features
          the data covers.
       </p>
@@ -102,7 +101,7 @@ const toc = [
       <h2 id="browsers">Choose the browsers</h2>
       <dl class="defs">
          <dt><code>browserslist</code></dt>
-         <dd>A query such as <code>'defaults'</code> or <code>'last 2 versions'</code>, or a list of queries.</dd>
+         <dd>A query such as <code>'last 2 versions'</code>, or a list of queries.</dd>
          <dt>No <code>browserslist</code></dt>
          <dd>The check uses your project's Browserslist configuration, and <code>defaults</code> when it finds none.</dd>
          <dt><code>path</code>, <code>env</code>, <code>config</code></dt>
@@ -130,12 +129,11 @@ const toc = [
             </tbody>
          </table>
       </div>
-      <p>These options narrow or widen what is checked.</p>
       <dl class="defs">
          <dt><code>screenReaders</code></dt>
          <dd>Check only these, such as <code>[ 'NVDA', 'JAWS' ]</code>.</dd>
          <dt><code>versionMatching</code></dt>
-         <dd><code>'nearest'</code>, the default, uses the closest browser version that was tested. <code>'exact'</code> uses a result only when the tested version matches the target.</dd>
+         <dd><code>'nearest'</code>, the default, uses the closest tested browser version. <code>'exact'</code> uses a result only when the tested version matches the target.</dd>
          <dt><code>includeWebViews</code></dt>
          <dd>Count results recorded in a WebView. On by default.</dd>
          <dt><code>includeVirtual</code></dt>
@@ -147,7 +145,7 @@ const toc = [
       <h2 id="diagnostics">Read the diagnostics</h2>
       <p>
          MUST, SHOULD, and MAY are the priorities W3C ARIA-AT gives each check: what a screen
-         reader is required to convey, what it is recommended to, and what it may.
+         reader is required, recommended, or allowed to convey.
       </p>
       <div class="table-wrap">
          <table>
@@ -156,11 +154,11 @@ const toc = [
             </thead>
             <tbody>
                <tr><th scope="row"><code>a11ied/must-failure</code></th><td><code>error</code></td><td>A MUST check fails.</td></tr>
-               <tr><th scope="row"><code>a11ied/severe-side-effect</code></th><td><code>error</code></td><td>The screen reader did something the test did not expect, rated severe.</td></tr>
+               <tr><th scope="row"><code>a11ied/severe-side-effect</code></th><td><code>error</code></td><td>The screen reader did something unexpected, rated severe.</td></tr>
                <tr><th scope="row"><code>a11ied/should-failure</code></th><td><code>warning</code></td><td>A SHOULD check fails.</td></tr>
-               <tr><th scope="row"><code>a11ied/moderate-side-effect</code></th><td><code>warning</code></td><td>The screen reader did something the test did not expect, rated moderate.</td></tr>
+               <tr><th scope="row"><code>a11ied/moderate-side-effect</code></th><td><code>warning</code></td><td>The screen reader did something unexpected, rated moderate.</td></tr>
                <tr><th scope="row"><code>a11ied/may-failure</code></th><td><code>info</code></td><td>A MAY check fails. Reported only with <code>minPriority: 'MAY'</code>.</td></tr>
-               <tr><th scope="row"><code>a11ied/untested-target</code></th><td><code>info</code></td><td>A browser and screen reader pair in your targets has no result. Reported only with <code>reportUntested: true</code>.</td></tr>
+               <tr><th scope="row"><code>a11ied/untested-target</code></th><td><code>info</code></td><td>A target and screen reader pair has no result. Reported only with <code>reportUntested: true</code>.</td></tr>
                <tr><th scope="row"><code>a11ied/unknown-feature</code></th><td><code>info</code></td><td>The data does not have the feature. Reported only with <code>reportUnknownFeatures: true</code>.</td></tr>
             </tbody>
          </table>
@@ -179,9 +177,9 @@ const toc = [
          <dt><code>location</code>, <code>element</code></dt>
          <dd>Copied from the usage you passed in.</dd>
          <dt><code>specURL</code>, <code>docsPath</code></dt>
-         <dd>The feature in its specification, and its page in the compatibility tables. <code>docsPath</code> is a path under this site.</dd>
+         <dd>The feature in its specification, and its page in the compatibility tables as a path under this site.</dd>
          <dt><code>affectedEnvironments</code></dt>
-         <dd>Every failing screen reader, browser, and operating system, each with the checks that failed and any bug filed against the screen reader.</dd>
+         <dd>Every failing screen reader, browser, and operating system, each with its failed checks and any bug filed against the screen reader.</dd>
       </dl>
    </section>
 
@@ -189,7 +187,7 @@ const toc = [
       <h2 id="one">Check one feature</h2>
       <p>
          <code>checkFeatureSupport</code> returns the result for one feature without building
-         diagnostics. Use it to show support in an editor hover or a documentation page.
+         diagnostics. Use it to show support in an editor hover.
       </p>
       <pre data-label="check-one.ts"><code>{featureExample.trimEnd()}</code></pre>
       <pre data-label="OUTPUT"><code>{featureOutput.trimEnd()}</code></pre>
@@ -197,7 +195,7 @@ const toc = [
          <dt><code>status</code></dt>
          <dd><code>supported</code>, <code>partial</code>, <code>unsupported</code>, <code>untested</code>, or <code>unknown-feature</code>. A feature is <code>unsupported</code> when one matched environment fails a MUST check or has a severe side effect. It is <code>partial</code> when none does and one fails a SHOULD check or has a moderate side effect.</dd>
          <dt><code>matchedEnvironments</code></dt>
-         <dd>One entry for each target and screen reader that has a result: the tested environment, its outcome, the check counts, and the checks that failed.</dd>
+         <dd>One entry for each target and screen reader with a result: the tested environment, its outcome, the check counts, and the failed checks.</dd>
          <dt><code>matchPrecision</code></dt>
          <dd><code>exact</code> when the tested browser version is the target's. <code>nearest-older</code> or <code>nearest-newer</code> when the closest tested version was used.</dd>
          <dt><code>untestedTargets</code></dt>
@@ -220,7 +218,7 @@ const toc = [
          <dt><code>queryTestCases(filter)</code></dt>
          <dd>The test cases a11ied ran. Filter by <code>attribute</code>, <code>category</code>, <code>tag</code>, or <code>search</code>.</dd>
          <dt><code>getTestCaseOutcomes(slug)</code></dt>
-         <dd>Each run of one test case, with its outcome and the transcript of what the screen reader said.</dd>
+         <dd>Each run of one test case, with its outcome and transcript.</dd>
          <dt><code>resolveBrowserslistTargets(options)</code></dt>
          <dd>The browsers a query resolves to, and the screen readers each stands for.</dd>
       </dl>
@@ -236,7 +234,7 @@ const toc = [
          <dt><a href="/compatibility">Screen reader compatibility</a></dt>
          <dd>Browse the same results as tables.</dd>
          <dt><a href="/guides/ci">Run in CI</a></dt>
-         <dd>How a failed command fails a build. A script that exits 1 when <code>summary.hasErrors</code> is true does that for this check.</dd>
+         <dd>How a failed command fails a build.</dd>
          <dt><a href="/reference/api">TypeScript API</a></dt>
          <dd>The other packages and their exports.</dd>
       </dl>

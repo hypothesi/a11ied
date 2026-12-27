@@ -19,7 +19,7 @@ const toc = [
 
 <DocShell
    title="MCP reference"
-   summary="<p>The tools and resources of the a11ied MCP server. Each tool calls the same function as the CLI command it is named after, so results match.</p>"
+   summary="<p>The tools and resources of the a11ied MCP server. Each tool calls the same function as its CLI command, so results match.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -72,11 +72,11 @@ const toc = [
          <code>read-all</code>, then <code>sr_transcript</code>. For <code>a1 sr batch</code>,
          call <code>sr_action</code> once per step. <code>a1 sr tail</code>,
          <code>a1 setup</code>, <code>a1 update</code>, and <code>a1 audit dashboard</code>
-         run until stopped or change the machine, so they stay in the terminal.
+         run until stopped or change the machine, so they are CLI only.
       </p>
       <p>
-         Tools that take <code>version</code> default to WCAG <code>2.2</code>. The other value
-         is <code>2.1</code>.
+         <code>version</code> defaults to WCAG <code>2.2</code>. The other value is
+         <code>2.1</code>.
       </p>
    </section>
 
@@ -114,7 +114,7 @@ const toc = [
          <dt><code>wcag_rule</code></dt>
          <dd><code>ruleId</code>, required: an axe rule such as <code>color-contrast</code>.</dd>
          <dt><code>search</code></dt>
-         <dd><code>query</code>, required. <code>kind</code> keeps one kind of result. <code>limit</code> defaults to 10, with a maximum of 50.</dd>
+         <dd><code>query</code>, required. <code>kind</code> keeps one kind of result. <code>limit</code> defaults to 10, and its maximum is 50.</dd>
       </dl>
    </section>
 
@@ -248,7 +248,7 @@ const toc = [
          <dt><code>audit_limitation</code></dt>
          <dd>Record something the whole audit could not test.</dd>
          <dt><code>audit_status</code>, <code>audit_signals</code></dt>
-         <dd>Progress, and the scan's measurements for a page. On <code>audit_status</code>, <code>units: true</code> lists every unit, and <code>log: true</code> returns the activity log, as <code>a1 audit log</code> does.</dd>
+         <dd>Progress, and the scan's measurements for a page. On <code>audit_status</code>, <code>units: true</code> lists every unit, and <code>log: true</code> returns the activity log.</dd>
          <dt><code>audit_findings</code>, <code>audit_finding</code></dt>
          <dd><code>audit_findings</code> lists findings, or shows one with its occurrences when <code>finding</code> is given. <code>audit_finding</code> dismisses, merges, or rewrites one.</dd>
          <dt><code>audit_report</code></dt>
@@ -262,15 +262,16 @@ const toc = [
          <dt><code>doctor</code></dt>
          <dd><code>task</code>: <code>all</code>, <code>scan</code>, <code>reader</code>, or <code>audit</code>. <code>target</code>: the screen reader to check. <code>recording: true</code> also checks screen recording.</dd>
          <dt><code>talkback</code></dt>
-         <dd><code>action</code>, required: <code>on</code>, <code>off</code>, or <code>walk</code>. For <code>walk</code>, <code>key</code> and <code>count</code>. <code>serial</code> picks a device.</dd>
+         <dd><code>action</code>, required: <code>on</code>, <code>off</code>, or <code>walk</code>. For <code>walk</code>, <code>key</code>, default <code>next</code>, and <code>count</code>, from 1 to 50, default 10. <code>serial</code> picks a device.</dd>
       </dl>
    </section>
 
    <section>
       <h2 id="resources">Resources</h2>
       <p>
-         The server offers seven read-only resources, all JSON: the list of screen readers,
-         and three WCAG resources for each of versions 2.2 and 2.1.
+         The server offers seven read-only JSON resources: the list of screen readers, and
+         three WCAG resources for each of versions 2.2 and 2.1. For 2.1, replace
+         <code>2.2</code> with <code>2.1</code> in the address.
       </p>
       <dl class="defs defs--wide">
          <dt><code>a11ied://targets</code></dt>
@@ -282,7 +283,6 @@ const toc = [
          <dt><code>a11ied://wcag/test-methods/2.2</code></dt>
          <dd>The test method and mapped rules for each criterion.</dd>
       </dl>
-      <p>For WCAG 2.1, replace <code>2.2</code> with <code>2.1</code> in the three WCAG addresses.</p>
    </section>
 
    <section>

@@ -14,7 +14,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Accessible name',
       definition:
-         'The text a screen reader announces for an element, such as the label of a button. A control with no accessible name is announced by its role alone: "button".',
+         'The text a screen reader announces for an element, such as the label of a button. A control without one is announced by its role alone: "button".',
    },
    {
       term: 'ACT rules',
@@ -29,12 +29,12 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'APG',
       definition:
-         'The ARIA Authoring Practices Guide. The W3C\'s guide to building widgets with ARIA. It describes 30 <a href="#pattern">patterns</a> and publishes 68 working examples. <code>a1 pattern</code> prints them.',
+         'The ARIA Authoring Practices Guide: the W3C\'s guide to building widgets with ARIA. It has 30 <a href="#pattern">patterns</a> and 68 working examples. <code>a1 pattern</code> prints them.',
    },
    {
       term: 'ARIA',
       definition:
-         "Accessible Rich Internet Applications. The W3C's <code>role</code> and <code>aria-*</code> attributes, which tell assistive technology what an element is and what state it is in.",
+         "Accessible Rich Internet Applications. The W3C's <code>role</code> and <code>aria-*</code> attributes, which tell assistive technology what an element is and its state.",
    },
    {
       term: 'ARIA-AT',
@@ -49,7 +49,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Audit',
       definition:
-         'A check of a site, a page, or an app against a set of WCAG criteria, ending in a report. <code>a1 audit</code> tracks an audit that your AI agents carry out. See <a href="/guides/audit">audit a site with AI agents</a>.',
+         'A check of a site, page, or app against a set of WCAG criteria, ending in a report. <code>a1 audit</code> tracks one that your AI agents carry out. See <a href="/guides/audit">audit a site with AI agents</a>.',
    },
    {
       term: 'axe-core',
@@ -59,17 +59,17 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Baseline',
       definition:
-         'A saved list of the problems a page already has. With a baseline, a check fails only on problems that are not in the list. See <a href="/guides/scripting#baseline">baselines</a>.',
+         'A saved list of the problems a page already has. With one, a check fails only on problems not in the list. See <a href="/guides/scripting#baseline">baselines</a>.',
    },
    {
       term: 'Browserslist',
       definition:
-         'A shared format for listing the browsers a project supports, such as <code>defaults</code> or <code>last 2 versions</code>. <code>@a11ied/compat</code> reads it to decide which screen readers to check. See <a href="/guides/compatibility-api#browsers">choose the browsers</a>.',
+         'A shared format for listing the browsers a project supports, such as <code>last 2 versions</code>. <code>@a11ied/compat</code> reads it to decide which screen readers to check. See <a href="/guides/compatibility-api#browsers">choose the browsers</a>.',
    },
    {
       term: 'Check',
       definition:
-         'In the compatibility tables, one thing a screen reader was tested for conveying, such as the role of a button. W3C ARIA-AT calls it an assertion. See <a href="#must-should-may">MUST, SHOULD, MAY</a>. Separately, <code>a1 check</code> is the command that scans one page.',
+         'In the compatibility tables, one thing a screen reader was tested for conveying, such as the role of a button. W3C ARIA-AT calls it an assertion. See <a href="#must-should-may">MUST, SHOULD, MAY</a>. Separately, <code>a1 check</code> scans one page.',
    },
    {
       term: 'Checkpoint',
@@ -154,7 +154,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Landmark',
       definition:
-         'A region of a page that a screen reader can jump to, such as the navigation, the main content, or the footer.',
+         'A region of a page that a screen reader can jump to, such as the navigation or the main content.',
    },
    {
       term: 'Lead',
@@ -199,7 +199,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Pattern',
       definition:
-         "The APG's description of one kind of widget, such as a combobox or a dialog: the keys it responds to, and the roles and states it needs. <code>a1 pattern check</code> tests a widget against one.",
+         "The APG's description of one kind of widget, such as a combobox: the keys it responds to, and the roles and states it needs. <code>a1 pattern check</code> tests a widget against one.",
    },
    {
       term: 'Phrase',
@@ -254,7 +254,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Signal',
       definition:
-         'A fact the audit scan measured about a page, such as its tab order or the sizes of its buttons. A worker checks it. It is never a result by itself.',
+         'A fact the audit scan measured about a page, such as its tab order. A worker checks it. It is never a result by itself.',
    },
    {
       term: 'Simulated screen reader',
@@ -269,7 +269,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'State',
       definition:
-         'A condition of a page other than how it first loads: a dialog open, a menu expanded, an error showing. An audit tests each state of a page.',
+         'A condition of a page other than how it first loads: a dialog open, a menu expanded, an error showing. An audit tests each state.',
    },
    {
       term: 'Subagent',
@@ -324,7 +324,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Unit',
       definition:
-         'One test pass on one page, such as the keyboard pass on the home page. A unit is what an audit worker claims and submits.',
+         'One test pass on one page, such as the keyboard pass on the home page. An audit worker claims and submits units.',
    },
    {
       term: 'Violation',

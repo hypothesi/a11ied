@@ -50,15 +50,14 @@ const toc = [
       <p>a11ied needs Node.js 24 or later.</p>
       <dl class="defs">
          <dt><code>a11ied/test</code></dt>
-         <dd>The screen reader API. Use it with any runner. This page covers it.</dd>
+         <dd>The screen reader API, for any runner.</dd>
          <dt><code>a11ied/vitest</code></dt>
          <dd>The same API as a Vitest fixture, plus matchers. See <a href="/guides/vitest">test with Vitest</a>.</dd>
          <dt><code>a11ied/browser</code></dt>
          <dd>The same API for components mounted in <a href="/guides/vitest#browser">Vitest browser mode</a>.</dd>
       </dl>
       <p>
-         Tests use the simulated screen reader unless you ask for another. A test that opens
-         a URL needs Chrome, Edge, Brave, or Chromium on the machine.
+         A test that opens a URL needs Chrome, Edge, Brave, or Chromium.
          <code>npx playwright install chromium</code> adds one.
       </p>
    </section>
@@ -66,30 +65,30 @@ const toc = [
    <section>
       <h2 id="example">A first test</h2>
       <p>
-         This test runs against the docs' <a href="/guides/demo">practice page</a>, which
-         has a broken copy and a fixed copy. It opens a dialog and checks that the dialog
-         announces its name and that focus moves into it.
+         This test opens a dialog on the docs' <a href="/guides/demo">practice page</a>.
+         It checks that the dialog announces its name and that focus moves into it.
       </p>
       <pre data-label="invite.test.ts"><code>{withPracticeURL(testExample, practiceURL)}</code></pre>
       <p>
-         Run it against the broken copy and it fails with what the screen reader said:
+         Run it against the page's broken copy and it fails with what the screen reader
+         said:
       </p>
       <pre data-label="OUTPUT"><code>{testFailure.trimEnd()}</code></pre>
       <p>
-         A failing check waits 5000 ms before it throws, and starting the reader takes time
-         too. Vitest and Jest stop a test after 5000 ms by default, and Mocha after 2000 ms,
-         so raise the runner's test timeout to 30000 ms. Otherwise the runner reports a
-         timeout in place of what the screen reader said.
+         A failing check waits 5000 ms before it throws. Vitest and Jest stop a test after
+         5000 ms by default, and Mocha after 2000 ms. Raise the runner's test timeout to
+         30000 ms, or the runner reports a timeout in place of what the screen reader
+         said. In Vitest, set
+         <a href="/guides/vitest#timeouts"><code>testTimeout</code></a>.
       </p>
    </section>
 
    <section>
       <h2 id="runners">Jest, Mocha, and Playwright Test</h2>
       <p>
-         The first test uses Vitest. In another runner the test body is the same, and two
-         things differ: how the reader is stopped, and how the timeout is raised. These
-         three files run the same check with <code>screenReader()</code>, where every call
-         is awaited.
+         The first test uses Vitest. Other runners differ in how the reader is stopped and
+         how the timeout is raised. These three files run the same check with
+         <code>screenReader()</code>, where every call is awaited.
       </p>
       <h3>Mocha</h3>
       <pre data-label="invite.test.mjs"><code>{withPracticeURL(testMocha, practiceURL)}</code></pre>
@@ -104,17 +103,17 @@ const toc = [
       <h3>Playwright Test</h3>
       <p>
          Playwright Test stops a test after 30000 ms by default, so this file sets no
-         timeout. The screen reader opens its own page. It does not use the
+         timeout. The screen reader opens its own page and does not use the
          <code>page</code> fixture.
       </p>
       <pre data-label="invite.spec.mjs"><code>{withPracticeURL(testPlaywright, practiceURL)}</code></pre>
       <pre><code>npx playwright test invite.spec.mjs</code></pre>
-      <dl class="defs defs--wide">
-         <dt>Stopping the reader</dt>
-         <dd><code>await using</code> stops it when the test ends. Node.js 24 runs it in a plain JavaScript file, and TypeScript compiles it from version 5.2. The Mocha and Jest files above do it another way, which works in every runner. They keep the reader in a variable and call <code>await sr.stop()</code> in the hook that runs after each test.</dd>
-         <dt>The timeout</dt>
-         <dd>Mocha: <code>this.timeout(30_000)</code>. Jest: <code>jest.setTimeout(30_000)</code>. Vitest: <code>testTimeout: 30_000</code> in the configuration. Playwright Test: no change.</dd>
-      </dl>
+      <p>
+         The Playwright Test file stops the reader with <code>await using</code>, which
+         Node.js 24 runs in a plain JavaScript file and TypeScript compiles from version
+         5.2. The Mocha and Jest files call <code>await sr.stop()</code> in the hook that
+         runs after each test, which works in every runner.
+      </p>
    </section>
 
    <section>
@@ -145,7 +144,6 @@ const toc = [
 
    <section>
       <h2 id="queue">Choose queued or awaited calls</h2>
-      <p>There are two ways to call the same methods.</p>
       <dl class="defs">
          <dt><code>screenReader()</code></dt>
          <dd>Every method returns a promise. Await each call.</dd>
@@ -153,10 +151,9 @@ const toc = [
          <dd>A call queues a command and returns at once. Commands run in order. Await a call only when you need its value, as in <code>const item = await sr.read()</code>.</dd>
       </dl>
       <p>
-         A queued reader keeps a test free of <code>await</code>. When the block ends,
-         <code>await using</code> runs whatever is still queued, stops the reader, and
-         rethrows the first failure. <code>sr.drain()</code> runs the queue without stopping
-         the reader.
+         When the block ends, <code>await using</code> runs whatever is still queued,
+         stops the reader, and rethrows the first failure. <code>sr.drain()</code> runs
+         the queue without stopping the reader.
       </p>
    </section>
 
@@ -169,7 +166,7 @@ const toc = [
       </p>
       <dl class="defs defs--wide">
          <dt><code>next(kind?)</code>, <code>previous(kind?)</code></dt>
-         <dd>Move one element, or jump by kind: <code>'heading'</code>, <code>'link'</code>, <code>'button'</code>, and the rest. Options: <code>level</code>, <code>times</code>.</dd>
+         <dd>Move one element, or jump by <a href="/guides/screen-reader#jump">kind</a>, such as <code>'heading'</code>. Options: <code>level</code>, <code>times</code>.</dd>
          <dt><code>goTo(&#123; role, name &#125;)</code>, <code>find(text)</code></dt>
          <dd>Move forward to a matching element. Both throw when nothing matches.</dd>
          <dt><code>top()</code>, <code>bottom()</code></dt>
@@ -208,9 +205,9 @@ const toc = [
          <dd>Each match comes after the one before it. Other announcements may come between.</dd>
       </dl>
       <p>
-         An assertion checks again every 100 ms until it passes or 5000 ms have gone by, so
-         an announcement that arrives a moment after the key press still counts. Change the
-         limit with <code>timeoutMs</code>. An assertion with <code>not</code> checks once.
+         An assertion checks again every 100 ms until it passes or 5000 ms have gone by,
+         so a late announcement still counts. Change the limit with
+         <code>timeoutMs</code>. An assertion with <code>not</code> checks once.
       </p>
       <p>
          A failure throws <code>ScreenReaderAssertionError</code>. Its message says what was
@@ -222,15 +219,14 @@ const toc = [
    <section>
       <h2 id="real">Test with VoiceOver or NVDA</h2>
       <p>
-         <code>screenReader(&#123; sr: 'voiceover', url &#125;)</code> opens the URL in a browser
-         and starts VoiceOver, as <code>a1 sr start</code> does. The machine needs
-         <code>a1 setup</code> once.
+         <code>screenReader(&#123; sr: 'voiceover', url &#125;)</code> opens the URL in a
+         browser and starts VoiceOver. The machine needs
+         <a href="/guides/screen-reader#setup"><code>a1 setup</code></a> once.
       </p>
       <p>
-         A real screen reader takes over the screen and reads whatever is in front. Run
-         these tests one at a time, never in parallel workers. Use
-         <code>mode: 'broker'</code>, so that a session left behind by a crashed test can be
-         stopped with <code>a1 sr stop</code>.
+         A real screen reader reads whatever is in front, so run these tests one at a
+         time, never in parallel workers. Use <code>mode: 'broker'</code>, so that
+         <code>a1 sr stop</code> can stop a session that a crashed test left behind.
       </p>
    </section>
 
@@ -238,9 +234,9 @@ const toc = [
       <h2 id="next">Next steps</h2>
       <dl class="defs">
          <dt><a href="/guides/vitest">Test with Vitest</a></dt>
-         <dd>Matchers and a fixture that starts and stops the screen reader for each test.</dd>
+         <dd>A fixture and matchers for Vitest.</dd>
          <dt><a href="/guides/ci">Run in CI</a></dt>
-         <dd>What a CI runner needs to run these tests.</dd>
+         <dd>What a CI runner needs.</dd>
          <dt><a href="/reference/api">TypeScript API</a></dt>
          <dd>Every method and option.</dd>
       </dl>

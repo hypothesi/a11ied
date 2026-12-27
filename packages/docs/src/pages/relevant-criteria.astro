@@ -15,20 +15,16 @@ const toc = [
 
 <DocShell
    title="Relevant criteria"
-   summary="<p><code>a1 check</code> looks at what a page is made of and lists the WCAG criteria worth checking on it. Not every criterion applies to every page. For example, a page with no form has no form errors to test.</p>"
+   summary="<p><code>a1 check</code> looks at what a page is made of and lists the WCAG criteria worth checking on it. For example, a page with no form has no form errors to test.</p>"
    links={docsLinks}
    toc={toc}
 >
    <section>
       <h2 id="what">What relevance is</h2>
       <p>
-         The <strong>Check by hand</strong> list in <code>a1 check</code> is the set of
-         criteria that are relevant to the page and that a scan cannot decide. It is a
-         checklist cut down to this page.
-      </p>
-      <p>
-         Relevant means worth checking. It does not mean failing, and it does not mean
-         passing.
+         The <strong>Check by hand</strong> list in <code>a1 check</code> is the criteria
+         that are relevant to the page and that a scan cannot decide. Relevant means worth
+         checking, not failing and not passing.
       </p>
    </section>
 
@@ -46,14 +42,12 @@ const toc = [
          <dd><code>form</code>, <code>repeated-form</code>, <code>validation</code>, <code>live-region</code>, <code>auth</code></dd>
       </dl>
       <p>
-         Each WCAG criterion has topic tags from the W3C, such as <code>forms</code> or
-         <code>navigation</code>. When a signal matches a criterion's tags, the criterion is
-         relevant.
+         Each WCAG criterion has topic tags from the W3C, such as <code>forms</code>. When a
+         signal matches a criterion's tags, the criterion is relevant.
       </p>
       <p>
          A criterion is also relevant when the scan fails an element under it, or reports an
-         element it cannot decide. The scan found that element on the page, so no signal is
-         needed.
+         element it cannot decide.
       </p>
    </section>
 
@@ -61,13 +55,13 @@ const toc = [
       <h2 id="states">What each state means</h2>
       <dl class="defs">
          <dt><code>relevant</code></dt>
-         <dd>The page has something this criterion is about. Check it. The text report says "yes".</dd>
+         <dd>The page has something this criterion is about. Check it. Text report: "yes".</dd>
          <dt><code>not-detected</code></dt>
-         <dd>a1 found nothing this criterion is about. The text report says "not seen".</dd>
+         <dd>a1 found nothing this criterion is about. Text report: "not seen".</dd>
          <dt><code>out-of-scope</code></dt>
-         <dd>The criterion does not apply to this kind of content. The text report says "n/a".</dd>
+         <dd>The criterion does not apply to this kind of content. Text report: "n/a".</dd>
          <dt><code>unknown</code></dt>
-         <dd>The signals were not enough to say. The text report says "unclear".</dd>
+         <dd>The signals were not enough to say. Text report: "unclear".</dd>
       </dl>
    </section>
 
@@ -77,11 +71,11 @@ const toc = [
       <pre data-label="OUTPUT"><code>{checkVerbose.trimEnd()}</code></pre>
       <dl class="defs">
          <dt>Outcome</dt>
-         <dd>What the scan alone settles: <code>failed</code> when a rule failed, <code>cantTell</code> when axe could not decide, and <code>notTested</code> for every other criterion. A scan never sets <code>passed</code>, because a person has to check the rest of the criterion.</dd>
+         <dd>What the scan alone settles: <code>failed</code> when a rule failed, <code>cantTell</code> when axe could not decide, and <code>notTested</code> otherwise. A scan never sets <code>passed</code>, because a person has to check the rest of the criterion.</dd>
          <dt>Scanner checks</dt>
-         <dd>What axe found for the criterion: <code>failed</code>, <code>passed</code>, <code>unresolved</code> when axe could not decide, or <code>no rule</code> when axe has no rule for it.</dd>
+         <dd>What axe found for the criterion: <code>failed</code>, <code>passed</code>, <code>unresolved</code> when axe could not decide, or <code>no rule</code> when axe has none.</dd>
          <dt>Applies here</dt>
-         <dd>The state from the list above: <code>yes</code>, <code>not seen</code>, <code>n/a</code>, or <code>unclear</code>.</dd>
+         <dd>The state, in the text report words listed above.</dd>
          <dt>How to check</dt>
          <dd>The <a href="/test-methods">test method</a>: a scan and a person, or a person.</dd>
       </dl>
@@ -100,12 +94,11 @@ const toc = [
       </dl>
       <pre data-label="OUTPUT"><code>{assessment.trimEnd()}</code></pre>
       <p>
-         This example comes from the docs' <a href="/guides/demo">practice page</a>, a demo
-         page with a fixed copy and a broken copy. On the fixed copy, the confirmation
-         message is a <code>role="status"</code> element, which is a live region, so 4.1.3
-         Status Messages is relevant. The broken copy has no live region, so 4.1.3 is
-         <code>not-detected</code>. The broken copy fails the criterion and a1 does not list
-         it. That is the main limit.
+         This example comes from the fixed copy of the docs'
+         <a href="/guides/demo">practice page</a>. Its confirmation message is a
+         <code>role="status"</code> element, which is a live region, so 4.1.3 Status Messages
+         is relevant. The broken copy has no live region, so 4.1.3 is
+         <code>not-detected</code>: that copy fails the criterion and a1 does not list it.
       </p>
    </section>
 

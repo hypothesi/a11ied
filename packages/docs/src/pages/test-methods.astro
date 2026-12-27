@@ -16,35 +16,28 @@ const toc = [
 
 <DocShell
    title="Test methods"
-   summary="<p>a11ied labels each of WCAG's 86 success criteria with how it has to be tested, and prints the steps for any one of them. Use it to see what to test after a scan.</p>"
+   summary="<p>a11ied labels each of the 86 success criteria of WCAG, the Web Content Accessibility Guidelines, with how it has to be tested, and prints the steps for any one of them. Use it to see what to test after a scan.</p>"
    links={docsLinks}
    toc={toc}
 >
    <section>
       <h2 id="methods">What each test method means</h2>
-      <p>
-         WCAG, the Web Content Accessibility Guidelines, states its requirements as numbered
-         success criteria, such as 1.4.3 Contrast (Minimum). a11ied gives each one a test
-         method.
-      </p>
       <dl class="defs">
          <dt><code>automated</code></dt>
          <dd>A tool decides pass or fail alone. No criterion in WCAG 2.2 has this method.</dd>
          <dt><code>hybrid</code></dt>
-         <dd>A tool produces evidence and a person judges it. The evidence is a scan result for part of the criterion, or a screen reader transcript. Example: 1.4.3 Contrast. axe measures the text it can, and a person checks text over images and gradients.</dd>
+         <dd>A tool produces evidence and a person judges it. The evidence is a scan result for part of the criterion, a screen reader transcript, or a screenshot. Example: 1.4.3 Contrast. axe measures the text it can, and a person checks text over images and gradients.</dd>
          <dt><code>manual</code></dt>
          <dd>A person reads and decides. Example: 1.3.3 Sensory Characteristics asks whether instructions rely on shape or position alone. No tool measures that.</dd>
       </dl>
       <p>
          Reports print these in plain words: "scan and a person" for hybrid, "a person" for
-         manual. The person can be an AI agent that has the criterion and the evidence. What
-         matters is that something judges.
+         manual. The person can be an AI agent that has the criterion and the evidence.
       </p>
       <p>
-         Some hybrid criteria have no axe rule, such as 2.4.7 Focus Visible and 4.1.3 Status
-         Messages. A report still prints "scan and a person" for them, next to "no rule". For
-         these the tool evidence is a screen reader transcript or a screenshot, and no scan
-         result exists.
+         Some hybrid criteria, such as 4.1.3 Status Messages, have no axe rule, so no scan
+         result exists. A report still prints "scan and a person" for them, next to "no
+         rule".
       </p>
    </section>
 
@@ -54,14 +47,13 @@ const toc = [
       <pre data-label="OUTPUT"><code>{summary.trimEnd()}</code></pre>
       <p>
          Meeting Level AA, the level most policies require, means meeting Levels A and AA
-         together: 55 criteria, 29 hybrid and 26 manual. axe has a rule for 28 of the 86. A
-         rule covers part of its criterion. Passing every rule means no rule found a failure,
-         and each criterion still needs its other part checked.
+         together: 55 criteria, 29 hybrid and 26 manual. An axe rule covers part of its
+         criterion, so passing every rule leaves the other part of each criterion to check.
       </p>
       <p>
          The methods come from the WCAG tags on axe-core's rules and from the W3C's
          <abbr title="Accessibility Conformance Testing">ACT</abbr> rules. Where neither has a
-         rule, a11ied assigns the method itself. Each record says which under
+         rule, a11ied assigns the method. Each record says which under
          <code>sourceAttribution</code>.
       </p>
    </section>
@@ -92,7 +84,7 @@ const toc = [
          <dt><code>axeRuleIds</code>, <code>actRuleIds</code></dt>
          <dd>The rules that cover part of the criterion. Both are empty here: no rule tests status messages.</dd>
          <dt><code>strategy.requiresRealTarget</code></dt>
-         <dd><code>true</code> for every criterion. The test needs a page that is loaded in a browser, because markup alone cannot show the result: a status message has to be triggered and heard. The field does not require a real screen reader: the simulated one counts.</dd>
+         <dd><code>true</code> for every criterion: the test needs a page loaded in a browser, because markup alone cannot show the result. The field does not require a real screen reader: the simulated one counts.</dd>
          <dt><code>strategy.procedureIds</code></dt>
          <dd>The named procedure that <strong>Testing it</strong> prints.</dd>
       </dl>
@@ -100,7 +92,7 @@ const toc = [
 
    <section>
       <h2 id="claims">What each kind of evidence supports</h2>
-      <p>For each statement you make, say which kind of evidence supports it.</p>
+      <p>Say which kind of evidence supports each statement you make.</p>
       <dl class="defs">
          <dt>A scan</dt>
          <dd>"No axe rule failed on this page." It does not support "this page meets WCAG".</dd>

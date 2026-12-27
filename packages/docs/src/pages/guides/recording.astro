@@ -13,7 +13,7 @@ const toc = [
 
 <DocShell
    title="Record a screen reader session"
-   summary="<p>Record the screen while VoiceOver or NVDA reads a page. Attach the video and the transcript to a bug report, to show what happened on screen and what the screen reader said.</p>"
+   summary="<p>Record the screen while VoiceOver or NVDA reads a page. Attach the video and the transcript to a bug report.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -30,17 +30,16 @@ a1 sr activate
 a1 sr stop</code></pre>
       <dl class="defs">
          <dt>VoiceOver, macOS</dt>
-         <dd>Records to a <code>.mov</code> file. Video only: a1 does not ask for the microphone, so the file has no sound.</dd>
+         <dd>Records to a <code>.mov</code> file with no sound, because a1 does not ask for the microphone.</dd>
          <dt>NVDA, Windows</dt>
          <dd>Records to an <code>.mp4</code> file.</dd>
          <dt>Simulated screen reader</dt>
-         <dd>Cannot record. It has no window. Save its transcript in its place.</dd>
+         <dd>Cannot record, because it has no window. Save its transcript.</dd>
       </dl>
       <p>
-         Stopping also writes the transcript next to the video. For
-         <code>checkout.mov</code> the file is <code>checkout.transcript.md</code>. Each
-         announcement has a timestamp, so a reviewer can match what was said to a moment in
-         the video.
+         Stopping also writes the transcript next to the video:
+         <code>checkout.transcript.md</code> for <code>checkout.mov</code>. Each announcement
+         has a timestamp, so a reviewer can match it to a moment in the video.
       </p>
       <p>
          Keep each recording to one behavior. Add <code>sr checkpoint</code> at the moments a
@@ -51,9 +50,8 @@ a1 sr stop</code></pre>
    <section>
       <h2 id="permission">Screen Recording permission on macOS</h2>
       <p>
-         macOS gives the permission to the app that runs the command, not to a1. Run
-         <code>a1</code> from Terminal and Terminal needs it. Run it from your editor or an
-         agent and that app needs it.
+         macOS gives the permission to the app you run <code>a1</code> from, such as
+         Terminal, your editor, or an agent, not to a1.
       </p>
       <p>
          Grant it in System Settings, under Privacy &amp; Security, then Screen &amp; System
@@ -69,25 +67,25 @@ a1 sr stop</code></pre>
       <h2 id="problems">Troubleshooting</h2>
       <dl class="defs defs--wide">
          <dt>Recording works in Terminal and fails in your editor</dt>
-         <dd>The editor does not have the permission. Grant it and restart the editor.</dd>
+         <dd>Grant the editor the permission and restart it.</dd>
          <dt>The command fails before recording starts</dt>
-         <dd>Install Chrome, Edge, Brave, or Chromium. VoiceOver and NVDA sessions open the page in a browser that is installed on the system.</dd>
+         <dd>Install Chrome, Edge, Brave, or Chromium. VoiceOver and NVDA sessions open the page in an installed browser.</dd>
          <dt><code>doctor</code> reports <code>requires-setup</code></dt>
          <dd>Run <code>a1 setup</code>.</dd>
          <dt>The file is empty</dt>
-         <dd>Run <code>a1 sr stop</code>. The file is finished when the session stops.</dd>
+         <dd>Run <code>a1 sr stop</code>, which finishes the file.</dd>
       </dl>
    </section>
 
    <section>
       <h2 id="privacy">Before you share a recording</h2>
       <p>
-         A recording shows the whole screen: the page, the browser, menus, notifications, and
-         anything else in view. Use test data, and watch the file before you attach it.
+         A recording shows the whole screen, including menus and notifications. Use test
+         data, and watch the file before you attach it.
       </p>
       <p>
-         A recording shows one run of one build. Note the URL, the browser, and the screen
-         reader with it, so a reviewer knows what they are looking at.
+         A recording shows one run of one build, so note the URL, the browser, and the screen
+         reader with it.
       </p>
    </section>
 

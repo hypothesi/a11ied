@@ -27,7 +27,7 @@ const toc = [
 
 <DocShell
    title="Practice on a broken page"
-   summary="<p>This guide uses a practice page: a team settings screen that the docs serve, with ten accessibility problems built in. A second copy has all ten fixed. Run each command below against both and compare. A scan finds three of the problems. The other seven take a named rule, the keyboard, or a screen reader.</p>"
+   summary="<p>The practice page is a team settings screen with ten accessibility problems built in, and a second copy has all ten fixed. A scan finds three of the problems, and the other seven take a named rule, the keyboard, or a screen reader.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -40,25 +40,26 @@ const toc = [
          <dd><code>{fixedURL}</code></dd>
       </dl>
       <p>
-         A table lists three members. Each row has an avatar, a role, a status, a last-active
-         date, and an icon button that removes the member. Above the table are a filter
-         field, three status filter chips, and an <strong>Invite member</strong> button that
-         opens a dialog. Submitting the dialog shows a confirmation above the table.
+         A table lists three members. Each row has an avatar, a role, a status, a
+         last-active date, and an icon button that removes the member. Above it are a
+         filter field, three status filter chips, and an <strong>Invite member</strong>
+         button that opens a dialog. Submitting the dialog shows a confirmation above the
+         table.
       </p>
       <p>
-         Every difference between the two pages is one of the ten fixes. To switch pages in a
-         screen reader session, run <code>a1 sr start</code> again with the other address. It
-         replaces the session.
+         Run each command on both pages. Every difference between the two is one of the
+         ten fixes. To switch pages in a screen reader session, run
+         <code>a1 sr start</code> again with the other address, which replaces the
+         session.
       </p>
    </section>
 
    <section>
       <h2 id="scan">Scan the page</h2>
-      <p>Start with <code>a1 check</code> on any page you have not tested before.</p>
       <pre><code>a1 check {practiceURL}</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(checkBroken, practiceURL)}</code></pre>
       <p>
-         The three rules that the first line counts are the first three problems.
+         The three rules are the first three problems.
       </p>
       <ol>
          <li>The three avatar images have no <code>alt</code> attribute.</li>
@@ -69,22 +70,21 @@ const toc = [
          </li>
       </ol>
       <p>
-         The report's description of the page points to the next problem: the page has headings
-         at levels 1 and 3, and nothing at level 2.
+         The report's description of the page points to the next problem: headings at
+         levels 1 and 3, and nothing at level 2.
       </p>
       <p>
          On the fixed page the same command prints
-         <code>✓ Nothing failed the automated checks.</code> It exits 4 on the broken page and
-         0 on the fixed one, so a script can use it. See
-         <a href="/guides/scripting">script the CLI</a>.
+         <code>✓ Nothing failed the automated checks.</code> It exits 4 on the broken page
+         and 0 on the fixed one. See <a href="/guides/scripting">script the CLI</a>.
       </p>
    </section>
 
    <section>
       <h2 id="rules">Run axe rules by name</h2>
       <p>
-         A default scan runs the axe rules that map to a WCAG criterion. axe has more rules
-         that it tags as best practice. Run one of those by name with
+         A default scan runs the axe rules that map to a WCAG criterion. Run one of the
+         <a href="/guides/violations#unmapped">best practice rules</a> by name with
          <code>a1 axe --rule</code>.
       </p>
       <pre><code>a1 axe {practiceURL} --rule heading-order</code></pre>
@@ -95,15 +95,15 @@ const toc = [
       </p>
       <p>
          Problem 5 is inside the dialog, and a scan sees only what is on the page when it
-         runs. The practice page opens its dialog when the URL ends in <code>#invite</code>.
-         On your own pages, <code>--click</code> clicks an element before the scan.
+         runs. The practice page opens its dialog when the URL ends in
+         <code>#invite</code>. On your own pages, use
+         <a href="/guides/violations#state"><code>--click</code></a>.
       </p>
       <pre><code>a1 axe '{practiceURL}#invite' --rule aria-dialog-name</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(axeDialogName, practiceURL)}</code></pre>
       <p>
-         The dialog has a heading and no accessible name. <code>a1 tree</code> prints the role
-         and name of what a screen reader can reach, and shows the difference in one line
-         each.
+         The dialog has a heading and no accessible name. <code>a1 tree</code> shows the
+         difference.
       </p>
       <pre><code>a1 tree '{practiceURL}#invite' --role dialog
 a1 tree '{fixedURL}#invite' --role dialog</code></pre>
@@ -116,9 +116,9 @@ a1 tree '{fixedURL}#invite' --role dialog</code></pre>
       <pre><code>a1 tree {practiceURL} --role button</code></pre>
       <pre data-label="OUTPUT"><code>{treeButton.trimEnd()}</code></pre>
       <p>
-         The three nameless buttons are problem 2 again. All, Active, and Pending look fine
-         here, and they are not. The tree reports a role. It cannot tell you whether a
-         keyboard reaches the element.
+         The three nameless buttons are problem 2 again. All, Active, and Pending look
+         fine here, and they are not. The tree cannot tell you whether a keyboard reaches
+         an element.
       </p>
       <p>
          Start a session, then run the second line eight times. Each run presses Tab once
@@ -130,10 +130,9 @@ a1 sr press Tab --phrase</code></pre>
          For the fixed page's column, run both lines again with <code>{fixedURL}</code>.
       </p>
       <p class="note">
-         The <code>a1 sr</code> commands from here to the end of the page use the session
-         you just started. If it has ended, start it again before you go on. With no
-         session, <code>sr press</code> starts one by itself, and on a Mac that is set up
-         for VoiceOver it starts VoiceOver.
+         The <code>a1 sr</code> commands from here on use this session. If it has ended,
+         start it again first. With no session, <code>sr press</code> starts one by
+         itself, and on a Mac that is set up for VoiceOver it starts VoiceOver.
       </p>
       <div class="table-wrap">
          <table>
@@ -158,21 +157,20 @@ a1 sr press Tab --phrase</code></pre>
          <code>tabindex</code>, so a keyboard user cannot filter the table.
       </p>
       <p>
-         Problem 7: on the fixed page the chips are real buttons, and each one says
-         <code>pressed</code> or <code>not pressed</code>. On the broken page the dark
-         background is the only sign of which filter is on.
+         Problem 7: on the fixed page each chip says <code>pressed</code> or
+         <code>not pressed</code>. On the broken page the dark background is the only sign
+         of which filter is on.
       </p>
       <p>
-         axe has a rule in this area, <code>focus-order-semantics</code>. It reports nothing
-         here, because it checks elements that are in the tab order and these are not.
+         The axe rule <code>focus-order-semantics</code> reports nothing here, because it
+         checks only elements that are in the tab order.
       </p>
    </section>
 
    <section>
       <h2 id="dialog">Open the dialog with a screen reader</h2>
       <p>
-         In the same session, move to the Invite member button, press it, and read where
-         the cursor is.
+         In the same session, press the Invite member button and read where the cursor is.
       </p>
       <pre><code>a1 sr goto --role button --name "Invite member"
 a1 sr activate
@@ -189,9 +187,9 @@ a1 sr read --phrase</code></pre>
          </table>
       </div>
       <p>
-         Problem 8: the broken page shows a <code>div</code> and leaves focus on the button.
-         A screen reader user hears nothing. Tab from there walks the table behind the dialog, and
-         Escape closes nothing.
+         Problem 8: the broken page shows a <code>div</code> and leaves focus on the
+         button. A screen reader user hears nothing. Tab from there moves through the
+         table behind the dialog, and Escape closes nothing.
       </p>
       <p>
          The fixed page calls <code>showModal()</code> on a <code>&lt;dialog&gt;</code>. The
@@ -212,12 +210,10 @@ a1 sr read --phrase</code></pre>
          <code>axeVerdict: "pass"</code>.
       </p>
       <p>
-         You have already heard this field. It is press 4 in the
-         <a href="#keyboard">Tab table</a>. The broken page announces
-         <code>searchbox, placeholder Filter members</code>: a hint and no name, and the
-         hint disappears when the user types. The fixed page has a visible
-         <code>&lt;label&gt;</code> and announces
-         <code>searchbox, Filter members, placeholder Filter members</code>.
+         This field is press 4 in the <a href="#keyboard">Tab table</a>. The broken page
+         announces a hint and no name, and the hint disappears when the user types. The
+         fixed page has a visible <code>&lt;label&gt;</code>, which gives the field a
+         name.
       </p>
    </section>
 
@@ -225,10 +221,10 @@ a1 sr read --phrase</code></pre>
       <h2 id="status">Check that a confirmation is announced</h2>
       <p>
          Continue in the same session, with the dialog still open from
-         <a href="#dialog">the dialog section</a>. Fill in the form and send it. The first
-         line moves to the email field. The broken page needs that line, because focus is
-         not in the dialog. The checkpoint marks the transcript so that
-         <code>sr expect</code> reads only what came after it.
+         <a href="#dialog">the dialog section</a>. The first line moves to the email
+         field. The broken page needs that line, because focus is not in the dialog. The
+         checkpoint limits <code>sr expect</code> to what the screen reader announced
+         after it.
       </p>
       <pre><code>a1 sr goto --role textbox --name "Email address"
 a1 sr type "sam@northwind.test"
@@ -248,14 +244,14 @@ a1 sr expect "Invitation sent" --since invite</code></pre>
          </table>
       </div>
       <p>
-         Problem 10: both pages show the same green confirmation. The fixed page puts it in a
-         <code>role="status"</code> element that is on the page before the form is sent. The
-         screen reader then announces it without moving focus. The broken page adds a plain
-         <code>&lt;p&gt;</code>, and a screen reader has no reason to read it.
+         Problem 10: both pages show the same green confirmation. The fixed page puts it
+         in a <code>role="status"</code> element that is on the page before the form is
+         sent. The screen reader then announces it without moving focus. The broken page
+         adds a plain <code>&lt;p&gt;</code>, which a screen reader does not announce.
       </p>
       <p>
-         This is criterion 4.1.3 Status Messages. <code>a1 wcag</code> prints any criterion
-         with how to test it and what to do when it fails.
+         This is criterion 4.1.3 Status Messages. <code>a1 wcag</code> prints how to test
+         it and what to do when it fails.
       </p>
       <pre><code>a1 wcag 4.1.3</code></pre>
       <pre data-label="OUTPUT"><code>{wcagStatus.trimEnd()}</code></pre>
@@ -266,16 +262,14 @@ a1 sr expect "Invitation sent" --since invite</code></pre>
    <section>
       <h2 id="agent">Give the same tests to an AI agent</h2>
       <p>
-         Each MCP tool calls the same function as the matching command, so an agent gets the
-         same results. Add the server to your agent's MCP configuration.
+         The MCP tools give an agent the same results as the commands. Add the server to
+         your agent's MCP configuration.
       </p>
       <pre data-label="CONFIG"><code>{mcpConfig.trimEnd()}</code></pre>
       <pre data-label="AI AGENT PROMPT"><code>{`Check ${practiceURL} with a11ied. Report every axe violation. Then test three things axe cannot: whether Tab reaches the status filter chips, whether opening the Invite member dialog moves focus into it, and whether sending the invite announces a confirmation. Compare each answer with ${fixedURL}`}</code></pre>
       <p>
-         The agent calls <code>check</code>, then <code>run_axe</code> with
-         <code>ruleIds</code>, <code>tree</code>, <code>sr_session</code>,
-         <code>sr_action</code>, and <code>sr_expect</code>. See
-         <a href="/guides/agents">set up an AI agent</a>.
+         See <a href="/guides/agents">set up an AI agent</a> and the
+         <a href="/reference/mcp">MCP tools</a>.
       </p>
    </section>
 
@@ -301,10 +295,9 @@ a1 sr expect "Invitation sent" --since invite</code></pre>
          </table>
       </div>
       <p>
-         These ten were built in on purpose. A full audit of the same page found 14, some of
-         them beyond the ten, such as text field borders with too little contrast. Browse
-         the <a href="/example-audit/">example audit report</a> to see how an audit writes
-         them up.
+         A full audit of the same page found 14 problems, some of them beyond these ten,
+         such as text field borders with too little contrast. See the
+         <a href="/example-audit/">example audit report</a>.
       </p>
       <p>
          Run the same commands on your own page: <code>a1 check</code> first,
@@ -317,7 +310,7 @@ a1 sr expect "Invitation sent" --since invite</code></pre>
       <h2 id="next">Next steps</h2>
       <dl class="defs">
          <dt><a href="/guides/screen-reader">Test with a screen reader</a></dt>
-         <dd>Every <code>a1 sr</code> command used here, in detail.</dd>
+         <dd>Every <code>a1 sr</code> command in detail.</dd>
          <dt><a href="/guides/visual-checks">Check zoom, reflow, and focus</a></dt>
          <dd>See the contrast, focus, and layout problems in screenshots.</dd>
          <dt><a href="/guides/patterns">Check a widget against its ARIA pattern</a></dt>

@@ -19,7 +19,7 @@ const toc = [
 
 <DocShell
    title="Troubleshooting"
-   summary="<p>Fixes for the errors a1 prints most often. Each entry starts with the symptom or the text of the error message, so you can search this page for your error.</p>"
+   summary="<p>Fixes for the errors a1 prints most often. Each entry starts with the symptom or the error text, so you can search this page for it.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -27,8 +27,8 @@ const toc = [
       <h2 id="doctor">Start with doctor</h2>
       <pre><code>a1 doctor</code></pre>
       <p>
-         <code>doctor</code> checks the browser and each screen reader. When something is
-         missing, it prints the command that fixes it under <strong>Action items</strong>.
+         <code>doctor</code> checks the browser and each screen reader, and prints the
+         command that fixes each missing thing under <strong>Action items</strong>.
          <code>a1 setup</code> runs the setup steps for VoiceOver or NVDA.
       </p>
    </section>
@@ -36,8 +36,8 @@ const toc = [
    <section>
       <h2 id="command">a1 is missing or is the wrong program</h2>
       <p>
-         The npm package is named <code>a11ied</code>. It installs one command under two
-         names, <code>a1</code> and <code>a11ied</code>. An unrelated npm package is named
+         The <code>a11ied</code> npm package installs one command under two names,
+         <code>a1</code> and <code>a11ied</code>. An unrelated npm package is named
          <code>a1</code>, and <code>npx a1</code> downloads that one when a11ied is not
          installed. Check which program you have.
       </p>
@@ -46,9 +46,9 @@ const toc = [
          <dt>The shell cannot find <code>a1</code></dt>
          <dd>Run <code>npx a11ied setup</code> and accept the global install, or run a single command with <code>npx a11ied</code> in place of <code>a1</code>.</dd>
          <dt><code>npx a1</code> in a project does something else</dt>
-         <dd>Add a11ied to the project with <code>npm install --save-dev a11ied</code>. After that, <code>npx a1</code> runs the project's copy.</dd>
+         <dd>Run <code>npm install --save-dev a11ied</code>. After that, <code>npx a1</code> runs the project's copy.</dd>
          <dt>The version is older than these docs describe</dt>
-         <dd>Run <code>a1 update</code>. A global copy and a project's copy can be different versions, and <code>npx a1</code> inside a project runs the project's copy.</dd>
+         <dd>Run <code>a1 update</code>. A global copy and a project's copy can be different versions.</dd>
          <dt>Node.js is too old</dt>
          <dd>a11ied needs Node.js 24 or later. Check with <code>node --version</code>.</dd>
       </dl>
@@ -58,21 +58,18 @@ const toc = [
       <h2 id="load">The page did not load</h2>
       <pre data-label="OUTPUT"><code>✗ Error (target-unavailable): Could not load "http://localhost:3000/": net::ERR_CONNECTION_REFUSED. Check the address, and that the server is running.</code></pre>
       <p>
-         Nothing is listening at that address. Start your development server, check the port,
-         and run the command again.
+         Nothing is listening at that address. Start your development server, or correct the
+         port.
       </p>
       <pre data-label="OUTPUT"><code>✗ Error (target-unavailable): http://localhost:3000/chekout answered HTTP 404, so the page was not checked. Check the address. A page that needs a sign-in also answers with an error.</code></pre>
       <p>
-         The server answered with an error status, 400 or higher. a1 does not check the
-         error page, because the result would be about that page and not the one you asked
-         for. Correct the address, or sign in as described below.
+         a1 does not check a page that answers with status 400 or higher, because the result
+         would be about the error page. Correct the address, or sign in as described below.
       </p>
       <p>
-         When a page loads slowly and the command times out, raise the limit with
+         When a slow page makes the command time out, raise the limit with
          <code>--timeout &lt;ms&gt;</code>. The default is 10000 for <code>check</code>,
-         <code>axe</code>, and <code>tree</code>, and 30000 for <code>capture</code>. For a
-         page that draws itself after loading, <code>--wait-for &lt;css&gt;</code> waits until
-         an element appears.
+         <code>axe</code>, and <code>tree</code>, and 30000 for <code>capture</code>.
       </p>
       <p>
          For a page behind a sign-in, <code>a1 check</code> and <code>a1 capture</code> take
@@ -85,13 +82,13 @@ const toc = [
       <h2 id="browser">No browser was found</h2>
       <pre data-label="OUTPUT"><code>✗ Error (browser-unavailable): No usable Chromium-family browser is available for Playwright automation.</code></pre>
       <p>
-         a1 uses a browser that is installed on the system: Chrome, Edge, Brave, or Chromium.
-         On a machine with none, such as a CI image, install one:
+         a1 uses an installed Chrome, Edge, Brave, or Chromium. On a machine with none, such
+         as a CI image, install one:
       </p>
       <pre><code>npx playwright install chromium</code></pre>
       <p>
-         Scans and the accessibility tree need a browser. The simulated screen reader uses
-         one too, and without one it falls back to jsdom, where page scripts do not run.
+         Scans and the accessibility tree need a browser. Without one, the simulated screen
+         reader falls back to jsdom, where page scripts do not run.
       </p>
    </section>
 
@@ -99,15 +96,15 @@ const toc = [
       <h2 id="session">No active session</h2>
       <pre data-label="OUTPUT"><code>✗ Error (missing-session): No active screen reader session. Start one with "a1 sr start &lt;url&gt; --sr virtual" for the simulated reader. Without --sr, the command starts the screen reader that is set up on this computer.</code></pre>
       <p>
-         Most <code>a1 sr</code> commands act on a running session. Start one first.
+         Most <code>a1 sr</code> commands need a running session. Start one:
       </p>
       <pre><code>a1 sr start --sr virtual http://localhost:3000/</code></pre>
       <p>
-         A session ends after 30 idle minutes, so this error can appear when you come back
-         from a break. A session also ends when <code>a1 sr open</code> cannot load the page,
-         and its transcript is not kept. The <code>sr open</code> error says that the session
-         ended. To keep a transcript, write it with <code>a1 sr transcript --out</code> before
-         you open another page.
+         A session ends after 30 idle minutes, so this error can appear after a break. A
+         session also ends when <code>a1 sr open</code> cannot load the page, as the
+         <code>sr open</code> error says, and its transcript is not kept. To keep a
+         transcript, write it with <code>a1 sr transcript --out</code> before you open
+         another page.
       </p>
    </section>
 
@@ -115,28 +112,26 @@ const toc = [
       <h2 id="reader">VoiceOver or NVDA is not ready</h2>
       <pre><code>a1 doctor --task reader</code></pre>
       <p>
-         The report lists each thing a real screen reader session needs, with a cross (✗)
-         on what is missing. The command that fixes it is under
-         <strong>Action items</strong>. Most of the time that command is
+         The report puts a cross (✗) on each thing a real screen reader session still
+         needs. Run the command under <strong>Action items</strong>, most often
          <code>a1 setup</code>. See
          <a href="/guides/screen-reader#setup">set up VoiceOver or NVDA</a> for the checks
-         that setup cannot fix by itself.
+         that setup cannot fix.
       </p>
    </section>
 
    <section>
       <h2 id="voiceover">VoiceOver started unexpectedly</h2>
       <p>
-         Stop VoiceOver, then pass <code>--sr</code> to say which screen reader you want.
+         Stop VoiceOver, then pass <code>--sr</code> to choose a screen reader.
       </p>
       <pre><code>a1 sr stop
 a1 sr walk http://localhost:3000/ --sr virtual</code></pre>
       <p>
          Without <code>--sr</code>, <code>sr start</code> and <code>sr walk</code> use
-         VoiceOver on a Mac that is set up for it. <code>sr press</code>,
-         <code>sr type</code>, and <code>sr do</code> do the same when no session is active.
-         See <a href="/screen-readers#default">which screen reader runs by default</a> for
-         the full rule.
+         VoiceOver on a Mac that is set up for it. So do <code>sr press</code>,
+         <code>sr type</code>, and <code>sr do</code> when no session is active. See
+         <a href="/screen-readers#default">which screen reader runs by default</a>.
       </p>
       <p>Put <code>--sr virtual</code> in every script and CI step.</p>
    </section>
@@ -153,7 +148,7 @@ a1 sr walk http://localhost:3000/ --sr virtual</code></pre>
          <dt>The words are in a different order</dt>
          <dd>The simulated screen reader says the role first: <code>button, Pay</code>. Match a shorter string, such as <code>Pay</code>.</dd>
          <dt><code>expect --since</code> checked 0 phrases</dt>
-         <dd>Either the checkpoint was set after the action, or the action announced nothing. Set the checkpoint before the action. If it still checks 0 phrases, the silence is the defect.</dd>
+         <dd>The checkpoint was set after the action, or the action announced nothing. Set the checkpoint before the action. If the count is still 0, the silence is the defect.</dd>
          <dt><code>wait --for</code> never matches</dt>
          <dd><code>wait</code> matches only announcements made after it starts. For one that already happened, use <code>expect --since</code>.</dd>
          <dt>The announcement arrives late</dt>
@@ -164,8 +159,8 @@ a1 sr walk http://localhost:3000/ --sr virtual</code></pre>
    <section>
       <h2 id="empty">The result is missing something</h2>
       <p>
-         a1 tests the page as it is when the command runs. A dialog, a menu, or an error
-         message that appears only after a click is not there yet.
+         a1 tests the page as it is when the command runs. Content that appears only after a
+         click, such as a dialog, is not there yet.
       </p>
       <dl class="defs defs--wide">
          <dt>Content behind a click</dt>
@@ -176,8 +171,8 @@ a1 sr walk http://localhost:3000/ --sr virtual</code></pre>
          <dd>Start a session, get there with <code>a1 sr</code>, and read it from the session.</dd>
       </dl>
       <p>
-         After a page loads, a1 waits up to three seconds for animations to finish, so a page
-         that fades in is tested as it ends up.
+         a1 waits up to three seconds after load for animations to finish, so a page that
+         fades in is tested as it ends up.
       </p>
    </section>
 

@@ -15,7 +15,7 @@ const toc = [
 
 <DocShell
    title="Screen readers"
-   summary="<p>a11ied drives three screen readers with the same commands: VoiceOver, NVDA, and a simulated one that runs anywhere. This page explains what each is good for and what a result from each one proves.</p>"
+   summary="<p>a11ied drives three screen readers with the same commands: VoiceOver, NVDA, and a simulated one that runs anywhere. This page explains when to use each one and what its results prove.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -42,24 +42,22 @@ const toc = [
    <section>
       <h2 id="virtual">What the simulated screen reader is</h2>
       <p>
-         The simulated screen reader is software that reads the page's accessibility tree:
-         the structure a browser gives to assistive technology. From the tree it works out
-         what a screen reader would announce for each element. It makes no sound and takes
-         over nothing.
+         The simulated screen reader is software that reads the page's
+         <a href="/glossary#accessibility-tree">accessibility tree</a> and works out what a
+         screen reader would announce for each element. It makes no sound and takes over
+         nothing.
       </p>
       <p>It runs in one of two engines, and tells you which when a session starts.</p>
       <dl class="defs">
          <dt><code>browser</code></dt>
-         <dd>A headless Chromium page. Page scripts run, so dialogs open and live regions are announced. This is what you get for a URL.</dd>
+         <dd>A headless Chromium page, used for a URL. Page scripts run, so dialogs open and live regions are announced.</dd>
          <dt><code>jsdom</code></dt>
-         <dd>An in-memory document with no browser. Page scripts do not run, so only what is in the markup is announced. This is what you get for inline HTML in a test, or when no Chromium browser is installed.</dd>
+         <dd>An in-memory document with no browser, used for inline HTML in a test or when no Chromium browser is installed. Page scripts do not run, so only what is in the markup is announced.</dd>
       </dl>
       <p>
-         The simulated screen reader is a model, and a real screen reader differs from it.
-         VoiceOver and NVDA word things differently from the model and from each other, and
-         each has bugs and shortcuts the model does not have. A transcript from the simulated
-         screen reader shows what the page exposes. It does not show what VoiceOver or NVDA
-         says.
+         The simulated screen reader is a model. VoiceOver and NVDA word things differently
+         from it and from each other, and each has bugs and shortcuts it does not have. Its
+         transcript shows what the page exposes, not what VoiceOver or NVDA says.
       </p>
    </section>
 
@@ -67,36 +65,34 @@ const toc = [
       <h2 id="choose">Which screen reader to use</h2>
       <dl class="defs">
          <dt>Simulated</dt>
-         <dd>While you build. In tests. In CI. For an AI agent. It is fast, it gives the same result on every machine, and tests can run many at once.</dd>
+         <dd>While you build. In tests. In CI. For an AI agent. It is fast, gives the same result on every machine, and tests can run many at once.</dd>
          <dt>VoiceOver or NVDA</dt>
          <dd>Before a release. To reproduce a user's bug report. To record evidence for an audit. Whenever the question is what a real user hears.</dd>
       </dl>
       <p>
-         A good habit: develop against the simulated screen reader, then confirm the
-         behavior that matters once with a real one.
+         Develop against the simulated screen reader, then confirm the behavior that matters
+         once with a real one.
       </p>
    </section>
 
    <section>
       <h2 id="default">Which screen reader runs by default</h2>
       <p>
-         Without <code>--sr</code>, <code>a1 sr start</code> uses the screen reader of the
-         platform when it is set up: VoiceOver on macOS, NVDA on Windows. Otherwise it uses
-         the simulated one and prints a warning that says so. On Linux it is always the
-         simulated one.
+         Without <code>--sr</code>, <code>a1 sr start</code> uses the platform's screen reader
+         when it is set up: VoiceOver on macOS, NVDA on Windows. Otherwise it uses the
+         simulated one and prints a warning. On Linux it always uses the simulated one.
       </p>
       <p>
-         <code>a1 sr walk</code> follows the same rule when it has to start a session. So do
-         <code>sr press</code>, <code>sr type</code>, and <code>sr do</code>: with no active
-         session, each starts one. Most other <code>a1 sr</code> commands exit 2 when no
-         session is active.
+         <code>a1 sr walk</code>, <code>sr press</code>, <code>sr type</code>, and
+         <code>sr do</code> follow the same rule: with no active session, each starts one.
+         Most other <code>a1 sr</code> commands exit 2 when no session is active.
       </p>
       <p>
          A real screen reader takes over the keyboard and speaks. If that is not what you
          want, pass <code>--sr virtual</code>. Put it in every script and CI step.
       </p>
       <p>
-         Tests are different. <code>screenReader()</code> in <code>a11ied/test</code> and the
+         In tests, <code>screenReader()</code> in <code>a11ied/test</code> and the
          <code>a11ied/vitest</code> fixture use the simulated screen reader unless the test
          asks for another.
       </p>
@@ -107,13 +103,10 @@ const toc = [
       <pre><code>a1 setup
 a1 doctor --task reader</code></pre>
       <p>
-         <code>a1 setup</code> runs Guidepup's setup. On macOS it lets scripts control
-         VoiceOver. On Windows it installs a copy of NVDA for automation. <code>a1 doctor</code>
-         then shows what is ready, with the command for anything that is not.
-      </p>
-      <p>
-         See <a href="/guides/screen-reader#setup">set up VoiceOver or NVDA</a> for each
-         step, what a ready machine prints, and what to do when a check fails.
+         <code>a1 setup</code> lets scripts control VoiceOver on macOS, or installs a copy of
+         NVDA for automation on Windows. <code>a1 doctor</code> then shows what is ready,
+         with the command for anything that is not. See
+         <a href="/guides/screen-reader#setup">set up VoiceOver or NVDA</a> for each step.
       </p>
    </section>
 
@@ -136,8 +129,7 @@ a1 doctor --task reader</code></pre>
       <p>
          TalkBack is not an <code>--sr</code> choice. <a href="/reference/cli#talkback"><code>a1
          talkback</code></a> turns it on or off on a phone or emulator and prints what it
-         says as focus moves. See <a href="/guides/mobile">test a mobile app</a> for what the
-         device needs and how to read the result.
+         says as focus moves. See <a href="/guides/mobile">test a mobile app</a>.
       </p>
       <p>
          For speech recorded from VoiceOver, TalkBack, NVDA, and JAWS on specific ARIA

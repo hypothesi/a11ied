@@ -113,8 +113,8 @@ const reportAlt =
                      <h2 id="audit-heading">Automated accessibility audits</h2>
                      <p class="section-lead">
                         Ask your AI coding agent to audit a site against WCAG. It tests each page
-                        with a scan, the keyboard, and a screen reader, and can split the work
-                        among its own subagents. a11ied tracks every check and writes the report.
+                        with a scan, the keyboard, and a screen reader. a11ied tracks every check
+                        and writes the report.
                      </p>
                      <p class="section-lead">
                         The report gives a verdict, what to fix first, and what could not be
@@ -137,15 +137,10 @@ const reportAlt =
                   <div class="audit-copy">
                      <h3>Watch the audit while it runs</h3>
                      <p class="section-lead">
-                        An audit of a whole site takes a while. Your agent offers a live dashboard
-                        when it starts an audit, or you can run <code>a1 audit dashboard</code>
-                        yourself. The dashboard shows how far the audit is, which worker is testing
-                        which page, each page by kind of test, and the findings so far.
-                     </p>
-                     <p class="section-lead">
-                        It also shows what is blocked and needs you, such as a missing test
-                        account, and links to the report in progress. The page updates as the
-                        work is done, and you can pause the updates.
+                        Your agent offers a live dashboard when it starts an audit, or you can run
+                        <code>a1 audit dashboard</code> yourself. The dashboard shows how far the
+                        audit is, which worker is testing which page, the findings so far, and
+                        what is blocked and needs you, such as a missing test account.
                      </p>
                      <div class="actions">
                         <a class="button" href="/guides/audit#track">How to watch progress</a>
@@ -174,7 +169,7 @@ const reportAlt =
                      <h3><span class="step">Step 2</span> Ask your agent for an audit</h3>
                      <p>
                         Say what to audit and what the agent must not do, such as sending a form.
-                        The agent runs the <code>a1 audit</code> commands. You do not have to.
+                        The agent runs the <code>a1 audit</code> commands.
                      </p>
                      <pre data-label="AI AGENT PROMPT"><code>{AUDIT_PROMPT}</code></pre>
                      <p><a href="/guides/audit">Audit a site with AI agents</a></p>
@@ -202,13 +197,11 @@ const reportAlt =
                      <h3>Capture a log of all screen reader output</h3>
                      <p>
                         Drive VoiceOver on macOS, NVDA on Windows, or a simulated screen reader that
-                        runs on any machine, all with the same commands. Move by heading, open a
-                        dialog, send a form.
+                        runs on any machine, all with the same commands.
                      </p>
                      <p>
                         a11ied logs every announcement, in order, in a transcript that you can save
-                        to a file. In this example a dialog opens: its name is announced, then
-                        focus moves to its first field.
+                        to a file. In this example a dialog opens and its name is announced.
                      </p>
                      <p><a href="/guides/screen-reader">Test with a screen reader</a></p>
                   </div>
@@ -223,14 +216,12 @@ const reportAlt =
                   <div class="feature-copy">
                      <h3>Write end-to-end tests for screen reader behavior</h3>
                      <p>
-                        Drive a screen reader from Vitest, Jest, Mocha, or Playwright Test. Move by
-                        heading or landmark, press keys, and type into fields. Then assert on what
-                        was announced, where the cursor is, and in what order.
+                        Drive a screen reader from Vitest, Jest, Mocha, or Playwright Test, then
+                        assert on what was announced, where the cursor is, and in what order.
                      </p>
                      <p>
-                        When a test fails, the error shows what the screen reader said. The output
-                        here is this test run against a page where the dialog opens and nothing is
-                        announced.
+                        When a test fails, the error shows what the screen reader said. Here the
+                        dialog opens and nothing is announced.
                      </p>
                      <p><a href="/guides/vitest">Test with Vitest</a></p>
                   </div>
@@ -246,13 +237,12 @@ const reportAlt =
                      <h3>Give your AI coding agent accessibility tools</h3>
                      <p>
                         Add one block of configuration, and Claude Code, Cursor, or any other agent
-                        that supports MCP gets 37 tools. The tools scan a page, drive a screen
-                        reader, check a widget against its ARIA pattern, and look up a criterion.
-                        The agent can then test the interface it writes.
+                        that supports MCP gets 37 tools. The agent can then scan a page, drive a
+                        screen reader, and test the interface it writes.
                      </p>
                      <p>
-                        In this example the agent asks whether a dialog is announced. a11ied answers
-                        that it is not, so the agent can fix the dialog and check again.
+                        Here the agent asks whether a dialog is announced. a11ied answers that it
+                        is not, so the agent can fix the dialog and check again.
                      </p>
                      <p><a href="/guides/agents">Set up an AI agent</a></p>
                   </div>
@@ -272,8 +262,7 @@ const reportAlt =
                         and a command that looks up the fix.
                      </p>
                      <p>
-                        It also lists the criteria on that page that need a manual test, so you
-                        know what to check next.
+                        It also lists the criteria on that page that need a manual test.
                      </p>
                      <p><a href="/guides/violations">Fix scan failures</a></p>
                   </div>
@@ -321,7 +310,7 @@ const reportAlt =
                   </li>
                   <li class="card">
                      <h3>Check widgets against W3C ARIA patterns</h3>
-                     <p>For a widget such as a combobox or dialog, this command presses every key the W3C's ARIA pattern documents and reports the keys that do nothing. It knows the 68 examples in the W3C's ARIA Authoring Practices Guide.</p>
+                     <p>For a widget such as a combobox, this command presses every key the W3C's ARIA pattern documents and reports the keys that do nothing. It knows the 68 examples in the W3C's ARIA Authoring Practices Guide.</p>
                      <p class="card-command"><code>a1 pattern check</code></p>
                      <p><a href="/guides/patterns">Check a widget against its ARIA pattern</a></p>
                   </li>
@@ -345,7 +334,7 @@ const reportAlt =
                   </li>
                   <li class="card">
                      <h3>Print a page's accessibility tree</h3>
-                     <p>See the roles, names, and states a screen reader works from. Filter the tree by role or name, or click a control first to open a menu or dialog.</p>
+                     <p>See the roles, names, and states a screen reader works from. Filter the tree by role or name.</p>
                      <p class="card-command"><code>a1 tree</code></p>
                      <p><a href="/reference/cli#tree">Print the accessibility tree</a></p>
                   </li>

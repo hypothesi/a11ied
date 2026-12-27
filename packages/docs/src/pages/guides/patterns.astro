@@ -31,7 +31,7 @@ const toc = [
 <DocShell
    title="Check a widget against its ARIA pattern"
    metaDescription="Look up the keys and attributes the W3C requires for a custom widget, such as a dialog or tabs. Then press those keys on your page and see which ones fail."
-   summary={`<p>You have built a custom widget, such as a dialog, tabs, or a combobox. This guide shows you how to look up the keys and attributes the W3C's guide requires for it, then press those keys on your page and see which ones fail. You need a1 installed. See the <a href="/quickstart">quickstart</a>.</p>`}
+   summary={`<p>Look up the keys and attributes the W3C's guide requires for a custom widget, such as a dialog. Then press those keys on your page and see which ones fail. You need a1 installed: see the <a href="/quickstart">quickstart</a>.</p>`}
    links={docsLinks}
    toc={toc}
 >
@@ -40,9 +40,9 @@ const toc = [
       <p>
          The <abbr title="ARIA Authoring Practices Guide">APG</abbr> is the W3C's guide to
          building widgets with <abbr title="Accessible Rich Internet Applications">ARIA</abbr>.
-         A pattern is the APG's description of one kind of widget, such as a dialog or a
-         combobox: the keys it responds to, and the roles and states it needs.
-         <code>a1 pattern list</code> prints all 30 patterns.
+         A pattern is the APG's description of one kind of widget, such as a dialog: the keys
+         it responds to, and the roles and states it needs. <code>a1 pattern list</code>
+         prints all 30 patterns.
       </p>
       <pre><code>a1 pattern list</code></pre>
       <pre data-label="OUTPUT"><code>{patternList.trimEnd()}</code></pre>
@@ -65,29 +65,22 @@ const toc = [
       <h2 id="read">Read the keyboard and attribute tables</h2>
       <p>
          <code>a1 pattern dialog-modal</code> prints the APG's full text for the pattern.
-         <code>--section keyboard</code> limits it to the keyboard part. The example is
-         shorter, and the check tests against the example.
+         The example is shorter, and the check tests against the example.
       </p>
       <pre><code>a1 pattern dialog</code></pre>
       <pre data-label="OUTPUT"><code>{patternDialog.trimEnd()}</code></pre>
-      <dl class="defs">
-         <dt>Keyboard support</dt>
-         <dd>Each key the widget must respond to, and what it must do. The check presses every key in this table.</dd>
-         <dt>Role, property, state, and tabindex</dt>
-         <dd>The role and each attribute the example sets, and the element it sets them on. The check looks for each one on your widget.</dd>
-      </dl>
       <p>
-         The pattern's text has one requirement that is not in the example's tables: when
-         the dialog opens, focus moves into it. The check does not test that requirement.
+         The check presses every key under <strong>Keyboard support</strong>. It looks on
+         your widget for the role and each attribute under
+         <strong>Role, property, state, and tabindex</strong>.
       </p>
    </section>
 
    <section>
       <h2 id="check">Check the widget on your page</h2>
       <p>
-         The docs' <a href="/guides/demo">practice page</a> has an
-         <strong>Invite member</strong> dialog that is built wrong. A second copy of the
-         page has it fixed. Check the broken one first.
+         The docs' <a href="/guides/demo">practice page</a> has a broken
+         <strong>Invite member</strong> dialog, and a fixed copy. Check the broken one first.
       </p>
       <pre><code>a1 pattern check {practiceURL} --pattern dialog {widget}</code></pre>
       <dl class="defs">
@@ -96,7 +89,7 @@ const toc = [
          <dt><code>--selector</code></dt>
          <dd>A CSS selector that matches your widget and nothing else. The check stops if it matches no element or more than one.</dd>
          <dt><code>--click</code></dt>
-         <dd>Clicks this element after the page loads. Here it opens the dialog. Leave it out for a widget that is on the page from the start.</dd>
+         <dd>Clicks this element after the page loads, here to open the dialog. Leave it out for a widget that is already on the page.</dd>
       </dl>
       <pre data-label="OUTPUT"><code>{patternCheckBroken.trimEnd()}</code></pre>
       <p>The command exits 4, because one key failed.</p>
@@ -106,26 +99,25 @@ const toc = [
       <h2 id="result">Read the result</h2>
       <p>
          Before each key, the check loads the page again, clicks <code>--click</code>, and
-         puts focus in the widget. Focus goes on the widget itself if it can take focus, or
-         on the first element inside it that can. Then the check presses the key and
-         compares the widget before and after. The <strong>Keyboard</strong> table has
-         three results.
+         puts focus on the widget, or on the first element inside it that can take focus.
+         Then it presses the key and compares the widget before and after. The
+         <strong>Keyboard</strong> table has three results.
       </p>
       <dl class="defs">
          <dt><code>NO EFFECT</code></dt>
-         <dd>The key changed nothing. This is a failure. Here, Escape does not close the dialog.</dd>
+         <dd>The key changed nothing. This is a failure.</dd>
          <dt><code>changed</code></dt>
-         <dd>Something changed: focus, an ARIA state attribute, or the accessibility tree, as the Observed column says. The check does not decide whether the change is the one the APG describes. Read the description under the key and decide.</dd>
+         <dd>The Observed column says what changed: focus, an ARIA state attribute, or the accessibility tree. You decide whether that is the change the description under the key requires.</dd>
          <dt><code>not tested</code></dt>
          <dd>No single key matches the row, such as "printable characters".</dd>
       </dl>
       <p>
-         Tab and Shift+Tab say <code>changed</code> on the broken page. That is all the
-         check can say: focus moved. It does not test that Tab wraps from the last control
-         to the first. It also does not test that focus moves into the dialog when it opens,
-         because the check puts focus there itself. On the broken page, focus stays outside
-         the dialog, as the <a href="/guides/demo#dialog">practice page guide</a> shows with
-         a screen reader.
+         Tab and Shift+Tab say <code>changed</code> on the broken page, which means only
+         that focus moved. The check does not test that Tab wraps from the last control to
+         the first. It also cannot test that focus moves into the dialog when it opens,
+         which the pattern's text requires, because the check puts focus there itself. On
+         the broken page, focus stays outside the dialog: see the
+         <a href="/guides/demo#dialog">practice page guide</a>.
       </p>
       <p>The <strong>Attributes</strong> table also has three results.</p>
       <dl class="defs">
@@ -137,8 +129,8 @@ const toc = [
          <dd>The attribute refers to an <code>id</code> the page does not have. This is a failure. In JSON the status is <code>broken-reference</code>.</dd>
       </dl>
       <p>
-         An absent attribute is not always a problem. The widget can be in a state where the
-         attribute is not needed, or it can meet the requirement another way. In
+         An absent attribute is not always a problem. The widget can be in a state that does
+         not need the attribute, or can meet the requirement another way. In
          <strong>May not apply</strong>, <code>rows: none</code> means no keyboard row
          mentions that attribute.
       </p>
@@ -158,8 +150,8 @@ const toc = [
          Some examples have more than one keyboard table, such as a combobox with its list
          closed and open. The check presses the keys of the first table and lists the others
          at the end of its output. <code>--table</code> picks another table, and
-         <code>--setup</code> presses keys first to put the widget in the state that table
-         describes. See <a href="/reference/cli#pattern">the CLI reference</a>.
+         <code>--setup</code> first presses keys to put the widget in that table's state.
+         See <a href="/reference/cli#pattern">the CLI reference</a>.
       </p>
    </section>
 
@@ -167,30 +159,24 @@ const toc = [
       <h2 id="fix">Fix the widget and check again</h2>
       <p>
          The fixed page uses a <code>&lt;dialog&gt;</code> element opened with
-         <code>showModal()</code>, and gives it
-         <code>aria-labelledby="invite-title"</code>, the ID of its heading. Run the same
-         check on it.
+         <code>showModal()</code>, with <code>aria-labelledby</code> set to the ID of its
+         heading. Run the same check on it.
       </p>
       <pre><code>a1 pattern check {fixedURL} --pattern dialog {widget}</code></pre>
       <pre data-label="OUTPUT"><code>{patternCheckFixed.trimEnd()}</code></pre>
       <p>
-         The command exits 0. Escape now changes focus, the ARIA attributes, and the
-         accessibility tree: the dialog closes. <code>aria-labelledby</code> is present.
-         The <code>dialog</code> role is present without a <code>role</code> attribute,
-         because <code>&lt;dialog&gt;</code> has that role.
-      </p>
-      <p>
-         <code>aria-modal</code> is now absent. A <code>&lt;dialog&gt;</code> opened with
-         <code>showModal()</code> is modal without it, so this row is not a problem. The
-         check cannot know that. The next step records it.
+         The command exits 0: Escape now closes the dialog, and
+         <code>aria-labelledby</code> is present. <code>aria-modal</code> is now absent. A
+         <code>&lt;dialog&gt;</code> opened with <code>showModal()</code> is modal without
+         it, so this row is not a problem. The check cannot know that. The next step records
+         it.
       </p>
    </section>
 
    <section>
       <h2 id="record">Record what the check cannot decide</h2>
       <p>
-         A judgment is a person's or an agent's decision on something no tool measures.
-         Here, it is your decision on one row of the example. a1 saves each judgment in an
+         A judgment is your decision on one row of the example. a1 saves each judgment in an
          evidence file, and the next check reads it. Start by listing the rows that have no
          judgment.
       </p>
@@ -199,9 +185,7 @@ const toc = [
       <p>
          Each line is a row key: the row's name in the APG and its position in its table.
          <code>pattern pending</code> lists every row that has no judgment, except an
-         attribute row that the check found <code>present</code>. That is why
-         <code>dialog-role[0]</code> and <code>aria-labelledby[1]</code> are not in the
-         list.
+         attribute row that the check found <code>present</code>.
       </p>
       <p>
          <code>--selector</code> is required. Pass the same <code>--selector</code> and
@@ -209,7 +193,7 @@ const toc = [
       </p>
       <p>
          Record one row with <code>pattern record</code>. Copy the command at the end of
-         the output above. Change the row key to record another row, and replace
+         the output, change the row key if you want another row, and replace
          <code>&lt;outcome&gt;</code> and <code>&lt;why&gt;</code>. Keep the row key in
          quotes, because zsh reads square brackets as a file name pattern.
       </p>
@@ -232,9 +216,8 @@ a1 pattern record ${fixedURL} --pattern dialog ${widget} --row 'aria-describedby
       <pre><code>a1 pattern pending {fixedURL} --pattern dialog {widget}</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(patternPendingAfter, practiceURL)}</code></pre>
       <p>
-         The Tab rows need a person or an agent. Press Tab from the last control in the
-         dialog, and Shift+Tab from the first, and see where focus goes. Then record each
-         row the same way.
+         For the Tab rows, press Tab from the last control in the dialog and Shift+Tab from
+         the first, and see where focus goes. Then record each row the same way.
       </p>
       <p>Run the check again. It lists your judgments under <strong>Already judged</strong>.</p>
       <pre><code>a1 pattern check {fixedURL} --pattern dialog {widget}</code></pre>
@@ -248,11 +231,10 @@ a1 pattern record ${fixedURL} --pattern dialog ${widget} --row 'aria-describedby
       </p>
       <p>
          The evidence file is <code>.a11ied/evidence.jsonl</code> in the folder you run a1
-         from, one judgment per line. The <code>written to</code> line prints its full path.
-         To use another file, set the <code>A11IED_EVIDENCE</code> environment variable, or
-         pass <code>--results &lt;path&gt;</code> to <code>check</code>,
-         <code>record</code>, and <code>pending</code>. <code>--results</code> takes
-         priority.
+         from, one judgment per line. To use another file, set the
+         <code>A11IED_EVIDENCE</code> environment variable, or pass
+         <code>--results &lt;path&gt;</code> to <code>check</code>, <code>record</code>, and
+         <code>pending</code>. <code>--results</code> takes priority.
       </p>
    </section>
 
@@ -260,45 +242,31 @@ a1 pattern record ${fixedURL} --pattern dialog ${widget} --row 'aria-describedby
       <h2 id="changes">Record again when the widget changes</h2>
       <p>
          Each judgment applies to one page address, one <code>--selector</code>, and one
-         version of the widget. a1 saves a hash of the widget's accessibility tree with the
-         judgment. When you change the widget and the tree changes, the judgment expires.
-         The check then marks it
+         version of the widget's accessibility tree. When you change the widget and the tree
+         changes, the judgment expires. The check then marks it
          <code>recorded before this widget changed; this row counts again</code>, and
          <code>pattern pending</code> lists the row again.
       </p>
       <p>
          After a fix, run <code>pattern check</code>, then <code>pattern pending</code>, and
-         record again the rows that are back. A judgment recorded for the fixed page does
-         not apply to the broken page, because the address is different.
+         record again the rows that are back.
       </p>
    </section>
 
    <section>
       <h2 id="agents">Ask an AI agent to do it</h2>
       <p>
-         The <abbr title="Model Context Protocol">MCP</abbr> server has one tool for each
-         step. Each calls the same function as the matching command.
+         The <abbr title="Model Context Protocol">MCP</abbr> server has one
+         <a href="/reference/mcp#pattern">pattern tool</a> for each step. Each calls the same
+         function as the matching command.
       </p>
-      <dl class="defs">
-         <dt><code>pattern_show</code></dt>
-         <dd><code>a1 pattern &lt;name&gt;</code> and <code>a1 pattern list</code></dd>
-         <dt><code>pattern_find</code></dt>
-         <dd><code>a1 pattern role</code> and <code>a1 pattern attribute</code></dd>
-         <dt><code>pattern_check</code></dt>
-         <dd><code>a1 pattern check</code></dd>
-         <dt><code>pattern_pending</code></dt>
-         <dd><code>a1 pattern pending</code></dd>
-         <dt><code>pattern_record</code></dt>
-         <dd><code>a1 pattern record</code></dd>
-      </dl>
       <pre data-label="AI AGENT PROMPT"><code>{`Look up the APG dialog example with a11ied. Check the Invite member dialog on ${fixedURL} against it: the selector is [data-invite-dialog], and clicking [data-open-invite] opens it. For each row the check cannot decide, test it, then record passed, failed, or inapplicable with a note. Stop when no rows are pending.`}</code></pre>
       <p>
+         The tools use the evidence file set in <code>A11IED_EVIDENCE</code>, or
+         <code>.a11ied/evidence.jsonl</code> in the folder the MCP server runs in. To use
+         another file, pass the same <code>resultsFile</code> to
          <code>pattern_check</code>, <code>pattern_record</code>, and
-         <code>pattern_pending</code> use the evidence file set in
-         <code>A11IED_EVIDENCE</code>, or <code>.a11ied/evidence.jsonl</code> in the folder
-         the MCP server runs in. To use another file, pass the same
-         <code>resultsFile</code> to all three. See
-         <a href="/reference/mcp#pattern">the pattern tools</a> and
+         <code>pattern_pending</code>. To connect an agent, see
          <a href="/guides/agents">set up an AI agent</a>.
       </p>
    </section>

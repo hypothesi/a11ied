@@ -22,17 +22,14 @@ const toc = [
 
 <DocShell
    title="Script the CLI"
-   summary="<p>Every <code>a1</code> command prints JSON with <code>--json</code> and sets its exit code by the same rules, so a shell script can read the results and stop on a failure.</p>"
+   summary="<p>Every <code>a1</code> command prints JSON with <code>--json</code> and uses the same exit codes, so a shell script can read results and stop on a failure.</p>"
    links={docsLinks}
    toc={toc}
 >
    <section>
       <h2 id="exit-codes">Exit codes</h2>
       <ExitCodes />
-      <p>
-         Fail a build on 4. It means the command worked and found a problem. The exit code is
-         all a shell script needs:
-      </p>
+      <p>Fail a build on 4: the command worked and found a problem.</p>
       <pre data-label="check.sh"><code>{`#!/usr/bin/env bash\nset -e\n\na1 axe http://localhost:3000/checkout --level AA --fail-on serious`}</code></pre>
       <p>
          <code>--fail-on</code> sets the lowest <a href="/guides/violations#impact">impact</a>
@@ -44,9 +41,8 @@ const toc = [
    <section>
       <h2 id="json">JSON output</h2>
       <p>
-         <code>--json</code> prints one object. It has the same top-level fields for every
-         command. The examples scan the docs' <a href="/guides/demo">practice page</a>, a
-         demo page with known problems.
+         <code>--json</code> prints one object with the same top-level fields for every
+         command. The examples scan the docs' <a href="/guides/demo">practice page</a>.
       </p>
       <pre><code>a1 axe {practiceURL} --json</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(axeEnvelope, practiceURL)}</code></pre>
@@ -61,8 +57,8 @@ const toc = [
       <pre><code>a1 wcag show 1.4.33 --json</code></pre>
       <pre data-label="OUTPUT"><code>{errorEnvelope.trimEnd()}</code></pre>
       <p>
-         The JSON goes to standard output. A one-line error for people goes to standard
-         error, so <code>2&gt;/dev/null</code> leaves clean JSON for a parser.
+         JSON goes to standard output and a one-line error goes to standard error, so
+         <code>2&gt;/dev/null</code> leaves clean JSON.
       </p>
    </section>
 
@@ -74,9 +70,8 @@ const toc = [
       <ul>
          <li><code>a1 wcag rule</code> for each failing rule.</li>
          <li>
-            <code>a1 sr walk</code> when a criterion needs a person to check it. The command
-            has <code>--sr virtual</code>, so it uses the simulated screen reader and can run
-            unattended.
+            <code>a1 sr walk</code> when a criterion needs a person to check it. It has
+            <code>--sr virtual</code>, so it runs unattended on the simulated screen reader.
          </li>
          <li><code>a1 pattern role</code> for the roles on the page.</li>
       </ul>
@@ -87,27 +82,26 @@ const toc = [
    <section>
       <h2 id="phrase">One line from a screen reader</h2>
       <p>
-         <code>--phrase</code> prints the announcement alone. The commands that move the
-         cursor take it, and so do <code>sr read</code>, <code>sr title</code>, and
-         <code>sr tail</code>.
+         <code>--phrase</code> prints the announcement alone, on the commands that move the
+         cursor and on <code>sr read</code>, <code>sr title</code>, and <code>sr tail</code>.
       </p>
       <pre><code>a1 sr start --sr virtual {practiceURL}
 a1 sr next heading --phrase</code></pre>
       <pre data-label="OUTPUT"><code>heading, Team, level 1</code></pre>
       <p>
-         The session stays active until <code>a1 sr stop</code>, so end the script with it.
+         End the script with <code>a1 sr stop</code>, or the session stays active.
       </p>
       <p>
-         To run several steps and checks in one command, see
-         <a href="/guides/screen-reader#batch"><code>sr batch</code></a>.
+         <a href="/guides/screen-reader#batch"><code>sr batch</code></a> runs several steps
+         and checks in one command.
       </p>
    </section>
 
    <section>
       <h2 id="baseline">Baselines</h2>
       <p>
-         A site with existing violations fails on the first run. A baseline records them, so
-         later runs fail only on new ones. Write the file once and commit it.
+         A baseline records a site's existing violations, so later runs fail only on new
+         ones. Write the file once and commit it.
       </p>
       <pre><code>a1 axe http://localhost:3000 --baseline a11y-baseline.json --update-baseline
 git add a11y-baseline.json</code></pre>
@@ -115,11 +109,9 @@ git add a11y-baseline.json</code></pre>
       <pre><code>a1 axe http://localhost:3000 --baseline a11y-baseline.json</code></pre>
       <pre data-label="OUTPUT"><code>{'  Verdict:    ✓ nothing to fix  10 findings accepted from the baseline'}</code></pre>
       <p>
-         A finding is one failing element under one rule, so the ten failing elements on the
-         practice page are ten findings. A finding is matched by its rule and its element's
-         selector. Fix one, and the next
-         <code>--update-baseline</code> removes it from the file. <code>a1 check</code> takes
-         the same two options.
+         A finding is one failing element under one rule, matched by the rule and the
+         element's selector. Fix one, and the next <code>--update-baseline</code> removes it
+         from the file. <code>a1 check</code> takes the same two options.
       </p>
    </section>
 
@@ -135,7 +127,7 @@ git add a11y-baseline.json</code></pre>
    <section>
       <h2 id="reports">Report files</h2>
       <p>
-         <code>a1 axe</code> writes two standard formats. <code>--out</code> sets the file path.
+         <code>a1 axe</code> writes two standard formats to the <code>--out</code> path.
       </p>
       <dl class="defs">
          <dt><code>--format sarif</code></dt>

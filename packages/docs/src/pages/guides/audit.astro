@@ -24,32 +24,27 @@ const toc = [
 
 <DocShell
    title="Audit a site with AI agents"
-   summary={`<p><code>a1 audit</code> organizes a WCAG audit that your own AI coding agent carries out. It splits the site into small units of work, hands them to the agent's workers, saves every result as it arrives, and writes a report you can hand to a client. <a href="/example-audit/">Browse an example report</a>.</p>`}
+   summary={`<p><code>a1 audit</code> organizes a WCAG audit that your own AI coding agent does. It splits the site into units of work, gives them to the agent's workers, saves every result, and writes a report for a client, like <a href="/example-audit/">this example</a>.</p>`}
    links={docsLinks}
    toc={toc}
 >
    <section>
       <h2 id="who">Who does the testing</h2>
       <p>
-         Your AI coding agent does. <code>a1 audit</code> does not start agents and does not
-         call a model. It stores the list of work, gives a unit to whoever asks for one,
-         checks each result that comes back, and builds the report.
+         Your AI coding agent does. <code>a1 audit</code> does not start agents or call a
+         model. It stores the list of work, gives a unit to each worker that asks, checks
+         each result, and builds the report.
       </p>
       <dl class="defs">
          <dt>Which agents</dt>
-         <dd>Any coding agent that can run terminal commands or use the <a href="/guides/agents#connect">MCP server</a>: Claude Code, Codex, Cursor, GitHub Copilot, Windsurf, and others. The <a href="/guides/agents#skills"><code>a11ied-audit</code> skill</a> teaches the agent the procedure.</dd>
+         <dd>Any coding agent that can run terminal commands or use the <a href="/guides/agents#connect">MCP server</a>, such as Claude Code, Codex, or Cursor. The <a href="/guides/agents#skills"><code>a11ied-audit</code> skill</a> teaches the agent the procedure.</dd>
          <dt>How they start</dt>
-         <dd>You ask your agent for an audit. That agent leads: it sets the scope, then starts workers as its own subagents, usually three to six. An agent that cannot start subagents does the units itself, one after another.</dd>
+         <dd>You ask your agent for an audit. That agent leads: it sets the scope, then starts workers as subagents, usually three to six. An agent that cannot start subagents does the units itself, one at a time.</dd>
          <dt>What a worker does</dt>
-         <dd>It runs <code>a1 audit next</code> to get a unit, tests the page with the other <code>a1</code> commands, and runs <code>a1 audit submit</code> with its results. Then it asks for the next unit. Over MCP it calls <code>audit_next</code> and <code>audit_submit</code> to do the same.</dd>
+         <dd>It runs <code>a1 audit next</code> to get a unit, tests the page with the other <code>a1</code> commands, runs <code>a1 audit submit</code> with its results, and repeats. Over MCP it calls <code>audit_next</code> and <code>audit_submit</code>.</dd>
          <dt>Without the skill</dt>
-         <dd>Open several agent sessions yourself and tell each one to loop on <code>a1 audit next</code> under its own worker name. The work packet it prints contains the instructions.</dd>
+         <dd>Open several agent sessions yourself and tell each one to loop on <code>a1 audit next</code> under its own worker name. The work packet it prints has the instructions.</dd>
       </dl>
-      <p>
-         The <a href="/example-audit/">example report</a> is a real audit of the docs'
-         practice page, a demo team settings screen, tested by three workers and edited by
-         a lead agent.
-      </p>
    </section>
 
    <section>
@@ -60,11 +55,11 @@ const toc = [
          <dt>Test pass</dt>
          <dd>The criteria tested with one kind of interaction: <code>semantics</code>, <code>keyboard</code>, <code>visual</code>, <code>media</code>, <code>forms</code>, <code>pointer</code>, and <code>consistency</code> across pages.</dd>
          <dt>Unit</dt>
-         <dd>One pass on one page, such as <code>P3.keyboard</code>. A worker claims a unit, tests it, and submits an outcome for each of its criteria.</dd>
+         <dd>One pass on one page, such as <code>P3.keyboard</code>. A worker submits an outcome for each of its criteria.</dd>
          <dt>Finding</dt>
          <dd>One defect. The same defect on ten pages is one finding with ten occurrences.</dd>
       </dl>
-      <p>A page is loaded and exercised once per pass, not once per criterion.</p>
+      <p>A page is loaded and tested once per pass, not once per criterion.</p>
    </section>
 
    <section>
@@ -96,7 +91,7 @@ const toc = [
       <h2 id="start">Start an audit</h2>
       <p>Install the <a href="/guides/agents#skills">agent skills</a>, then ask your agent.</p>
       <pre data-label="AI AGENT PROMPT"><code>{AUDIT_PROMPT}</code></pre>
-      <p>The lead agent runs these commands first. You can run them yourself.</p>
+      <p>The lead agent runs these commands first, or you do.</p>
       <pre><code>a1 audit init https://example.com --rule "Do not submit the contact form"
 a1 audit discover
 a1 audit scan
@@ -105,7 +100,7 @@ a1 audit status</code></pre>
          <dt><code>init</code></dt>
          <dd>Creates the audit. <code>--rule</code> states something workers must not do, and every work packet repeats it. <code>--access</code> says how to reach the target, such as where the test account is.</dd>
          <dt><code>discover</code></dt>
-         <dd>Reads the sitemap, follows links on the same site, and adds each page it finds. It stops at 50 pages unless you raise <code>--max-pages</code>. <code>--include</code> and <code>--exclude</code> filter by address, and <code>--dry-run</code> lists the pages without adding them.</dd>
+         <dd>Reads the sitemap, follows links on the same site, and adds each page it finds. It stops at 50 pages unless you raise <code>--max-pages</code>.</dd>
          <dt><code>scan</code></dt>
          <dd>Runs the automated checks on every page.</dd>
          <dt><code>status</code></dt>
@@ -150,7 +145,7 @@ a1 audit status</code></pre>
          <dt>Done by a1</dt>
          <dd>Finding pages. axe failures, which become findings. Measurements: tab order, focus styles, overflow at 320 pixels wide and at 200 percent zoom, target sizes, and lists of media and forms. Claims, progress, and the report.</dd>
          <dt>Judged by a worker</dt>
-         <dd>Every pass and every "not applicable". Whether an automated finding is real. Everything a scanner cannot see, such as whether alt text describes the image or an error message helps. Severity and the fix.</dd>
+         <dd>Every pass and every "not applicable". Whether an automated finding is real. Everything a scanner cannot see, such as whether alt text describes the image. Severity and the fix.</dd>
       </dl>
       <p>
          The scan never passes a criterion. Its measurements reach workers as facts to check.
@@ -160,9 +155,7 @@ a1 audit status</code></pre>
    <section>
       <h2 id="workers">What each worker does</h2>
       <p>
-         A worker is one of your agent's subagents, or an agent session you opened, running a
-         loop: claim a unit, test it, submit, repeat. Workers with different names take
-         different units.
+         Workers with different names take different units.
       </p>
       <pre><code>a1 audit next --worker w1
 a1 audit submit P1.keyboard --worker w1 --file result.json</code></pre>
@@ -170,7 +163,7 @@ a1 audit submit P1.keyboard --worker w1 --file result.json</code></pre>
          <dt><code>next</code></dt>
          <dd>Prints the work packet: the page, the rules, the procedure, each criterion with when it fails, the scan's measurements, findings already recorded, and a template for the submission.</dd>
          <dt><code>submit</code></dt>
-         <dd>Takes one JSON document and accepts or rejects it whole. A rejection lists every problem, such as a criterion with no outcome or a finding that does not say why it fails its criterion. For a finding on a web page, the worker gives a selector and <code>submit</code> takes the screenshot. A worker that confirms an automated finding describes it from what it observed, so the report does not repeat a scanner's rule text.</dd>
+         <dd>Takes one JSON document and accepts or rejects it whole. A rejection lists every problem, such as a criterion with no outcome. For a finding on a web page, the worker gives a selector and <code>submit</code> takes the screenshot. A worker that confirms an automated finding describes what it observed, so the report does not repeat a scanner's rule text.</dd>
       </dl>
       <p>
          VoiceOver, NVDA, and a physical device can each serve one worker at a time. When the
@@ -187,28 +180,28 @@ a1 audit findings
 a1 audit log --unit P3.forms</code></pre>
       <dl class="defs">
          <dt><code>status</code></dt>
-         <dd>Prints the progress summary: units done, working, queued, and blocked, and the criteria and findings so far.</dd>
+         <dd>Prints the progress summary.</dd>
          <dt><code>dashboard</code></dt>
          <dd>Serves the same information as a live page on your machine.</dd>
          <dt><code>findings</code></dt>
          <dd>Lists each finding recorded so far.</dd>
          <dt><code>log</code></dt>
-         <dd>Prints every claim, submission, and block in order. <code>--unit</code> limits it to one unit of work.</dd>
+         <dd>Prints every claim, submission, and block in order. <code>--unit</code> limits it to one unit.</dd>
       </dl>
       <p>
          The dashboard shows pages by test pass, which worker has which unit, what is
          blocked and why, the findings so far, and a link to the report in progress. It
-         updates every five seconds without reloading. <strong>Pause updates</strong> stops
-         the updates while you read or copy from it.
+         updates every five seconds without reloading, until you select
+         <strong>Pause updates</strong>.
       </p>
       <p>
-         When you run an audit from a chat with your agent, the agent offers to start the
-         dashboard for you and gives you its address.
+         When you ask for an audit in a chat, the agent offers to start the dashboard and
+         gives you its address.
       </p>
       <p>
          To send someone the current state,
-         <code>a1 audit dashboard --out progress.html</code> writes the same page as one file
-         and exits.
+         <code>a1 audit dashboard --out progress.html</code> writes the page as one file and
+         exits.
       </p>
    </section>
 
@@ -216,9 +209,9 @@ a1 audit log --unit P3.forms</code></pre>
       <h2 id="stuck">When something is stuck</h2>
       <dl class="defs defs--wide">
          <dt>The lead agent stopped or forgot what it was doing</dt>
-         <dd>Nothing is lost. Run <code>a1 audit status</code>, or ask the agent to. It shows what is done, in progress, queued, and blocked. Tell the agent to continue the audit: it starts workers again and they take the queued units. Start the dashboard again if you were using it.</dd>
+         <dd>Nothing is lost. Run <code>a1 audit status</code>, or ask the agent to. Then tell the agent to continue the audit: it starts workers again and they take the queued units. Start the dashboard again if you were using it.</dd>
          <dt>A worker stopped in the middle of a unit</dt>
-         <dd>Nothing is lost. Its claim ends after 20 minutes without activity and the unit returns to the queue. A worker that returns under the same name gets its unit back.</dd>
+         <dd>Its claim ends after 20 minutes without activity and the unit returns to the queue. A worker that returns under the same name gets its unit back.</dd>
          <dt>A unit cannot be tested</dt>
          <dd>The worker blocks it with <code>a1 audit block &lt;unit&gt; --worker &lt;name&gt; --reason "..."</code>, and work on other units continues. Fix the cause, then <code>a1 audit reopen &lt;unit&gt; --reason "..."</code>.</dd>
          <dt>One criterion cannot be decided</dt>
@@ -231,8 +224,6 @@ a1 audit log --unit P3.forms</code></pre>
          <dd>Record it for the whole audit with <code>a1 audit limitation "..." --criterion 1.3.1,4.1.2</code>. The report lists it under Limits and undecided checks.</dd>
          <dt>A unit keeps failing</dt>
          <dd>After three abandoned attempts, a1 blocks the unit. Read <code>a1 audit log --unit &lt;id&gt;</code>.</dd>
-         <dt>A result looks wrong</dt>
-         <dd><code>a1 audit reopen &lt;unit&gt;</code> queues it again. <code>a1 audit finding dismiss</code>, <code>merge</code>, and <code>update</code> correct findings.</dd>
       </dl>
    </section>
 
@@ -273,10 +264,10 @@ a1 audit finding show F4</code></pre>
       <pre><code>a1 audit report</code></pre>
       <p>
          This writes <code>audit-report.html</code>, <code>.md</code>, and <code>.json</code>
-         to the audit's <code>report/</code> folder. The HTML file is self-contained, with
-         screenshots inside it. Print it from a browser for a PDF. The
-         <a href="/example-audit/">example report</a> shows the HTML file as it is written,
-         and the same audit is there <a href="/example-audit/audit-report.md">as Markdown</a>.
+         to the audit's <code>report/</code> folder. The HTML file has the screenshots
+         inside it. Print it from a browser for a PDF. See the
+         <a href="/example-audit/">example report</a> as HTML and
+         <a href="/example-audit/audit-report.md">as Markdown</a>.
       </p>
       <dl class="defs">
          <dt>Summary</dt>
@@ -284,18 +275,17 @@ a1 audit finding show F4</code></pre>
          <dt>What to fix first</dt>
          <dd>Findings ordered by severity, then by how many pages they affect.</dd>
          <dt>Findings</dt>
-         <dd>For each: the problem, why it fails each criterion, who it affects, the fix, where it occurs, and a screenshot of the element with an outline around it.</dd>
+         <dd>For each: the problem, why it fails each criterion, who it affects, the fix, where it occurs, and a screenshot with the element outlined.</dd>
          <dt>Results by criterion</dt>
-         <dd>Fails, Passes, Not applicable, Not verified, Not evaluated, or Not finished, for every criterion in scope. Not verified means the auditor tried and could not decide. Not evaluated means no test pass covers the criterion, such as a criterion that compares pages in an audit of one page. Not finished means the criterion still has work left.</dd>
+         <dd>Fails, Passes, Not applicable, Not verified, Not evaluated, or Not finished, for every criterion in scope. Not verified means the auditor tried and could not decide. Not evaluated means no test pass covers the criterion. Not finished means the criterion still has work left.</dd>
          <dt>Limits and undecided checks</dt>
          <dd>The tools or access the audit did not have, and every check with no result, each with the reason.</dd>
          <dt>Scope and method</dt>
          <dd>The pages and states tested, what was excluded, and how the testing was done.</dd>
       </dl>
       <p>
-         <code>--format html</code> writes one format, and <code>--out &lt;dir&gt;</code>
-         writes to another folder. <code>--link-evidence</code> links to the screenshots,
-         which makes the HTML file smaller but no longer self-contained.
+         See the <a href="/reference/cli#audit">CLI reference</a> for the options of
+         <code>report</code>.
       </p>
       <p>
          A report written before every unit is done is marked interim. A report never states
@@ -310,10 +300,9 @@ a1 audit finding show F4</code></pre>
 a1 audit page add "Tab bar > Search" --name "Search"</code></pre>
       <p>
          Tracking, workers, findings, and the report work the same way. There is no automated
-         scan, and a1 does not open or operate the app. Workers operate it with the platform's own
-         tools, such as <code>xcrun simctl</code> or <code>adb</code>. Give each worker its
-         own simulator or device. See <a href="/guides/mobile">test a mobile app</a> for
-         what each worker needs and how to record what TalkBack says on Android.
+         scan, and a1 does not operate the app: each worker does, on its own simulator or
+         device. See <a href="/guides/mobile">test a mobile app</a> for what each worker needs
+         and how to record what TalkBack says on Android.
       </p>
    </section>
 
@@ -321,7 +310,7 @@ a1 audit page add "Tab bar > Search" --name "Search"</code></pre>
       <h2 id="next">Next steps</h2>
       <dl class="defs">
          <dt><a href="/example-audit/">Example report</a></dt>
-         <dd>A finished audit of the practice page.</dd>
+         <dd>A real audit of the practice page, tested by three workers and edited by a lead agent.</dd>
          <dt><a href="/guides/agents">Set up an AI agent</a></dt>
          <dd>Install the skills and connect the MCP server.</dd>
          <dt><a href="/test-methods">Test methods</a></dt>

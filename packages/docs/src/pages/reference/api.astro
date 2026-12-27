@@ -109,7 +109,7 @@ const toc = [
 
 <DocShell
    title="TypeScript API"
-   summary="<p>The functions behind the CLI, for use in your own code. <code>a11ied/test</code> has the screen reader test API. <code>a11ied</code> has scans, WCAG lookups, sessions, and audits.</p>"
+   summary="<p>The functions behind the CLI, for use in your own code.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -131,10 +131,9 @@ const toc = [
          <dd>The same, for Vitest browser mode.</dd>
       </dl>
       <p>
-         Import only from these four. Paths inside the package change between releases.
-         The package also exports the agent skills as files, at
-         <code>a11ied/skills/ai.json</code> and <code>a11ied/skills/*</code>. They are for
-         <a href="/guides/agents#skills">installing the skills</a>, not for importing.
+         Import only from these four: paths inside the package change between releases. The
+         <code>a11ied/skills/ai.json</code> and <code>a11ied/skills/*</code> exports are files
+         for <a href="/guides/agents#skills">installing the skills</a>, not for importing.
       </p>
    </section>
 
@@ -149,15 +148,13 @@ const toc = [
          <dt><code>screenReader(options?)</code></dt>
          <dd>Starts a reader and returns a <code>ScreenReader</code>. Every method returns a promise.</dd>
          <dt><code>queuedScreenReader(options?, queue?)</code></dt>
-         <dd>Starts a reader and returns a <code>QueuedScreenReader</code>. A call queues a command, and awaiting a call runs everything queued before it. <code>queue.signal</code> is an <code>AbortSignal</code> that skips every command not yet started, and <code>queue.track</code> receives one promise per command.</dd>
+         <dd>Starts a reader and returns a <code>QueuedScreenReader</code>, whose calls <a href="/guides/testing#queue">queue commands</a>. <code>queue.signal</code> is an <code>AbortSignal</code> that skips every command not yet started, and <code>queue.track</code> receives one promise per command.</dd>
          <dt><code>queueScreenReader(reader, queue?)</code></dt>
-         <dd>Wraps a <code>ScreenReader</code> that is already started. The queued reader's <code>reader</code> property returns it again, for a call that must run at once.</dd>
+         <dd>Wraps a started <code>ScreenReader</code>. The queued reader's <code>reader</code> property returns it, for a call that must run at once.</dd>
          <dt><code>test</code>, <code>it</code></dt>
-         <dd>From <code>a11ied/vitest</code> and <code>a11ied/browser</code>: Vitest's <code>test</code> with an <code>sr</code> fixture, a <code>QueuedScreenReader</code> started from the <code>srOptions</code> fixture. See <a href="/guides/vitest#fixture">the sr fixture</a>.</dd>
+         <dd>From <code>a11ied/vitest</code> and <code>a11ied/browser</code>: Vitest's <code>test</code> with an <a href="/guides/vitest#fixture"><code>sr</code> fixture</a>, a <code>QueuedScreenReader</code> started from the <code>srOptions</code> fixture.</dd>
          <dt><code>screenReaderMatchers</code>, <code>isScreenReader</code></dt>
-         <dd>From <code>a11ied/vitest</code> and <code>a11ied/browser</code>. <code>screenReaderMatchers</code> is the three matchers those entry points add to <code>expect</code>, as an object for <code>expect.extend</code>. <code>isScreenReader</code> is the check the matchers use to tell a reader from a transcript.</dd>
-         <dt><code>ScreenReaderAssertionError</code></dt>
-         <dd>Thrown by the <code>expect</code> methods, <code>wait</code>, <code>find</code>, and <code>goTo</code>. Has <code>expected</code>, <code>phrases</code>, and <code>exitCode: 4</code>.</dd>
+         <dd>From <code>a11ied/vitest</code> and <code>a11ied/browser</code>. <code>screenReaderMatchers</code> is the <a href="/guides/vitest#matchers">three matchers</a> those entry points add to <code>expect</code>, as an object for <code>expect.extend</code>. <code>isScreenReader</code> tells a reader from a transcript.</dd>
       </dl>
       <h3>Options</h3>
       <dl class="defs">
@@ -204,7 +201,7 @@ const toc = [
          <dt><code>runPageCheck(input)</code></dt>
          <dd>What <code>a1 check</code> runs: the scan, the tree summary, and the relevant criteria.</dd>
          <dt><code>resolveDocumentTarget(input)</code></dt>
-         <dd>Turns a URL, a file path, <code>-</code>, or <code>&#123; html &#125;</code> into something to load, as the CLI does for its page argument.</dd>
+         <dd>Turns a URL, a file path, <code>-</code>, or <code>&#123; html &#125;</code> into something to load, as the CLI does.</dd>
       </dl>
       <h3><code>runAxe</code> arguments</h3>
       <dl class="defs">
@@ -236,7 +233,7 @@ const toc = [
          <dt><code>showWcagAxeRule(ruleId, version)</code></dt>
          <dd>The criteria an axe rule tests. This one is asynchronous.</dd>
       </dl>
-      <p>These read data that ships in the package and make no network request.</p>
+      <p>These read data in the package and make no network request.</p>
    </section>
 
    <section>
@@ -245,8 +242,7 @@ const toc = [
       <p>
          <code>inspectRelevantCriteriaTarget</code> and <code>inspectCriterionTarget</code>
          take the input <code>resolveDocumentTarget</code> takes, such as
-         <code>&#123; html &#125;</code> or <code>&#123; target: 'page.html' &#125;</code>, in
-         place of a URL. See
+         <code>&#123; target: 'page.html' &#125;</code>, in place of a URL. See
          <a href="/relevant-criteria">relevant criteria</a> for the states.
       </p>
    </section>
@@ -263,8 +259,8 @@ const toc = [
    <section>
       <h2 id="page">Scan and read the same page</h2>
       <p>
-         To scan and read the same page in the same state, such as after signing in, open
-         the page once and pass it to both.
+         To scan and read a page in the same state, such as after signing in, open it once
+         and pass it to both.
       </p>
       <pre data-label="TypeScript"><code>{pageSample}</code></pre>
       <dl class="defs defs--wide">
@@ -274,24 +270,23 @@ const toc = [
          <dd>Opens a visible browser, so a person can sign in first.</dd>
       </dl>
       <p>
-         Stopping the reader leaves your page open. One simulated screen reader can use a
-         page at a time. A second one fails with <code>virtual-session-conflict</code>.
+         Stopping the reader leaves your page open. A second simulated screen reader on one
+         page fails with <code>virtual-session-conflict</code>.
       </p>
    </section>
 
    <section>
       <h2 id="driver">Sessions</h2>
       <p>
-         These are the functions <code>a1 sr</code> runs. In a test, use
-         <code>screenReader</code> from <code>a11ied/test</code>, which manages the session
-         for you.
+         <code>a1 sr</code> runs these functions. In a test, use <code>screenReader</code>
+         from <code>a11ied/test</code>, which manages the session.
       </p>
       <pre data-label="TypeScript"><code>{driverSample}</code></pre>
       <dl class="defs defs--wide">
          <dt><code>startDriverSession(options?)</code></dt>
-         <dd>Starts a session. It does not load a page: call <code>attachDocumentToDriverSession</code> for the simulated screen reader, or open the page yourself for a real one.</dd>
+         <dd>Starts a session without loading a page: call <code>attachDocumentToDriverSession</code> for the simulated screen reader, or open the page yourself for a real one.</dd>
          <dt><code>runDriverSessionAction(request)</code></dt>
-         <dd>Runs one action. The request is typed per action, so a payload of the wrong shape does not compile.</dd>
+         <dd>Runs one action. TypeScript rejects a payload of the wrong shape for the action.</dd>
          <dt><code>runDriverSessionBatch</code></dt>
          <dd>Runs several actions over one connection.</dd>
          <dt><code>getDriverSessionStatus()</code>, <code>getActiveDriverSession()</code></dt>
@@ -347,7 +342,7 @@ const toc = [
          <dt><code>DriverCommandError</code></dt>
          <dd>A screen reader command that could not run. The CLI exits 2.</dd>
          <dt><code>ScreenReaderAssertionError</code></dt>
-         <dd>A failed check, from <code>a11ied/test</code>.</dd>
+         <dd>From <code>a11ied/test</code>. Thrown by the <code>expect</code> methods, <code>wait</code>, <code>find</code>, and <code>goTo</code>. Has <code>expected</code>, <code>phrases</code>, and <code>exitCode: 4</code>.</dd>
          <dt><code>AuditError</code></dt>
          <dd>A rejected audit operation.</dd>
       </dl>
@@ -357,10 +352,10 @@ const toc = [
    <section>
       <h2 id="packages">Packages</h2>
       <p>
-         Depend on <code>a11ied</code>. It re-exports what you need from the scoped packages
-         below. Those packages are internal: they are published because <code>a11ied</code>
-         depends on them, and their APIs can change in any release. The exceptions are
-         <code>@a11ied/compat</code> and <code>@a11ied/support-data</code>.
+         Depend on <code>a11ied</code>, which re-exports what you need from the scoped
+         packages below. Those packages are internal: they are published because
+         <code>a11ied</code> depends on them, and their APIs can change in any release. The
+         exceptions are <code>@a11ied/compat</code> and <code>@a11ied/support-data</code>.
       </p>
       <dl class="defs">
          <dt><code>@a11ied/core</code></dt>

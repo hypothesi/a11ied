@@ -25,7 +25,7 @@ const toc = [
 
 <DocShell
    title="Quickstart"
-   summary="<p>Install a11ied, scan a page, and capture what a screen reader announces on it. This takes about five minutes. You need Node.js 24 or later and Chrome, Edge, Brave, or Chromium.</p>"
+   summary="<p>Install a11ied, scan a page, and capture what a screen reader announces on it, in about five minutes. You need Node.js 24 or later and Chrome, Edge, Brave, or Chromium.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -36,7 +36,7 @@ const toc = [
          Setup asks before each step. Say yes to the global install. It gives you one
          command under two names, <code>a1</code> and <code>a11ied</code>, and these docs use
          <code>a1</code>. Setup also offers to add a11ied to your AI coding agents and to set
-         up VoiceOver or NVDA. This quickstart needs neither.
+         up VoiceOver or NVDA, which this quickstart does not need.
       </p>
    </section>
 
@@ -45,39 +45,35 @@ const toc = [
       <pre><code>a1 doctor --task scan</code></pre>
       <pre data-label="OUTPUT"><code>{doctor.trimEnd()}</code></pre>
       <p>
-         A check mark (✓) at the start of the first line means you are ready. If the line
-         starts with a cross (✗), run each command listed under
-         <strong>Action items</strong>, then run the check again.
+         A check mark (✓) at the start of the first line means you are ready. With a cross
+         (✗), run each command under <strong>Action items</strong>, then run the check again.
       </p>
       <p>
-         This checks the two things the quickstart needs: a browser, and the simulated
-         screen reader, <code>virtual-dom</code> in the list. VoiceOver and NVDA need more
-         setup. You can do that later.
+         The quickstart needs two things: a browser, and the simulated screen reader,
+         <code>virtual-dom</code> in the list.
       </p>
    </section>
 
    <section>
       <h2 id="scan">3. Scan a page</h2>
       <p>
-         The docs serve a <a href="/demo/team">practice page</a>: a demo page with ten
-         accessibility problems built in. Scan it.
+         The docs serve a <a href="/demo/team">practice page</a> with ten accessibility
+         problems built in. Scan it.
       </p>
       <pre><code>a1 check {practiceURL}</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(checkBroken, practiceURL)}</code></pre>
-      <p>
-         The scan lists ten failing elements under three rules. Those three rules are three
-         of the ten built-in problems. Steps 4 and 5 find another one, which no scan rule
-         reports.
-      </p>
-      <p>Read the report in three parts.</p>
       <dl class="defs">
          <dt>Problems</dt>
-         <dd>What the scan found. Each entry gives the WCAG criterion that fails and its level (<code>[A]</code>, <code>[AA]</code>, or <code>[AAA]</code>), the rule, the failing elements, and a command that looks the rule up. A criterion with nothing under it, such as 1.4.6, fails by the rule listed just above it.</dd>
+         <dd>What the scan found. Each entry gives the failing WCAG criterion and its level (<code>[A]</code>, <code>[AA]</code>, or <code>[AAA]</code>), the rule, the failing elements, and a command that looks the rule up. A criterion with nothing under it, such as 1.4.6, fails by the rule listed just above it.</dd>
          <dt>Check by hand</dt>
-         <dd>A checklist of the criteria on this page that need a manual test. A criterion can be in both lists: the scan found one failure, and the rest of the criterion still needs a person.</dd>
+         <dd>The criteria on this page that need a manual test. A criterion can be in both lists: the scan found one failure, and the rest of the criterion still needs a person.</dd>
          <dt>The page</dt>
          <dd>What the page is made of. Two headings at levels 1 and 3 means a level was skipped.</dd>
       </dl>
+      <p>
+         The three rules in the report are three of the ten built-in problems. Steps 4 and 5
+         find another, which no scan rule reports.
+      </p>
       <p>
          If the command prints an error and no report, see
          <a href="/guides/troubleshooting#load">the page did not load</a>.
@@ -91,15 +87,15 @@ const toc = [
          announces for them, start a session.
       </p>
       <p class="note">
-         Always pass <code>--sr virtual</code>, as the <code>a1 sr walk</code> command that
-         the report suggests does. Without it, a Mac that is set up for VoiceOver starts
-         VoiceOver, which takes control of the screen until you run <code>a1 sr stop</code>.
-         See <a href="/screen-readers#default">which screen reader runs by default</a>.
+         Always pass <code>--sr virtual</code>. Without it, a Mac that is set up for
+         VoiceOver starts VoiceOver, which takes control of the screen until you run
+         <code>a1 sr stop</code>. See
+         <a href="/screen-readers#default">which screen reader runs by default</a>.
       </p>
       <pre><code>a1 sr start --sr virtual {practiceURL}</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(srStart, practiceURL)}</code></pre>
       <p>
-         A session is a running screen reader. Every <code>a1 sr</code> command after this one
+         A session is a running screen reader, and every later <code>a1 sr</code> command
          controls it. List the buttons as the screen reader announces them.
       </p>
       <pre><code>a1 sr elements button</code></pre>
@@ -114,24 +110,23 @@ const toc = [
    <section>
       <h2 id="assert">5. Test a dialog with a screen reader</h2>
       <p>
-         The <strong>Invite member</strong> button opens a dialog. A screen reader should
-         announce the dialog when it opens. Move to the button, mark the spot in the
-         transcript, press the button, and check what was announced after the mark.
+         The <strong>Invite member</strong> button opens a dialog, which a screen reader
+         should announce. Move to the button, mark the spot in the transcript, press the
+         button, and check what was announced after the mark.
       </p>
       <pre><code>a1 sr goto --role button --name "Invite member"
 a1 sr checkpoint opened
 a1 sr activate
 a1 sr expect dialog --since opened</code></pre>
       <p>
-         The first three commands each print the element under the cursor, followed by three
-         lines that end in <code>unsupported</code> or <code>unavailable</code>. Those lines
-         are normal for the simulated screen reader. The last command prints this:
+         The first three commands each print the element under the cursor, then three lines
+         that end in <code>unsupported</code> or <code>unavailable</code>, which are normal
+         for the simulated screen reader. The last command prints this:
       </p>
       <pre data-label="OUTPUT"><code>{expectFail.trimEnd()}</code></pre>
       <p>
          The dialog opened on screen and the screen reader said nothing. The cursor stayed on
-         the button, so a screen reader user does not know a dialog exists. A static scan cannot
-         report this.
+         the button, so a screen reader user does not know a dialog exists.
       </p>
       <p>
          <code>sr expect</code> exits with code 4 when the announcement is missing, so the same
@@ -147,19 +142,17 @@ a1 sr expect dialog --since opened</code></pre>
 
    <section>
       <h2 id="fixed">7. Compare the fixed page</h2>
-      <p>
-         The same page with all ten problems repaired is at <code>{practiceURL}fixed/</code>.
-      </p>
+      <p>Scan the same page with all ten problems repaired.</p>
       <pre><code>a1 check {practiceURL}fixed/</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(checkFixed, practiceURL)}</code></pre>
       <p>
-         Nothing failed. The checklist of criteria to test by hand is longer here, because
-         the fixed page adds a live region for its confirmation message and more criteria
-         now apply. After a clean scan, that checklist is what to test next.
+         Nothing failed. The checklist of criteria to test by hand is longer, because the
+         fixed page adds a live region for its confirmation message. After a clean scan, that
+         checklist is what to test next.
       </p>
       <p>
-         Repeat the dialog check from step 5. Step 6 stopped the session, so start a new one
-         on the fixed page, and stop it at the end.
+         Repeat the dialog check from step 5 in a new session on the fixed page, and stop the
+         session at the end.
       </p>
       <pre><code>a1 sr start --sr virtual {practiceURL}fixed/
 a1 sr goto --role button --name "Invite member"
@@ -167,12 +160,8 @@ a1 sr checkpoint opened
 a1 sr activate
 a1 sr expect dialog --since opened
 a1 sr stop</code></pre>
-      <p>This time <code>sr expect</code> prints a pass and exits with code 0.</p>
+      <p>This time <code>sr expect</code> exits with code 0.</p>
       <pre data-label="OUTPUT"><code>{expectPass.trimEnd()}</code></pre>
-      <p>
-         You have now scanned a page, read what a screen reader announces on it, and written
-         a check that fails when a dialog is not announced.
-      </p>
    </section>
 
    <section>
@@ -183,11 +172,11 @@ a1 sr stop</code></pre>
          <dt><a href="/guides/violations">Fix scan failures</a></dt>
          <dd>Read a failure from step 3, look up the fix, and confirm it.</dd>
          <dt><a href="/guides/demo">Practice on a broken page</a></dt>
-         <dd>Find the other problems on this demo page, one command at a time.</dd>
+         <dd>Find the other problems on the practice page.</dd>
          <dt><a href="/guides/screen-reader">Test with a screen reader</a></dt>
          <dd>Move, read, and check announcements with VoiceOver, NVDA, or the simulated screen reader.</dd>
          <dt><a href="/guides/vitest">Test with Vitest</a></dt>
-         <dd>Turn step 5 into a test that runs with the rest of your suite.</dd>
+         <dd>Turn step 5 into a test in your suite.</dd>
          <dt><a href="/guides/ci">Run in CI</a></dt>
          <dd>Fail a build when the scan or the check in step 5 fails.</dd>
          <dt><a href="/guides/agents">Set up an AI agent</a></dt>
