@@ -1,10 +1,10 @@
 ![a11ied: automated screen reader and WCAG testing](https://raw.githubusercontent.com/hypothesi/a11ied/master/.github/assets/header.png)
 
-`a11ied` is a CLI-first accessibility toolkit. It runs real screen readers, scans pages, looks up WCAG, and runs WCAG audits with AI agents, from the terminal, from tests, or through an MCP server.
+`a11ied` is a CLI-first accessibility toolkit. Use it from the terminal, from tests, or through an MCP server.
 
 **[Docs](https://hypothesi.github.io/a11ied/)** · [Quickstart](https://hypothesi.github.io/a11ied/quickstart/) · [Playground](https://hypothesi.github.io/a11ied/playground/) · [Screen reader compatibility](https://hypothesi.github.io/a11ied/compatibility/) · [CLI reference](https://hypothesi.github.io/a11ied/reference/cli/) · [Changelog](https://github.com/hypothesi/a11ied/blob/master/packages/cli/CHANGELOG.md)
 
-It does three jobs:
+a11ied does three jobs:
 
 - **Look things up**: [WCAG criteria, techniques](https://hypothesi.github.io/a11ied/reference/wcag-data/), [test methods](https://hypothesi.github.io/a11ied/test-methods/), axe rules, and [ARIA patterns](https://hypothesi.github.io/a11ied/guides/patterns/), pinned from the W3C sources and included in the package, so lookups work offline.
 - **Check while you build**: [axe scans](https://hypothesi.github.io/a11ied/guides/violations/), the accessibility tree, [screenshots at a viewport, zoom level, or focus stop](https://hypothesi.github.io/a11ied/guides/visual-checks/), [real screen reader sessions](https://hypothesi.github.io/a11ied/guides/screen-reader/) with VoiceOver and NVDA through Guidepup, and [TalkBack on Android](https://hypothesi.github.io/a11ied/guides/mobile/) over adb.
@@ -21,7 +21,13 @@ It does three jobs:
 npx a11ied setup
 ```
 
-Setup offers to install the `a1` command globally (it is also available as `a11ied`), to add the a11ied skills and MCP server to your AI coding agents, and to set up VoiceOver or NVDA. It needs Node.js 24 or later. To use a11ied as a library or in tests, run `npm install a11ied` in your project.
+Setup needs Node.js 24 or later. It offers to:
+
+- install the `a1` command globally (it is also available as `a11ied`)
+- add the a11ied skills and MCP server to your AI coding agents
+- set up VoiceOver or NVDA
+
+To use a11ied as a library or in tests, run `npm install a11ied` in your project.
 
 ```sh
 a1 doctor     # check this machine and list the setup steps still needed
@@ -63,13 +69,13 @@ a1 sr transcript                                   # everything the reader said,
 a1 sr stop
 ```
 
-| `--sr`      | Screen reader                                         | Runs on     |
-| ----------- | ----------------------------------------------------- | ----------- |
-| `voiceover` | Apple's VoiceOver                                     | macOS       |
-| `nvda`      | NVDA                                                  | Windows     |
-| `virtual`   | a simulated reader, `@guidepup/virtual-screen-reader` | any machine |
+| `--sr`      | Screen reader                                                | Runs on     |
+| ----------- | ------------------------------------------------------------ | ----------- |
+| `voiceover` | Apple's VoiceOver                                            | macOS       |
+| `nvda`      | NVDA                                                         | Windows     |
+| `virtual`   | a simulated screen reader, `@guidepup/virtual-screen-reader` | any machine |
 
-`--sr virtual` is fast and gives the same output every run, so it suits local loops and CI. It works out what a screen reader would announce from the accessibility tree, so confirm important results with VoiceOver or NVDA. `a1 talkback` drives TalkBack on an Android device over adb.
+`--sr virtual` is fast and gives the same output every run, so it suits local development and CI. It works out what a screen reader would announce from the accessibility tree, so confirm important results with VoiceOver or NVDA. `a1 talkback` drives TalkBack on an Android device over adb.
 
 One session is active per user. `sr start` stops any session already running, and the other `sr` commands act on that session without a session id. The session state file is `~/.a11ied/state/session.json`, or the same file under `$XDG_STATE_HOME/a11ied` or `$A11IED_STATE_DIR` when either is set.
 
@@ -77,7 +83,10 @@ One session is active per user. `sr start` stops any session already running, an
 
 ## write screen reader tests
 
-`a11ied/test` works under any test runner, and `a11ied/vitest` adds `toHaveSpoken`, `toHaveSpokenInOrder`, and `toHaveCursorOn` matchers plus a `test` whose `sr` fixture is a queued screen reader, so a test writes no `await` until it needs a value. Commands and checks chain, and a check waits up to five seconds for its phrase:
+- `a11ied/test` works under any test runner.
+- `a11ied/vitest` adds the `toHaveSpoken`, `toHaveSpokenInOrder`, and `toHaveCursorOn` matchers, and a `test` whose `sr` fixture is a queued screen reader.
+
+With a queued screen reader, a test writes no `await` until it needs a value. Commands and checks chain, and a check waits up to five seconds for its phrase:
 
 ```js
 import { queuedScreenReader } from 'a11ied/test';
@@ -103,7 +112,7 @@ a1 audit status              # progress at any time; a1 audit dashboard serves a
 a1 audit report              # HTML, Markdown, and JSON
 ```
 
-An audit is a set of pages (pages, screens, states, flows) and the success criteria in scope. The work is split into units, one test pass on one page, that agents claim and test in parallel. Automated checks record the failures a scanner is certain of and collect facts for the agents. An agent decides every pass and every not-applicable. State lives in `.a11ied/audits/<id>/`, so an audit survives a crashed agent or a restart. The [audit guide](https://hypothesi.github.io/a11ied/guides/audit/) covers the workflow.
+An audit is a set of pages (pages, screens, states, flows) and the success criteria in scope. The work is split into units, one test pass on one page, that agents claim and test in parallel. Automated checks record the failures a scanner is certain of and collect facts for the agents. An agent decides every pass and every not-applicable. `a1` saves the audit state in `.a11ied/audits/<id>/`, so an audit survives a crashed agent or a restart. The [audit guide](https://hypothesi.github.io/a11ied/guides/audit/) covers the workflow.
 
 ## AI agents
 
@@ -115,7 +124,7 @@ An audit is a set of pages (pages, screens, states, flows) and the success crite
 import { listWcagCriteria, runAxe, startDriverSession, createDoctorReport } from 'a11ied';
 ```
 
-The [API reference](https://hypothesi.github.io/a11ied/reference/api/) lists every export, including `a11ied/test`, `a11ied/vitest`, and `a11ied/browser`, which runs the simulated reader inside Vitest browser mode.
+The [API reference](https://hypothesi.github.io/a11ied/reference/api/) lists every export, including `a11ied/test`, `a11ied/vitest`, and `a11ied/browser`, which runs the simulated screen reader inside Vitest browser mode.
 
 ## license
 

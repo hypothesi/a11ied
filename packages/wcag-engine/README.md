@@ -22,4 +22,4 @@ Most consumers should import through the top-level `a11ied` package, which expos
 
 ## data
 
-This package reads pre-generated artifacts from `@a11ied/wcag-data`. Data covers WCAG 2.1 and 2.2, ACT mapping, axe-core rule mapping, and Quickref tagging.
+The artifacts are pre-generated. They cover WCAG 2.1 and 2.2, ACT mapping, axe-core rule mapping, and Quickref tagging.

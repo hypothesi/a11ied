@@ -52,7 +52,7 @@ The baseline is not a way to ignore results. axe-core's own W3C-accepted report 
 an axe rule's scope and an ACT rule's scope are not always the same. ACT rule `09o5cg` is
 the AA contrast rule and is claimed by both `color-contrast` and `color-contrast-enhanced`,
 so the AAA rule reports failed on the AA rule's passing examples. a11ied cannot change
-that. What the baseline does is make a new contradiction fail the build.
+that. The baseline makes a new contradiction fail the build.
 
 One entry comes from the browser, not from axe. Test case `58847c38` for rule `b5c3f8` is
 an XML file whose root is a `<math>` element with no namespace, so its expected outcome is
@@ -73,8 +73,8 @@ for other platforms in place.
 ## The corpus
 
 `src/corpus.ts` pins `w3c/wcag-act-rules` to a commit and fetches it with a blobless
-sparse clone into `.cache/<commit>/`, which is gitignored. A full clone is 105 MB; this
-pulls about 11 MB in under two seconds.
+sparse clone into `.cache/<commit>/`, which is gitignored. A full clone is 105 MB. The
+sparse clone downloads about 11 MB in under two seconds.
 
 `perspective-video/` (71 MB) and `rabbit-video/` (13 MB) are excluded by default. Their
 test cases cover ACT rules `eac66b`, `80f0bf`, and `8fc3b6`, which axe does claim, so pass
@@ -88,13 +88,13 @@ for the contrast and media rules without any visible error.
 ## Rule selection
 
 `src/mapping.ts` reads `actIds` from axe-core and scans those rule ids explicitly. It does
-not use the criterion-driven default selection, which would miss `empty-heading`: that
-rule is tagged `best-practice` with no success criterion, and dropping it would take ACT
-rule `ffd0e9` and its 15 test cases with it.
+not use the criterion-driven default selection, which would miss `empty-heading`. That
+rule is tagged `best-practice` with no success criterion. Without it, the run would not
+test ACT rule `ffd0e9` or its 15 test cases.
 
 Each `(ACT rule, axe rule)` pair is scored separately. Ten ACT rules are claimed by more
-than one axe rule, and folding them into a single verdict lets the stricter sibling
-manufacture contradictions against the other's passing examples.
+than one axe rule. If those axe rules shared one outcome, the stricter rule's failures
+would count as contradictions on the other rule's passing examples.
 
 ## Why Playwright
 
@@ -106,8 +106,8 @@ focus-visibility rules deterministic.
 ## License of the test cases
 
 The test cases are published by the W3C under the [W3C Software and Document Notice and
-License][license], which `testcases.json` names directly. They are fetched into a
-gitignored cache at run time. Nothing from the corpus is committed to this repository or
-published to npm.
+License][license], which `testcases.json` cites. They are fetched into a gitignored
+cache at run time. Nothing from the corpus is committed to this repository or published
+to npm.
 
 [license]: https://act-rules.github.io/pages/license/

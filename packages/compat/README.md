@@ -3,10 +3,12 @@
 Programmatic screen reader and assistive technology compatibility engine for VS Code
 extensions, ESLint/oxlint plugins, and bundlers.
 
-Accepts standard Browserslist queries and element/attribute usages and reports failing RFC
-2119 requirements (`MUST`, `SHOULD`, `MAY`), severe or moderate side effects, and exact
-tested environment tuples (screen reader + version, browser + version, OS + version,
-device).
+It accepts standard Browserslist queries and element or attribute usages. It reports:
+
+- failing RFC 2119 requirements (`MUST`, `SHOULD`, `MAY`)
+- severe or moderate side effects
+- the exact environment of each test: screen reader and version, browser and version, OS
+  and version, and device
 
 ```ts
 import { checkCompatibility } from '@a11ied/compat';

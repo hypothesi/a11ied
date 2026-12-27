@@ -40,7 +40,7 @@ npm run build
 ```
 
 The [README](README.md#workspaces) lists the workspaces and what each one does. To run
-the CLI you just built, use `node packages/cli/dist/cli.js` in place of `a1`.
+the CLI you built, use `node packages/cli/dist/cli.js` in place of `a1`.
 
 ## Check a change
 

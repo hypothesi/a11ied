@@ -1,6 +1,6 @@
 # @a11ied/contracts
 
-`@a11ied/contracts` is the shared schema and result-shape layer for the a11ied toolkit. It exports Zod schemas and inferred TypeScript types used across all a11ied packages.
+`@a11ied/contracts` is the shared schema and result-shape layer for the a11ied toolkit. It exports [Zod](https://zod.dev) schemas and the TypeScript type inferred from each one, for use across all a11ied packages.
 
 ## internal package
 
@@ -17,8 +17,7 @@ import {
 } from '@a11ied/contracts';
 ```
 
-All schemas are [zod](https://zod.dev) schemas. The package also exports the type inferred
-from each one, such as `AxeRunResult` for `axeRunResultSchema`.
+For example, `AxeRunResult` is the type inferred from `axeRunResultSchema`.
 
 ## scope
 

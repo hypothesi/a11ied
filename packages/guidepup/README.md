@@ -16,6 +16,6 @@ import { createDriverAdapter, driverCapabilities } from '@a11ied/guidepup';
 
 - **VoiceOver** — real screen reader on macOS
 - **NVDA** — real screen reader on Windows
-- **Virtual** — headless virtual screen reader backed by `@guidepup/virtual-screen-reader`, in jsdom or in a Playwright page; suitable for deterministic local tests
+- **Virtual** — the simulated screen reader, backed by `@guidepup/virtual-screen-reader`. It runs headless, in jsdom or in a Playwright page, and is suitable for deterministic local tests
 
 Call an adapter's `checkReadiness()` to learn whether it can run on this machine before starting a session. Its `capabilities` list the actions it supports, and `driverCapabilities` lists every action name.
