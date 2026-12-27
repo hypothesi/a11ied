@@ -42,7 +42,7 @@ a11ied version from `packages/cli/package.json`.
 ACT Rules Format 1.1 section 4.14.1 defines the comparison. A contradiction is a test case
 whose expected outcome is `passed` or `inapplicable` reported as `failed`, or one whose
 expected outcome is `failed` reported as `passed` or `inapplicable`. `cantTell` and
-`untested` never contradict, and neither does reporting nothing at all.
+`untested` never contradict, and neither does reporting nothing.
 
 The run fails on any contradiction that is not in `baseline.json`, and also fails when a
 baselined contradiction disappears, so the file cannot go stale.
@@ -52,7 +52,7 @@ The baseline is not a way to ignore results. axe-core's own W3C-accepted report 
 an axe rule's scope and an ACT rule's scope are not always the same. ACT rule `09o5cg` is
 the AA contrast rule and is claimed by both `color-contrast` and `color-contrast-enhanced`,
 so the AAA rule reports failed on the AA rule's passing examples. a11ied cannot change
-that. The baseline makes a new contradiction fail the build.
+that.
 
 One entry comes from the browser, not from axe. Test case `58847c38` for rule `b5c3f8` is
 an XML file whose root is a `<math>` element with no namespace, so its expected outcome is

@@ -1,23 +1,16 @@
 # Contributing to a11ied
 
-Bug reports, wrong results, docs fixes, and code are all welcome. This page explains how to
-set up the repository, check a change, and open a pull request.
+Bug reports, wrong results, docs fixes, and code are all welcome.
 
 By taking part, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Report a problem
 
 Open an [issue](https://github.com/hypothesi/a11ied/issues/new/choose) and pick the
-template that fits:
+template that fits: bug report, wrong result, feature request, or documentation problem.
 
-- **Bug report**: a command crashes, hangs, or does something other than what the docs
-  say.
-- **Wrong result**: a scan, a screen reader session, or an audit reports something that
-  is not true about the page.
-- **Feature request** or **Docs**: something is missing or unclear.
-
-Include the output of `a1 doctor`. It shows the a11ied version, the browser a11ied found,
-and which screen readers are set up.
+Include the output of `a1 doctor`, which shows the a11ied version, the browser a11ied
+found, and which screen readers are set up.
 
 ## Find something to work on
 
@@ -39,8 +32,8 @@ npm ci
 npm run build
 ```
 
-The [README](README.md#workspaces) lists the workspaces and what each one does. To run
-the CLI you built, use `node packages/cli/dist/cli.js` in place of `a1`.
+The [README](README.md#workspaces) lists the workspaces. To run the CLI you built, use
+`node packages/cli/dist/cli.js` in place of `a1`.
 
 ## Check a change
 

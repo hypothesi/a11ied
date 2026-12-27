@@ -1,15 +1,13 @@
 # a11ied plugin
 
 Accessibility testing for AI coding agents. The plugin adds two skills and the a11ied MCP
-server, so an agent can check a component or page while it builds and run a full WCAG
-audit with a report.
+server:
 
 - **`a11ied` skill**: checks a component or page during development. It runs axe scans,
   reads the accessibility tree, looks up WCAG criteria and ARIA patterns, and drives
   VoiceOver, NVDA, TalkBack, or a simulated screen reader.
 - **`a11ied-audit` skill**: runs a WCAG audit of a site, page, feature, or mobile app,
-  from scoping to an HTML, Markdown, and JSON report. Progress is saved to disk, so an
-  audit survives a restart.
+  from scoping to an HTML, Markdown, and JSON report.
 - **MCP server**: the same tools as the `a1` command, for agents that call tools instead
   of running commands.
 
@@ -32,19 +30,18 @@ commands for Codex, GitHub Copilot CLI, Gemini CLI, and Antigravity.
 The plugin needs:
 
 - Node.js 24 or later
-- for scans, a Chromium-based browser already installed on the computer, such as Chrome
-  or Edge
+- for scans, a Chromium-based browser on the computer, such as Chrome
 - for a real screen reader session, VoiceOver on macOS, NVDA on Windows, or an Android
   device with TalkBack connected over adb
 
-The simulated screen reader needs only Node.js and the browser. Run `npx a11ied setup` to
-set up VoiceOver or NVDA.
+The simulated screen reader needs nothing more. Run `npx a11ied setup` to set up VoiceOver
+or NVDA.
 
 ## What it runs and what it sends
 
 The MCP server starts with `npx -y a11ied@<version> mcp`, which downloads the
-[`a11ied` package](https://www.npmjs.com/package/a11ied) from the npm registry the first
-time it runs. Everything else runs on the computer:
+[`a11ied` package](https://www.npmjs.com/package/a11ied) from the npm registry on its
+first run. Everything else runs on the computer:
 
 - A scan or screen reader session opens only the URL or file that you or the agent give
   it, the same as opening it in a browser.

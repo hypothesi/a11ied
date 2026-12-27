@@ -12,8 +12,8 @@ a11ied does three jobs:
 
 ## try it in the browser
 
-- [Playground](https://hypothesi.github.io/a11ied/playground/): run the simulated screen reader on a test case or a practice page in your browser, and read the log of what it announced.
-- [Screen reader compatibility](https://hypothesi.github.io/a11ied/compatibility/): a "Can I use" for screen readers. Search an ARIA role, attribute, or HTML element to see what each screen reader announces for it, by browser and operating system, from a11ied's recorded runs and W3C ARIA-AT reports. [`@a11ied/compat`](https://www.npmjs.com/package/@a11ied/compat) checks the same data from code.
+- [Playground](https://hypothesi.github.io/a11ied/playground/): run the simulated screen reader on a test case or a practice page in your browser, and read the transcript of what it announced.
+- [Screen reader compatibility](https://hypothesi.github.io/a11ied/compatibility/): search an ARIA role, attribute, or HTML element to see what each screen reader announces for it, by browser and operating system, from a11ied's recorded runs and W3C ARIA-AT reports. [`@a11ied/compat`](https://www.npmjs.com/package/@a11ied/compat) checks the same data from code.
 
 ## install
 
@@ -23,7 +23,7 @@ npx a11ied setup
 
 Setup needs Node.js 24 or later. It offers to:
 
-- install the `a1` command globally (it is also available as `a11ied`)
+- install the `a1` command globally (also available as `a11ied`)
 - add the a11ied skills and MCP server to your AI coding agents
 - set up VoiceOver or NVDA
 
@@ -56,7 +56,7 @@ a1 tree http://localhost:3000             # the accessibility tree
 a1 capture http://localhost:3000 --viewport 320x640 --press "Tab*3" --out focus.png   # a PNG and the focused element
 ```
 
-[Fix scan failures](https://hypothesi.github.io/a11ied/guides/violations/) walks through reading the results.
+[Fix scan failures](https://hypothesi.github.io/a11ied/guides/violations/) explains the results.
 
 ## drive a screen reader
 
@@ -69,24 +69,11 @@ a1 sr transcript                                   # everything the reader said,
 a1 sr stop
 ```
 
-| `--sr`      | Screen reader                                                | Runs on     |
-| ----------- | ------------------------------------------------------------ | ----------- |
-| `voiceover` | Apple's VoiceOver                                            | macOS       |
-| `nvda`      | NVDA                                                         | Windows     |
-| `virtual`   | a simulated screen reader, `@guidepup/virtual-screen-reader` | any machine |
+`--sr virtual` is the simulated screen reader, `@guidepup/virtual-screen-reader`. It runs on any machine and gives the same output every run, so use it for local development and CI. Confirm important results with VoiceOver or NVDA.
 
-`--sr virtual` is fast and gives the same output every run, so it suits local development and CI. It works out what a screen reader would announce from the accessibility tree, so confirm important results with VoiceOver or NVDA. `a1 talkback` drives TalkBack on an Android device over adb.
-
-One session is active per user. `sr start` stops any session already running, and the other `sr` commands act on that session without a session id. The session state file is `~/.a11ied/state/session.json`, or the same file under `$XDG_STATE_HOME/a11ied` or `$A11IED_STATE_DIR` when either is set.
-
-[Test with a screen reader](https://hypothesi.github.io/a11ied/guides/screen-reader/) covers sessions in depth, and [Record a screen reader session](https://hypothesi.github.io/a11ied/guides/recording/) adds video.
+[Test with a screen reader](https://hypothesi.github.io/a11ied/guides/screen-reader/) covers sessions, and [Record a screen reader session](https://hypothesi.github.io/a11ied/guides/recording/) adds video.
 
 ## write screen reader tests
-
-- `a11ied/test` works under any test runner.
-- `a11ied/vitest` adds the `toHaveSpoken`, `toHaveSpokenInOrder`, and `toHaveCursorOn` matchers, and a `test` whose `sr` fixture is a queued screen reader.
-
-With a queued screen reader, a test writes no `await` until it needs a value. Commands and checks chain, and a check waits up to five seconds for its phrase:
 
 ```js
 import { queuedScreenReader } from 'a11ied/test';
@@ -99,7 +86,7 @@ sr.goTo({ role: 'button', name: 'Pay' })
    .and.cursorOn({ role: 'button', name: 'Confirm' });
 ```
 
-See [Write screen reader tests](https://hypothesi.github.io/a11ied/guides/testing/), [Test with Vitest](https://hypothesi.github.io/a11ied/guides/vitest/), and [Run in CI](https://hypothesi.github.io/a11ied/guides/ci/).
+`a11ied/test` works under any test runner, and `a11ied/vitest` adds matchers and an `sr` fixture. See [Write screen reader tests](https://hypothesi.github.io/a11ied/guides/testing/), [Test with Vitest](https://hypothesi.github.io/a11ied/guides/vitest/), and [Run in CI](https://hypothesi.github.io/a11ied/guides/ci/).
 
 ## audit a site, page, or app
 
@@ -112,11 +99,11 @@ a1 audit status              # progress at any time; a1 audit dashboard serves a
 a1 audit report              # HTML, Markdown, and JSON
 ```
 
-An audit is a set of pages (pages, screens, states, flows) and the success criteria in scope. The work is split into units, one test pass on one page, that agents claim and test in parallel. Automated checks record the failures a scanner is certain of and collect facts for the agents. An agent decides every pass and every not-applicable. `a1` saves the audit state in `.a11ied/audits/<id>/`, so an audit survives a crashed agent or a restart. The [audit guide](https://hypothesi.github.io/a11ied/guides/audit/) covers the workflow.
+`a1` saves an audit in `.a11ied/audits/<id>/`, so it survives a crashed agent or a restart. The [audit guide](https://hypothesi.github.io/a11ied/guides/audit/) covers the workflow.
 
 ## AI agents
 
-`a1 mcp` starts an MCP server with the same features as tools. The package also ships two Agent Skills, exported as `a11ied/skills/*`: `a11ied` for checks during development and `a11ied-audit` for audits. [Set up an AI agent](https://hypothesi.github.io/a11ied/guides/agents/) shows how to add both to your agent, and the [MCP reference](https://hypothesi.github.io/a11ied/reference/mcp/) lists the tools.
+`a1 mcp` starts an MCP server with the same features as tools. The package includes two Agent Skills, exported as `a11ied/skills/*`: `a11ied` for checks during development and `a11ied-audit` for audits. [Set up an AI agent](https://hypothesi.github.io/a11ied/guides/agents/) shows how to add both, and the [MCP reference](https://hypothesi.github.io/a11ied/reference/mcp/) lists the tools.
 
 ## TypeScript API
 
@@ -124,7 +111,7 @@ An audit is a set of pages (pages, screens, states, flows) and the success crite
 import { listWcagCriteria, runAxe, startDriverSession, createDoctorReport } from 'a11ied';
 ```
 
-The [API reference](https://hypothesi.github.io/a11ied/reference/api/) lists every export, including `a11ied/test`, `a11ied/vitest`, and `a11ied/browser`, which runs the simulated screen reader inside Vitest browser mode.
+The [API reference](https://hypothesi.github.io/a11ied/reference/api/) lists every export, including `a11ied/test`, `a11ied/vitest`, and `a11ied/browser`.
 
 ## license
 
