@@ -17,9 +17,10 @@ a modification to axe-core itself requires another maintainer review.
 ## Approved exceptions: existing recording and build dependencies
 
 The maintainer approved retaining these existing dependencies on 2026-10-01 in
-Bead `a11lied-j24.22`, and approved the Sharp 0.35.5, libvips 1.3.4, Astro 7.4.10,
-and Vite 8.3.7 versions on 2026-11-29. The approval applies to the packages and uses listed below.
-It does not approve unrelated GPL, LGPL, or MPL dependencies.
+Bead `a11lied-j24.22`. On 2026-11-29 the maintainer approved the Sharp 0.35.5,
+libvips 1.3.4, Astro 7.4.10, and Vite 8.3.7 versions. The approval applies to the
+packages and uses listed below. It does not approve unrelated GPL, LGPL, or MPL
+dependencies.
 
 | Packages                                                                  | Locked versions | Licenses                                 | Existing dependency path and use                                                         |
 | ------------------------------------------------------------------------- | --------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -58,7 +59,7 @@ distributed in any published package. The approval covers CC0-1.0 for this packa
 2. Preserve upstream license and copyright notices in packages and redistributed
    binaries. For a redistributed FFmpeg binary, verify that its exact corresponding
    source is available through a distribution method that satisfies its GPL terms.
-   Notices or source links alone do not establish that requirement.
+   Notices or source links alone do not meet that requirement.
 3. Preserve libvips notices, source information, and the applicable replacement
    or relinking instructions when redistributing Sharp's LGPL binaries.
 4. Keep MPL notices and any required covered-file source available when

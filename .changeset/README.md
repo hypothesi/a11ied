@@ -26,7 +26,8 @@ refactoring, need no changeset.
 ## How to write the entry
 
 Write for someone who uses a11ied and did not see the pull request. Say what they can do
-now, or what works differently, in a sentence or two. Name the command, option, or export.
+now, or what works differently, in a sentence or two. Include the command, option, or
+export.
 
 - Good: "`a1 sr type` now reaches the page on Windows. NVDA sessions typed into a console
   window that opened in front of the browser."
