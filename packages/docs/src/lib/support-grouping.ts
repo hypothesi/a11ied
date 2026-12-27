@@ -250,7 +250,7 @@ export function groupByScreenReaderAndOs<TItem>(
    });
 }
 
-export const NOT_TESTED_LABEL = 'Not tested';
+export const UNTESTED_LABEL = 'Untested';
 
 const NOT_RECORDED_PREFIX = /^not recorded/i;
 
@@ -263,7 +263,7 @@ export function formatVersion(version: string): string {
    const trimmed = version.trim();
 
    if (trimmed.toLowerCase() === 'pending') {
-      return `(${NOT_TESTED_LABEL})`;
+      return `(${UNTESTED_LABEL})`;
    }
    if (NOT_RECORDED_PREFIX.test(trimmed)) {
       return `(version ${trimmed.replace(NOT_RECORDED_PREFIX, 'not recorded')})`;
@@ -342,7 +342,7 @@ export function escapeHtml(text: string): string {
 
 export function formatShortDate(iso?: string): string {
    if (!iso) {
-      return NOT_TESTED_LABEL;
+      return UNTESTED_LABEL;
    }
    return iso.slice(0, DATE_PREFIX_LEN);
 }

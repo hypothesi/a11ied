@@ -131,7 +131,7 @@ const toc = [
    </div>
 
    <section class="srDetail-section" aria-labelledby="expected-heading">
-      <h2 id="expected-heading">Expected behavior and spec guidance</h2>
+      <h2 id="expected-heading">Expected behavior</h2>
       <p class="srDetail-expected">{testCase.expectedBehavior}</p>
       <ul class="srDetail-specs">
          {testCase.specReferences.map((spec) => (
@@ -151,7 +151,7 @@ const toc = [
             <div class="srDetail-assertionsHeader">
                <h3 class="srDetail-subHeading">Spec requirements (RFC 2119)</h3>
                <a href={featureURL} class="srDetail-featureLink">
-                  <span>View full feature report for <code>{testCase.attribute}</code></span>
+                  <span>Full report for <code>{testCase.attribute}</code></span>
                   <ArrowRight size={14} aria-hidden="true" focusable="false" />
                </a>
             </div>

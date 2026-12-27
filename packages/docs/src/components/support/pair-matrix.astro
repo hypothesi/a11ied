@@ -67,7 +67,7 @@ function formatFeatureCount(count: number): string {
                         return <td class="pairMatrix-cell pairMatrix-cell--empty">Not available</td>;
                      }
                      if (cell.state === 'untested') {
-                        return <td class="pairMatrix-cell pairMatrix-cell--empty">Not tested</td>;
+                        return <td class="pairMatrix-cell pairMatrix-cell--empty">Untested</td>;
                      }
 
                      const isCompared = row.sharedFeatureCount > 0;

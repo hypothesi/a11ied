@@ -41,7 +41,7 @@ import {
    isVirtualScreenReader,
    normalizeOsName,
    normalizeScreenReaderType,
-   NOT_TESTED_LABEL,
+   UNTESTED_LABEL,
    parseLicense,
 } from '../../lib/support-grouping';
 import {
@@ -280,7 +280,7 @@ function formatShortBrowser(env: FeatureEnvironmentResult): string {
    }
 
    if (isPending) {
-      return `${name} · ${NOT_TESTED_LABEL}`;
+      return `${name} · ${UNTESTED_LABEL}`;
    }
    if (name === 'WKWebView') {
       return 'WKWebView';
@@ -357,7 +357,7 @@ function buildTileDetail(
    const webviewLabel = env.browserType === 'webview' ? ' · WebView' : '';
    const sourceLabel = env.source === 'local' ? 'a11ied' : 'W3C ARIA-AT';
    const title = `${formatNameAndVersion(env.screenReader, env.screenReaderVersion)} on ${formatRowBrowser(env.browser, env.browserVersion)}${webviewLabel}`;
-   const recorded = env.testedAt ? env.testedAt.slice(0, DATE_PREFIX_LEN) : NOT_TESTED_LABEL;
+   const recorded = env.testedAt ? env.testedAt.slice(0, DATE_PREFIX_LEN) : UNTESTED_LABEL;
    const meta = `OS: ${formatRowOsVersion(env.os, env.osVersion)} · Device: ${env.device} · Source: ${sourceLabel} · Recorded: ${recorded}`;
 
    const { must, should, may, severeSideEffects, moderateSideEffects } = env.summary;
@@ -771,7 +771,7 @@ const toc = [
                                     </span>
                                  </>
                               ) : (
-                                 <span class="ciuFeature-none">Not tested</span>
+                                 <span class="ciuFeature-none">Untested</span>
                               )}
                            </td>
                            {screenReaderColumns.map((column) => {
@@ -786,7 +786,7 @@ const toc = [
                                  </td>
                               ) : (
                                  <td class="ciuFeature-cell" data-col-label={`${column.screenReader} ${column.os}`}>
-                                    <span class="ciuFeature-none">Not tested</span>
+                                    <span class="ciuFeature-none">Untested</span>
                                  </td>
                               );
                            })}
@@ -826,7 +826,7 @@ const toc = [
                                                          aria-expanded="false"
                                                          data-env-key={getEnvToken(env.environmentKey)}
                                                          data-tile-detail={JSON.stringify(detailPayload)}
-                                                         title="Click to inspect exact OS, device, screen reader, and assertion details"
+                                                         title="Show OS, device, screen reader, and assertion details"
                                                       >
                                                          <span class="ciuTile-row">
                                                             <span class="ciuTile-browser">
@@ -878,7 +878,7 @@ const toc = [
                                     <div class="ciuDetailDrawer-foot">
                                        <span class="ciuDetailDrawer-verdict" data-ciu-detail-verdict></span>
                                        <a href={`/compatibility/features/${feature.type}/${feature.refId}/`} data-ciu-detail-link>
-                                          Inspect assertions &amp; speech transcript →
+                                          Inspect assertions and transcript →
                                        </a>
                                     </div>
                                  </div>
@@ -953,7 +953,7 @@ const toc = [
       </section>
 
       <p id="ciu-empty" class="srIndex-emptyState" hidden>
-         No specification features match the active search or filters.
+         No features match the search or filters.
       </p>
    </section>
 
@@ -1029,11 +1029,11 @@ const toc = [
                   </select>
                </div>
                <div class="srIndex-control">
-                  <label for="sr-browser-type">Browser Type</label>
+                  <label for="sr-browser-type">Browser type</label>
                   <select id="sr-browser-type">
                      <option value="all">All types</option>
-                     <option value="browser">Userland Browsers</option>
-                     <option value="webview">System WebViews</option>
+                     <option value="browser">Browsers only</option>
+                     <option value="webview">WebViews only</option>
                   </select>
                </div>
                <div class="srIndex-control">
@@ -1052,7 +1052,7 @@ const toc = [
 
          <div class="srIndex-filterFoot">
             <p id="sr-filter-status" class="srIndex-filterStatus" role="status" aria-live="polite">
-               Showing {screenReaderTests.length} of {screenReaderTests.length} tests.
+               Showing {screenReaderTests.length} of {screenReaderTests.length} test cases.
             </p>
             <ul class="srIndex-legend" aria-label="Result marks">
                {LEGEND_OUTCOMES.map((outcome) => (
@@ -1068,7 +1068,7 @@ const toc = [
       >
          <table class="srIndex-table srIndex-table--cases">
             <caption class="srIndex-caption">
-               Searchable and filterable table of screen reader test cases
+               Test case outcomes by screen reader and browser
             </caption>
             <colgroup></colgroup>
             {environmentGroups.map((group) => (
@@ -1076,7 +1076,7 @@ const toc = [
             ))}
             <thead>
                <tr>
-                  <th scope="col" rowspan="2">Scenario</th>
+                  <th scope="col" rowspan="2">Test case</th>
                   {environmentGroups.map((group) => (
                      <th scope="colgroup" colspan={group.files.length} class="srIndex-groupHead">
                         <PlatformIcon os={group.os} size={14} />
@@ -1151,7 +1151,7 @@ const toc = [
       </div>
 
       <p id="sr-empty-state" class="srIndex-emptyState" hidden>
-         No screen reader test cases match the active filters.
+         No test cases match the search or filters.
       </p>
    </section>
 
@@ -1164,9 +1164,9 @@ const toc = [
       hidden
    >
       <p class="srIndex-sectionIntro">
-         Candidate and Recommended APG test plans synchronized from the W3C ARIA-AT Community
-         Group ({ariaAtSummary.reportsCount} finalized reports with command-by-command speech
-         outputs and RFC 2119 assertions).
+         Candidate and Recommended APG test plans from the W3C ARIA-AT Community
+         Group. The {ariaAtSummary.reportsCount} finalized reports list the speech output
+         and the MUST, SHOULD, and MAY assertions for each command.
       </p>
 
       <ul class="srIndex-planGrid">
@@ -1223,7 +1223,7 @@ const toc = [
          <div class="ciuFlatPanel">
             <h2 class="ciuPanelHeading">Where the results come from</h2>
             <p>
-               a11ied ran the local tests with VoiceOver, TalkBack, and the simulated screen
+               a11ied ran its own test cases with VoiceOver, TalkBack, and the simulated screen
                reader, and recorded what each one said. The rest are W3C ARIA-AT reports. See{' '}
                <a href="/guides/screen-reader">test with a screen reader</a> to run your own.
             </p>

@@ -33,7 +33,7 @@ import {
    groupByScreenReaderAndOs,
    isVirtualScreenReader,
    normalizeOsName,
-   NOT_TESTED_LABEL,
+   UNTESTED_LABEL,
    parseLicense,
 } from '../../../../lib/support-grouping';
 import { formatGroupCount, formatRowScreenReader } from '../../../../lib/support-rows';
@@ -278,7 +278,7 @@ for (const placed of placedEnvs) {
 
       for (const key of keys) {
          const group = testGroups.get(key) ?? {
-            title: NOT_TESTED_LABEL,
+            title: UNTESTED_LABEL,
             href: undefined,
             kindLabel: 'Environments with no results yet',
             rows: [],
@@ -407,7 +407,7 @@ const toc = [ { id: 'env-support-heading', label: 'Test results' } ];
          </div>
 
          <div class="srFeature-filterField">
-            <label for="sr-feature-sr">Screen Reader</label>
+            <label for="sr-feature-sr">Screen reader</label>
             <select id="sr-feature-sr">
                <option value="all">All screen readers</option>
                {screenReaderOptions.map((sr) => (
@@ -417,9 +417,9 @@ const toc = [ { id: 'env-support-heading', label: 'Test results' } ];
          </div>
 
          <div class="srFeature-filterField">
-            <label for="sr-feature-os">Operating System</label>
+            <label for="sr-feature-os">Operating system</label>
             <select id="sr-feature-os">
-               <option value="all">All OSes</option>
+               <option value="all">All operating systems</option>
                {osOptions.map((os) => (
                   <option value={os}>{os}</option>
                ))}
@@ -427,7 +427,7 @@ const toc = [ { id: 'env-support-heading', label: 'Test results' } ];
          </div>
 
          <div class="srFeature-filterField">
-            <label for="sr-feature-browser-type">Browser Type</label>
+            <label for="sr-feature-browser-type">Browser type</label>
             <select id="sr-feature-browser-type">
                <option value="all">All types</option>
                <option value="browser">Browsers only</option>

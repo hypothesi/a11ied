@@ -835,7 +835,7 @@ function initTestCaseFilters(): void {
       }
       const statusNode = elements.statusEl;
       const apply = (): void => {
-         const noun = parsedRows.length === 1 ? 'test' : 'tests';
+         const noun = parsedRows.length === 1 ? 'test case' : 'test cases';
          statusNode.textContent = `Showing ${String(visibleCount)} of ${String(parsedRows.length)} ${noun}.`;
       };
       if (immediate) {
