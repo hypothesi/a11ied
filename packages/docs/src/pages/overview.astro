@@ -13,7 +13,7 @@ const toc = [
    { id: 'install', label: 'Install' },
    { id: 'check', label: 'Scan a page' },
    { id: 'listen', label: 'Capture what a screen reader announces' },
-   { id: 'audit', label: 'Conduct an audit with an AI agent' },
+   { id: 'audit', label: 'Audit a site with an AI agent' },
    { id: 'test', label: 'Write a test' },
    { id: 'results', label: 'What the results mean' },
    { id: 'next', label: 'Where to go next' },
@@ -31,9 +31,12 @@ const toc = [
       <pre><code>npx a11ied setup</code></pre>
       <p>
          a11ied needs Node.js 24 or later. Setup installs the <code>a1</code> command and offers to add a11ied to your AI
-         coding agents. See <a href="/reference/cli#setup"><code>a1 setup</code></a>. The examples below run against a
-         <a href="/demo/team">practice page</a>: a demo page the docs serve, with ten
-         accessibility problems built in. You can copy and run them unchanged.
+         coding agents. See <a href="/reference/cli#setup"><code>a1 setup</code></a>.
+      </p>
+      <p>
+         The examples below run against a <a href="/demo/team">practice page</a>: a demo page
+         the docs serve, with ten accessibility problems built in. Copy and run them
+         unchanged.
       </p>
    </section>
 
@@ -60,8 +63,8 @@ const toc = [
    <section>
       <h2 id="listen">Capture what a screen reader announces</h2>
       <p>
-         <code>a1 sr</code> drives a screen reader and logs everything it announces.
-         <code>sr walk</code> reads a whole page and prints the log.
+         <code>a1 sr</code> drives a screen reader and logs everything it announces in a
+         transcript. <code>sr walk</code> reads a whole page and prints the transcript.
       </p>
       <pre><code>a1 sr walk {practiceURL} --sr virtual</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(walkSample, practiceURL)}</code></pre>
@@ -82,14 +85,16 @@ const toc = [
    </section>
 
    <section>
-      <h2 id="audit">Conduct an audit with an AI agent</h2>
+      <h2 id="audit">Audit a site with an AI agent</h2>
       <p>
-         Your AI coding agent can carry out a full WCAG audit: it scans each page, tests it
-         with a screen reader, and records what no tool measures, while
-         <code>a1 audit</code> tracks the work and writes the report. The agent needs the
-         a11ied skills, which teach it how to test and how to report what it found. With the
-         skills and the CLI from <a href="#install">Install</a>, the agent runs the same
-         <code>a1</code> commands you would.
+         Your AI coding agent can carry out a full WCAG audit. It scans each page, tests it
+         with a screen reader, and records what no tool measures.
+         <code>a1 audit</code> tracks the work and writes the report.
+      </p>
+      <p>
+         The agent needs the a11ied skills, which teach it how to test and how to report what
+         it found. With the skills and the CLI from <a href="#install">Install</a>, the agent
+         runs the same <code>a1</code> commands you would.
       </p>
       <p>
          If you accepted the agent step when you ran <code>npx a11ied setup</code>, the
@@ -102,11 +107,11 @@ const toc = [
       </p>
       <pre data-label="AI AGENT PROMPT"><code>{AUDIT_PROMPT}</code></pre>
       <p>
-         The <abbr title="Model Context Protocol">MCP</abbr> server is optional. The skills
-         and the CLI are enough, but agents work well with the server too. It gives the agent
-         the <code>a1</code> commands as tools: scan a page, drive a screen reader, look up a
-         criterion. Use it for an agent that cannot run terminal commands, or when you want
-         every a11ied call to appear as a tool call.
+         The <abbr title="Model Context Protocol">MCP</abbr> server is optional, because the
+         skills and the CLI are enough. The server gives the agent the <code>a1</code>
+         commands as tools: scan a page, drive a screen reader, look up a criterion. Use it
+         for an agent that cannot run terminal commands, or when you want every a11ied call
+         to appear as a tool call.
       </p>
       <pre data-label="CONFIG"><code>{mcpConfig.trimEnd()}</code></pre>
       <p>
@@ -119,8 +124,8 @@ const toc = [
    <section>
       <h2 id="test">Write a test</h2>
       <p>
-         The simulated screen reader also runs inside a test. This one opens a dialog and
-         checks that the dialog announces its name and that focus moves into it.
+         The simulated screen reader also runs inside a test. This test opens a dialog, then
+         checks that its name is announced and that focus moves into it.
       </p>
       <pre data-label="invite.test.ts"><code>{withPracticeURL(testSample, practiceURL)}</code></pre>
       <p>

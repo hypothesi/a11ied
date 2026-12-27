@@ -13,7 +13,7 @@ const toc = [
    { id: 'audit', label: 'Audit tools' },
    { id: 'other', label: 'doctor and talkback' },
    { id: 'resources', label: 'Resources' },
-   { id: 'effects', label: 'What each tool touches' },
+   { id: 'effects', label: 'Side effects of each tool' },
 ];
 ---
 
@@ -27,7 +27,7 @@ const toc = [
       <h2 id="start">Start the server</h2>
       <pre><code>npx -y a11ied mcp</code></pre>
       <p>
-         The server speaks MCP over standard input and output. It takes no options and opens
+         The server uses MCP over standard input and output. It takes no options and opens
          no network port. Most clients start it from a configuration block:
       </p>
       <pre data-label="CONFIG"><code>{mcpConfig.trimEnd()}</code></pre>
@@ -116,7 +116,6 @@ const toc = [
          <dt><code>search</code></dt>
          <dd><code>query</code>, required. <code>kind</code> keeps one kind of result. <code>limit</code> defaults to 10, with a maximum of 50.</dd>
       </dl>
-      <p>These read data that ships in the package. An agent can call them freely.</p>
    </section>
 
    <section>
@@ -127,12 +126,18 @@ const toc = [
          <dt><code>pattern_find</code></dt>
          <dd>One of <code>role</code> or <code>attribute</code>.</dd>
          <dt><code>pattern_check</code></dt>
-         <dd><code>pattern</code> and <code>selector</code>, required, plus <code>target</code> or <code>html</code>. <code>click</code> opens the widget first. <code>setup</code> and <code>table</code> reach a later state. <code>resultsFile</code> reads judgments from a file other than <code>.a11ied/evidence.jsonl</code>. Returns <code>exitCode</code> 4 for a documented key that did nothing or an attribute that refers to an id the page does not have. A documented attribute the widget never sets is listed in <code>applicabilityHints</code>, not failed.</dd>
+         <dd><code>pattern</code> and <code>selector</code>, required, plus <code>target</code> or <code>html</code>. <code>click</code> opens the widget first. <code>setup</code> and <code>table</code> reach a later state. <code>resultsFile</code> reads judgments from a file other than <code>.a11ied/evidence.jsonl</code>.</dd>
          <dt><code>pattern_record</code></dt>
          <dd><code>pattern</code>, <code>row</code>, <code>selector</code>, and <code>outcome</code>, required, plus the same <code>target</code> or <code>html</code> and the same <code>click</code> as the check. <code>outcome</code> is <code>passed</code>, <code>failed</code>, <code>cantTell</code>, or <code>inapplicable</code>. Give the reason in <code>note</code>. <code>resultsFile</code> writes to a file other than <code>.a11ied/evidence.jsonl</code>.</dd>
          <dt><code>pattern_pending</code></dt>
          <dd><code>pattern</code> and <code>selector</code>, required, plus the same <code>target</code> or <code>html</code>, <code>click</code>, and <code>resultsFile</code> as the other two calls. Returns the rows with no judgment yet, except an attribute row that the check finds present.</dd>
       </dl>
+      <p>
+         <code>pattern_check</code> returns <code>exitCode</code> 4 for a documented key
+         that did nothing, or for an attribute that refers to an id the page does not have.
+         A documented attribute the widget never sets is listed in
+         <code>applicabilityHints</code>, not failed.
+      </p>
    </section>
 
    <section>
@@ -243,9 +248,9 @@ const toc = [
          <dt><code>audit_limitation</code></dt>
          <dd>Record something the whole audit could not test.</dd>
          <dt><code>audit_status</code>, <code>audit_signals</code></dt>
-         <dd>Progress, and the scan's measurements for a page. <code>units: true</code> lists every unit, and <code>log: true</code> returns the activity log, as <code>a1 audit log</code> does.</dd>
+         <dd>Progress, and the scan's measurements for a page. On <code>audit_status</code>, <code>units: true</code> lists every unit, and <code>log: true</code> returns the activity log, as <code>a1 audit log</code> does.</dd>
          <dt><code>audit_findings</code>, <code>audit_finding</code></dt>
-         <dd>List findings, or show one with its occurrences when <code>finding</code> is given. Dismiss, merge, or rewrite one.</dd>
+         <dd><code>audit_findings</code> lists findings, or shows one with its occurrences when <code>finding</code> is given. <code>audit_finding</code> dismisses, merges, or rewrites one.</dd>
          <dt><code>audit_report</code></dt>
          <dd>Write the report files.</dd>
       </dl>
@@ -265,8 +270,7 @@ const toc = [
       <h2 id="resources">Resources</h2>
       <p>
          The server offers seven read-only resources, all JSON: the list of screen readers,
-         and three WCAG resources for each of versions 2.2 and 2.1. The 2.2 addresses are
-         below.
+         and three WCAG resources for each of versions 2.2 and 2.1.
       </p>
       <dl class="defs defs--wide">
          <dt><code>a11ied://targets</code></dt>
@@ -282,7 +286,7 @@ const toc = [
    </section>
 
    <section>
-      <h2 id="effects">What each tool touches</h2>
+      <h2 id="effects">Side effects of each tool</h2>
       <dl class="defs">
          <dt>Lookup tools, <code>pattern_show</code>, <code>pattern_find</code></dt>
          <dd>Read files in the package. Nothing else.</dd>

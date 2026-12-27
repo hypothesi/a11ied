@@ -9,7 +9,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Accessibility tree',
       definition:
-         'The structure a browser builds from a page for assistive technology. It holds the role, name, and state of each element. A screen reader reads this tree, not the pixels. <code>a1 tree</code> prints it.',
+         'The structure a browser builds from a page for assistive technology. It lists the role, name, and state of each element. A screen reader reads this tree, not the pixels. <code>a1 tree</code> prints it.',
    },
    {
       term: 'Accessible name',
@@ -64,7 +64,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Browserslist',
       definition:
-         'A shared format for naming the browsers a project supports, such as <code>defaults</code> or <code>last 2 versions</code>. <code>@a11ied/compat</code> reads it to decide which screen readers to check. See <a href="/guides/compatibility-api#browsers">choose the browsers</a>.',
+         'A shared format for listing the browsers a project supports, such as <code>defaults</code> or <code>last 2 versions</code>. <code>@a11ied/compat</code> reads it to decide which screen readers to check. See <a href="/guides/compatibility-api#browsers">choose the browsers</a>.',
    },
    {
       term: 'Check',
@@ -279,7 +279,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Support score',
       definition:
-         'How well screen readers convey a feature, as a percentage. Each screen reader and browser pair tested scores the share of its tests that pass on their latest run, and the support score is the average of those pair scores. A partial pass counts toward the score and is shown in its own color. See the <a href="/compatibility">compatibility tables</a>.',
+         'How well screen readers convey a feature, as a percentage. Each tested pair of screen reader and browser scores the share of its tests that pass on their latest run. The support score is the average of those pair scores. A partial pass counts toward the score and is shown in its own color. See the <a href="/compatibility">compatibility tables</a>.',
    },
    {
       term: 'TalkBack',
@@ -304,7 +304,7 @@ export const GLOSSARY_ENTRIES = [
    {
       term: 'Test pass',
       definition:
-         'In an audit, the criteria that are tested with one kind of interaction. There are seven: semantics, keyboard, visual, media, forms, pointer, and consistency.',
+         'In an audit, the criteria tested with one kind of interaction. There are seven: semantics, keyboard, visual, media, forms, pointer, and consistency.',
    },
    {
       term: 'Test plan',

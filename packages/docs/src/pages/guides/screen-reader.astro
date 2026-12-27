@@ -32,11 +32,11 @@ const toc = [
    { id: 'check', label: 'Check an announcement' },
    { id: 'transcript', label: 'Save the transcript' },
    { id: 'batch', label: 'Run steps from a file' },
-   { id: 'commands', label: 'Screen reader commands' },
+   { id: 'commands', label: "Run a screen reader's own commands" },
    { id: 'setup', label: 'Set up VoiceOver or NVDA' },
-   { id: 'native', label: 'VoiceOver and NVDA' },
+   { id: 'native', label: 'Start a VoiceOver or NVDA session' },
    { id: 'stop', label: 'Stop the session' },
-   { id: 'browser-support', label: 'Readers and browsers' },
+   { id: 'browser-support', label: 'Supported screen readers and browsers' },
    { id: 'next', label: 'Next steps' },
 ];
 ---
@@ -108,8 +108,8 @@ a1 sr next heading</code></pre>
       <p>
          The last three lines report what a1 could observe about keyboard focus and the
          window. Every command prints them. The simulated screen reader has no window, so
-         they always say <code>unsupported</code> or <code>unavailable</code> here, and the
-         other examples in these docs omit them.
+         here they always say <code>unsupported</code> or <code>unavailable</code>. The other
+         examples in these docs omit them.
       </p>
       <p>To print the announcement alone, on one line, add <code>--phrase</code>.</p>
    </section>
@@ -147,11 +147,20 @@ a1 sr find "Marcus"</code></pre>
          <dd>Move to the first or last element of the page, or of the group the cursor is in.</dd>
          <dt><code>sr title</code></dt>
          <dd>Print the page title. On VoiceOver and NVDA this is the window title the screen reader reports.</dd>
-         <dt><code>sr table &lt;move&gt;</code></dt>
-         <dd>Inside a table, move with <code>next-cell</code>, <code>previous-cell</code>, <code>next-row</code>, <code>previous-row</code>, <code>next-column</code>, or <code>previous-column</code>. <code>row-header</code> and <code>column-header</code> print the headers of the current cell on the simulated screen reader. VoiceOver reads the column header and has no row-header command. NVDA has neither command, because it speaks headers as the cursor enters a cell. A move a screen reader does not have exits 2.</dd>
          <dt><code>sr open &lt;url&gt;</code></dt>
          <dd>Load another page in the same session.</dd>
+         <dt><code>sr table &lt;move&gt;</code></dt>
+         <dd>Inside a table, move with <code>next-cell</code>, <code>previous-cell</code>, <code>next-row</code>, <code>previous-row</code>, <code>next-column</code>, or <code>previous-column</code>.</dd>
       </dl>
+      <p>
+         <code>sr table row-header</code> and <code>sr table column-header</code> read the
+         headers of the current cell. A move a screen reader does not have exits 2.
+      </p>
+      <ul>
+         <li>The simulated screen reader prints both headers.</li>
+         <li>VoiceOver reads the column header and has no row-header command.</li>
+         <li>NVDA has neither command, because it speaks headers as the cursor enters a cell.</li>
+      </ul>
    </section>
 
    <section>
@@ -174,8 +183,8 @@ a1 sr find "Marcus"</code></pre>
       </ul>
       <p>
          <code>--max</code> caps the number of stops, 500 by default. <code>--out walk.md</code>
-         writes the transcript to a file. <code>sr read-all</code> does the same from wherever
-         the cursor is, in a session you already started.
+         writes the transcript to a file. <code>sr read-all</code> reads from the cursor to
+         the end of the page, in a session you already started.
       </p>
    </section>
 
@@ -194,10 +203,10 @@ a1 sr find "Marcus"</code></pre>
          <dd>Step into a group or control and back out, as VoiceOver does.</dd>
       </dl>
       <p>
-         On the simulated screen reader, <code>activate</code> waits for the page to finish
-         reacting before it returns, including a page that loads its next view without a full
-         navigation. It also presses a control that another element is drawn over, as a real
-         screen reader does.
+         On the simulated screen reader, <code>activate</code> returns after the page
+         finishes reacting. That includes a page that loads its next view without a full
+         navigation. <code>activate</code> also presses a control that another element is
+         drawn over, as a real screen reader does.
       </p>
    </section>
 
@@ -212,10 +221,7 @@ a1 sr checkpoint opened
 a1 sr activate
 a1 sr expect dialog --since opened</code></pre>
       <pre data-label="OUTPUT"><code>{expectPass.trimEnd()}</code></pre>
-      <p>
-         Set the checkpoint before the action. An announcement made before the checkpoint
-         does not count.
-      </p>
+      <p>An announcement made before the checkpoint does not count.</p>
       <dl class="defs">
          <dt><code>sr expect &lt;text&gt;</code></dt>
          <dd>Passes when an announcement contains the text, ignoring case. <code>/pattern/flags</code> matches a regular expression. <code>--not</code> passes when nothing matches. Exits 4 on failure.</dd>
@@ -249,10 +255,10 @@ a1 sr expect dialog --since opened</code></pre>
       </dl>
       <p>
          <code>a1 sr tail</code> prints announcements as they happen, like
-         <code>tail -f</code>. Run it in a second terminal while you work in the first. It
-         is useful with VoiceOver or NVDA when you operate the page by hand: start the
-         session with <code>a1 sr start</code>, use the keyboard as a user would, and read
-         what was announced as text in the second terminal.
+         <code>tail -f</code>. Run it in a second terminal while you work in the first. To
+         test a page by hand with VoiceOver or NVDA, start the session with
+         <code>a1 sr start</code> and use the keyboard as a user would. The second terminal
+         prints each announcement as text.
       </p>
    </section>
 
@@ -266,8 +272,8 @@ a1 sr expect dialog --since opened</code></pre>
          finds nothing.
       </p>
       <p>
-         This batch opens the invite dialog, so the dialog must be closed when it starts. If
-         you opened it in <a href="#check">Check an announcement</a>, run
+         The batch below opens the invite dialog, so the dialog must be closed before you run
+         it. If you opened the dialog in <a href="#check">Check an announcement</a>, run
          <code>a1 sr escape</code> first. With the dialog already open, step 3 opens nothing
          and step 4 fails.
       </p>
@@ -275,10 +281,8 @@ a1 sr expect dialog --since opened</code></pre>
       <pre data-label="OUTPUT"><code>{batch.trimEnd()}</code></pre>
       <p>
          Each line is a JSON object with an <code>action</code> and a <code>payload</code>.
-         The action is the name of an <code>a1 sr</code> subcommand, such as
-         <code>next</code>, <code>goto</code>, <code>press</code>, <code>type</code>,
-         <code>checkpoint</code>, <code>wait</code>, or <code>expect</code>, and the payload
-         has that command's arguments. Lines that start with <code>#</code> are comments.
+         The action is the name of an <code>a1 sr</code> subcommand, and the payload has
+         that command's arguments. Lines that start with <code>#</code> are comments.
       </p>
       <pre data-label="steps.jsonl"><code>{`{"action":"next","payload":{"kind":"heading"}}
 {"action":"press","payload":{"keys":["Tab","Tab"]}}
@@ -289,17 +293,22 @@ a1 sr expect dialog --since opened</code></pre>
 {"action":"expect","payload":{"match":"error","not":true}}`}</code></pre>
       <p>
          Every action except <code>expect</code> takes the same object as the MCP
-         <code>sr_action</code> tool, and the
-         <a href="/reference/mcp#sr">MCP reference</a> lists each action and its payload.
-         <code>expect</code> exists only in a batch file. Its payload is
-         <code>&#123; match, since?, not? &#125;</code>: the text or
-         <code>/pattern/flags</code> to look for, the checkpoint to start from, and
-         <code>true</code> to pass when nothing matches.
+         <code>sr_action</code> tool. The <a href="/reference/mcp#sr">MCP reference</a> lists
+         each action and its payload. The <code>expect</code> action exists only in a batch
+         file. Its payload has three fields, and only <code>match</code> is required.
       </p>
+      <dl class="defs">
+         <dt><code>match</code></dt>
+         <dd>The text or <code>/pattern/flags</code> to look for.</dd>
+         <dt><code>since</code></dt>
+         <dd>The checkpoint to start from.</dd>
+         <dt><code>not</code></dt>
+         <dd><code>true</code> to pass when nothing matches.</dd>
+      </dl>
    </section>
 
    <section>
-      <h2 id="commands">Screen reader commands</h2>
+      <h2 id="commands">Run a screen reader's own commands</h2>
       <p>
          VoiceOver and NVDA have hundreds of commands of their own. <code>sr list</code>
          searches them, and <code>sr do</code> runs one by name.
@@ -327,21 +336,23 @@ a1 sr press "VO+ArrowRight"</code></pre>
    <section>
       <h2 id="setup">Set up VoiceOver or NVDA</h2>
       <p>
-         Everything above works with the simulated screen reader and no setup. A real
-         screen reader needs one setup run per machine. On Linux there is none to set up.
+         The simulated screen reader needs no setup. A real screen reader needs one setup
+         run per machine. On Linux there is none to set up.
       </p>
       <pre><code>a1 setup</code></pre>
       <p>
-         Setup asks before each step. You can decline the global install and the agent step
-         if you have done them. The last question is
+         Setup asks before each step. Decline the global install and the agent step if you
+         have done them. The last question is
          "Set up the real screen reader on this machine? It changes system settings."
-         Answer yes. What happens next depends on the operating system.
+         Answer yes. Setup then runs two steps on macOS, or one on Windows.
       </p>
       <dl class="defs defs--wide">
-         <dt>macOS</dt>
-         <dd>Two steps. "Grant VoiceOver automation permissions" turns on VoiceOver's setting that lets scripts control it, and stops VoiceOver's welcome dialog from opening at the start of a session. It starts VoiceOver once to create its preferences. "Install the Guidepup VoiceOver preferences bundle" adds the VoiceOver preferences that automation uses.</dd>
-         <dt>Windows</dt>
-         <dd>One step, "Install the Guidepup NVDA build". It downloads a copy of NVDA that a1 uses for automation.</dd>
+         <dt>macOS: "Grant VoiceOver automation permissions"</dt>
+         <dd>Turns on the VoiceOver setting that lets scripts control it. Stops VoiceOver's welcome dialog from opening at the start of a session. This step starts VoiceOver once to create its preferences.</dd>
+         <dt>macOS: "Install the Guidepup VoiceOver preferences bundle"</dt>
+         <dd>Adds the VoiceOver preferences that automation uses.</dd>
+         <dt>Windows: "Install the Guidepup NVDA build"</dt>
+         <dd>Downloads a copy of NVDA that a1 uses for automation.</dd>
       </dl>
       <p>
          <a href="https://www.guidepup.dev/">Guidepup</a> is the open-source library a1 uses
@@ -371,7 +382,7 @@ a1 sr press "VO+ArrowRight"</code></pre>
    </section>
 
    <section>
-      <h2 id="native">VoiceOver and NVDA</h2>
+      <h2 id="native">Start a VoiceOver or NVDA session</h2>
       <p>
          With a real screen reader, a1 opens the URL in a browser, waits for that window to
          come to the front, and starts the screen reader.
@@ -430,7 +441,7 @@ a1 sr start --sr voiceover --app Calendar</code></pre>
    </section>
 
    <section>
-      <h2 id="browser-support">Readers and browsers</h2>
+      <h2 id="browser-support">Supported screen readers and browsers</h2>
       <div class="table-wrap">
          <table>
             <thead>

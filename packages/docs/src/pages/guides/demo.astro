@@ -40,11 +40,10 @@ const toc = [
          <dd><code>{fixedURL}</code></dd>
       </dl>
       <p>
-         The page is a team settings screen. A table lists three members. Each row has an
-         avatar, a role, a status, a last-active date, and an icon button that removes the
-         member. Above the table are a filter field, three status filter chips, and an
-         <strong>Invite member</strong> button that opens a dialog. Submitting the dialog
-         shows a confirmation above the table.
+         A table lists three members. Each row has an avatar, a role, a status, a last-active
+         date, and an icon button that removes the member. Above the table are a filter
+         field, three status filter chips, and an <strong>Invite member</strong> button that
+         opens a dialog. Submitting the dialog shows a confirmation above the table.
       </p>
       <p>
          Every difference between the two pages is one of the ten fixes. To switch pages in a
@@ -97,8 +96,7 @@ const toc = [
       <p>
          Problem 5 is inside the dialog, and a scan sees only what is on the page when it
          runs. The practice page opens its dialog when the URL ends in <code>#invite</code>.
-         On your own pages, <code>--click</code> does the same job: it clicks an element
-         before the scan.
+         On your own pages, <code>--click</code> clicks an element before the scan.
       </p>
       <pre><code>a1 axe '{practiceURL}#invite' --rule aria-dialog-name</code></pre>
       <pre data-label="OUTPUT"><code>{withPracticeURL(axeDialogName, practiceURL)}</code></pre>
@@ -120,15 +118,16 @@ a1 tree '{fixedURL}#invite' --role dialog</code></pre>
       <p>
          The three nameless buttons are problem 2 again. All, Active, and Pending look fine
          here, and they are not. The tree reports a role. It cannot tell you whether a
-         keyboard reaches the element. Start a session, then run the second line eight times.
-         Each run presses Tab once and prints what the screen reader announced.
+         keyboard reaches the element.
+      </p>
+      <p>
+         Start a session, then run the second line eight times. Each run presses Tab once
+         and prints what the screen reader announced.
       </p>
       <pre><code>a1 sr start --sr virtual {practiceURL}
 a1 sr press Tab --phrase</code></pre>
       <p>
-         For the fixed page's column, run both lines again with
-         <code>{fixedURL}</code>. Starting a session on another address replaces the
-         session you had.
+         For the fixed page's column, run both lines again with <code>{fixedURL}</code>.
       </p>
       <p class="note">
          The <code>a1 sr</code> commands from here to the end of the page use the session
@@ -208,17 +207,17 @@ a1 sr read --phrase</code></pre>
       <p>
          Problem 9: the filter field on the broken page is
          <code>&lt;input type="search" placeholder="Filter members"&gt;</code> with no label.
-         axe accepts a placeholder as a name, so its <code>label</code> rule passes, and
+         axe accepts a placeholder as a name, so its <code>label</code> rule passes.
          <code>a1 check --json</code> records criterion 3.3.2 Labels or Instructions with
          <code>axeVerdict: "pass"</code>.
       </p>
       <p>
          You have already heard this field. It is press 4 in the
-         <a href="#keyboard">Tab table</a>: on the broken page the screen reader announces
-         <code>searchbox, placeholder Filter members</code>, a field with a hint and no
-         name. The hint disappears when the user types. On the fixed page the same press
-         announces <code>searchbox, Filter members, placeholder Filter members</code>. The
-         fix is a visible <code>&lt;label&gt;</code>.
+         <a href="#keyboard">Tab table</a>. The broken page announces
+         <code>searchbox, placeholder Filter members</code>: a hint and no name, and the
+         hint disappears when the user types. The fixed page has a visible
+         <code>&lt;label&gt;</code> and announces
+         <code>searchbox, Filter members, placeholder Filter members</code>.
       </p>
    </section>
 
@@ -226,10 +225,10 @@ a1 sr read --phrase</code></pre>
       <h2 id="status">Check that a confirmation is announced</h2>
       <p>
          Continue in the same session, with the dialog still open from
-         <a href="#dialog">the dialog section</a>. Fill in the form and send it. The checkpoint marks the
-         transcript so that <code>sr expect</code> reads only what came after it. The first
-         line moves to the email field. The broken page needs it, because focus is not in the
-         dialog.
+         <a href="#dialog">the dialog section</a>. Fill in the form and send it. The first
+         line moves to the email field. The broken page needs that line, because focus is
+         not in the dialog. The checkpoint marks the transcript so that
+         <code>sr expect</code> reads only what came after it.
       </p>
       <pre><code>a1 sr goto --role textbox --name "Email address"
 a1 sr type "sam@northwind.test"
@@ -250,8 +249,8 @@ a1 sr expect "Invitation sent" --since invite</code></pre>
       </div>
       <p>
          Problem 10: both pages show the same green confirmation. The fixed page puts it in a
-         <code>role="status"</code> element that is on the page before the form is sent, so
-         the screen reader announces it without moving focus. The broken page adds a plain
+         <code>role="status"</code> element that is on the page before the form is sent. The
+         screen reader then announces it without moving focus. The broken page adds a plain
          <code>&lt;p&gt;</code>, and a screen reader has no reason to read it.
       </p>
       <p>
@@ -308,7 +307,7 @@ a1 sr expect "Invitation sent" --since invite</code></pre>
          them up.
       </p>
       <p>
-         Now run the same commands on your own page: <code>a1 check</code> first,
+         Run the same commands on your own page: <code>a1 check</code> first,
          <code>a1 tree</code> for names and roles, then <code>a1 sr</code> for what neither
          can report.
       </p>

@@ -14,7 +14,7 @@ const toc = [
    { id: 'impact', label: 'Decide what to fix first' },
    { id: 'verify', label: 'Confirm the fix' },
    { id: 'state', label: 'Scan the state or the part you need' },
-   { id: 'unmapped', label: 'Rules with no criterion' },
+   { id: 'unmapped', label: 'Run rules with no criterion' },
    { id: 'act', label: 'How the scan is tested' },
    { id: 'next', label: 'Next steps' },
 ];
@@ -22,7 +22,7 @@ const toc = [
 
 <DocShell
    title="Fix scan failures"
-   summary="<p>A violation names a rule, how serious it is, and the elements that failed. This guide goes from that report to a fix you have confirmed with a screen reader.</p>"
+   summary="<p>A violation lists a rule, how serious it is, and the elements that failed. This guide goes from that report to a fix you have confirmed with a screen reader.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -30,7 +30,7 @@ const toc = [
       <h2 id="read">Read the violation</h2>
       <p>
          <code>a1 axe</code> runs <a href="https://github.com/dequelabs/axe-core">axe-core</a>
-         inside the page in a real browser, so it tests what the browser rendered and not
+         inside the page in a real browser. The scan tests what the browser rendered, not
          only the HTML the server sent. The examples here scan the docs'
          <a href="/guides/demo">practice page</a>, a demo page with known problems.
       </p>
@@ -60,11 +60,7 @@ const toc = [
       <p>
          To see the element on the page, paste the selector into the browser console.
       </p>
-      <pre data-label="Browser console"><code>{`document.querySelector('tr[data-status="pending"] > td:nth-child(5) > .icon-button')`}</code></pre>
-      <p>
-         "Fix any of the following" lists every way to satisfy the rule. You need one of
-         them, and axe cannot know which suits your design.
-      </p>
+      <pre data-label="Browser console"><code>{`document.querySelector('tr[data-status="active"][data-member-row=""]:nth-child(1) > td:nth-child(5) > .icon-button[type="button"]')`}</code></pre>
       <p>
          With <code>--json</code>, each violation has <code>id</code>, <code>impact</code>,
          <code>help</code>, <code>helpUrl</code>, <code>tags</code>, and a <code>nodes</code>
@@ -75,6 +71,10 @@ const toc = [
 
    <section>
       <h2 id="fix">Find the fix</h2>
+      <p>
+         "Fix any of the following" lists every way to satisfy the rule. You need one of
+         them, and axe cannot know which suits your design.
+      </p>
       <p><code>a1 wcag rule</code> maps an axe rule to the criterion it tests.</p>
       <pre><code>a1 wcag rule button-name</code></pre>
       <pre data-label="OUTPUT"><code>{ruleButtonName.trimEnd()}</code></pre>
@@ -93,8 +93,8 @@ const toc = [
    <section>
       <h2 id="impact">Decide what to fix first</h2>
       <p>
-         axe sets the impact for each rule. It describes how bad that kind
-         of failure is, not how many people meet it on your page.
+         axe sets the impact for each rule. The impact describes how bad that kind of failure
+         is, not how many people meet it on your page.
       </p>
       <dl class="defs">
          <dt><code>critical</code></dt>
@@ -115,7 +115,10 @@ const toc = [
 
    <section>
       <h2 id="verify">Confirm the fix</h2>
-      <p>Run the scan again for that rule, then check what a screen reader announces.</p>
+      <p>
+         Run the scan again for that rule, then check what the simulated screen reader
+         announces.
+      </p>
       <pre><code>a1 axe {practiceURL}fixed/ --rule button-name
 a1 sr start --sr virtual {practiceURL}fixed/
 a1 sr elements button
@@ -144,7 +147,7 @@ a1 sr stop</code></pre>
          <dt>A narrow screen</dt>
          <dd><code>--viewport 375x800</code> sets the browser window size.</dd>
          <dt>A page behind a sign-in</dt>
-         <dd><code>--cookie 'name=value'</code> and <code>--header 'Name: value'</code> send what your server expects. <code>a1 check</code> takes neither. It takes <code>--storage-state &lt;file&gt;</code>, a saved Playwright sign-in state, which <code>a1 axe</code> does not take.</dd>
+         <dd>With <code>a1 axe</code>, <code>--cookie 'name=value'</code> and <code>--header 'Name: value'</code> send what your server expects. With <code>a1 check</code>, <code>--storage-state &lt;file&gt;</code> loads a saved Playwright sign-in state. Neither command takes the other's options.</dd>
          <dt>Markup with no server</dt>
          <dd>Pass a file path, or <code>--html '&lt;button&gt;&lt;/button&gt;'</code>. See <a href="/guides/scripting#stdin">test HTML without a server</a>.</dd>
       </dl>
@@ -156,8 +159,7 @@ a1 sr stop</code></pre>
       <pre><code>a1 axe {practiceURL} --click '[data-open-invite]' --rule aria-dialog-name</code></pre>
       <p>
          It reports one failing element, <code>.modal</code>: the dialog has no accessible
-         name. Without <code>--click</code> the same command reports nothing, because the
-         dialog is not there to test.
+         name. Without <code>--click</code> the same command reports nothing.
       </p>
       <p>
          To scan several pages in one run, list them. Each page gets its own report, and
@@ -167,14 +169,14 @@ a1 sr stop</code></pre>
    </section>
 
    <section>
-      <h2 id="unmapped">Rules with no criterion</h2>
-      <pre><code>a1 wcag rule heading-order</code></pre>
-      <pre data-label="OUTPUT"><code>{ruleHeadingOrder.trimEnd()}</code></pre>
+      <h2 id="unmapped">Run rules with no criterion</h2>
       <p>
          axe tags some rules as best practice. No WCAG criterion requires them, and they are
-         still worth fixing. A default scan leaves them out. Run one by name with
-         <code>--rule</code>.
+         still worth fixing.
       </p>
+      <pre><code>a1 wcag rule heading-order</code></pre>
+      <pre data-label="OUTPUT"><code>{ruleHeadingOrder.trimEnd()}</code></pre>
+      <p>A default scan leaves these rules out. Run one by name with <code>--rule</code>.</p>
       <pre><code>a1 axe {practiceURL} --rule heading-order</code></pre>
    </section>
 

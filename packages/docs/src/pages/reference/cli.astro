@@ -85,7 +85,7 @@ const toc = [
       <h2 id="shared">Shared options</h2>
       <dl class="defs">
          <dt><code>--json</code></dt>
-         <dd>Print one JSON object in place of text. <code>a1 sr tail</code> is the exception: it prints one object per line, one for each announcement. See <a href="/guides/scripting#json">JSON output</a>.</dd>
+         <dd>Print one JSON object in place of text. <code>a1 sr tail</code> prints one object per line, one for each announcement. See <a href="/guides/scripting#json">JSON output</a>.</dd>
          <dt><code>--verbose</code></dt>
          <dd>Print more detail in text output.</dd>
          <dt><code>--wcag &lt;version&gt;</code></dt>
@@ -108,8 +108,8 @@ const toc = [
          <dd>Inline HTML.</dd>
       </dl>
       <p>
-         They share these options for getting the page ready. <code>pattern check</code>
-         takes all but <code>--wait-for</code>.
+         The four commands share these options for getting the page ready.
+         <code>pattern check</code> takes all but <code>--wait-for</code>.
       </p>
       <dl class="defs">
          <dt><code>--timeout &lt;ms&gt;</code></dt>
@@ -130,8 +130,8 @@ const toc = [
       <pre><code>a1 check [target] [options]</code></pre>
       <p>
          Scans one page with axe, summarizes its accessibility tree, and lists the
-         <a href="/relevant-criteria">criteria that apply</a>. This is the command to start
-         with on a page you are building.
+         <a href="/relevant-criteria">criteria that apply</a>. Start with this command on a
+         page you are building.
       </p>
       <dl class="defs">
          <dt><code>--level &lt;level&gt;</code></dt>
@@ -240,8 +240,11 @@ a1 tree http://localhost:3000 --name "Sign in" --json</code></pre>
       <p>
          Loads a page, puts it in a condition, and saves a screenshot. It also prints which
          element has keyboard focus, whether that element is in view or covered, its outline,
-         and how far the page overflows sideways. Steps run in this order: wait, click,
-         press, hover, capture. For which options test which criterion, see
+         and how far the page overflows sideways.
+      </p>
+      <p>
+         Steps run in this order: wait, click, press, hover, capture. For which options test
+         which criterion, see
          <a href="/guides/visual-checks">check zoom, reflow, and focus</a>.
       </p>
       <dl class="defs">
@@ -258,7 +261,7 @@ a1 tree http://localhost:3000 --name "Sign in" --json</code></pre>
          <dt><code>--hover &lt;selector&gt;</code></dt>
          <dd>Hover an element before the capture.</dd>
          <dt><code>--selector &lt;selector&gt;</code></dt>
-         <dd>Capture one element, outlined, with some of the page around it. The picture includes a part of the element that a person has to scroll to. For an element that is fixed in place, such as a dialog, the picture ends at the viewport, and the output says how many pixels the viewport cuts off.</dd>
+         <dd>Capture one element, outlined, with some of the page around it. The picture includes a part of the element that a person has to scroll to. For an element that is fixed in place, such as a dialog, the picture ends at the viewport. The output then says how many pixels the viewport cuts off.</dd>
          <dt><code>--full-page</code></dt>
          <dd>Capture the whole scrollable page.</dd>
          <dt><code>--wait-for &lt;css&gt;</code></dt>
@@ -322,7 +325,7 @@ a1 capture https://example.com --press "Tab*4" --out focus-4.png</code></pre>
          <dt><code>sr elements &lt;kind&gt;</code></dt>
          <dd>List every element of one kind from the top. <code>--max</code>, default 200.</dd>
          <dt><code>sr table &lt;move&gt;</code></dt>
-         <dd><code>next-cell</code>, <code>previous-cell</code>, <code>next-row</code>, <code>previous-row</code>, <code>next-column</code>, <code>previous-column</code>, <code>row-header</code>, <code>column-header</code>. VoiceOver has no <code>row-header</code> command, and NVDA speaks headers as the cursor enters a cell, so those moves exit 2 there.</dd>
+         <dd><code>next-cell</code>, <code>previous-cell</code>, <code>next-row</code>, <code>previous-row</code>, <code>next-column</code>, <code>previous-column</code>, <code>row-header</code>, <code>column-header</code>. <code>row-header</code> exits 2 with VoiceOver, which has no command for it. Both header moves exit 2 with NVDA, which speaks headers as the cursor enters a cell.</dd>
          <dt><code>sr read-all</code></dt>
          <dd>Read from the cursor to the end of the page. <code>--max</code>, default 500.</dd>
          <dt><code>sr walk [url]</code></dt>
@@ -341,11 +344,11 @@ a1 capture https://example.com --press "Tab*4" --out focus-4.png</code></pre>
          <dt><code>sr type &lt;text&gt;</code></dt>
          <dd>Type text.</dd>
          <dt><code>sr do &lt;command&gt;</code></dt>
-         <dd>Run a named screen reader command. <code>--command-set</code> picks <code>auto</code>, <code>portable</code>, <code>voiceover-commander</code>, or <code>voiceover-keycode</code> on macOS, and <code>nvda-keycode</code> on Windows.</dd>
+         <dd>Run a named screen reader command. <code>--command-set</code> picks <code>auto</code>, <code>portable</code>, or a set for one screen reader: <code>voiceover-commander</code> or <code>voiceover-keycode</code> on macOS, <code>nvda-keycode</code> on Windows.</dd>
          <dt><code>sr list</code></dt>
          <dd>List the commands <code>sr do</code> takes. <code>--query</code> filters them by text, <code>--sr</code> by screen reader, and <code>--command-set</code> by set.</dd>
          <dt><code>sr focus</code></dt>
-         <dd>Bring the session's window to the front. <code>--app</code> or <code>--bundle-id</code> on macOS, <code>--process</code> or <code>--pid</code> on Windows, or <code>--window-title</code> names another. <code>--match</code> compares the title as <code>contains</code> or <code>exact</code>.</dd>
+         <dd>Bring the session's window to the front. For another window, give <code>--app</code> or <code>--bundle-id</code> on macOS, <code>--process</code> or <code>--pid</code> on Windows, or <code>--window-title</code>. <code>--match</code> compares the title as <code>contains</code> or <code>exact</code>.</dd>
       </dl>
       <h3>Check and record</h3>
       <dl class="defs">
@@ -364,23 +367,22 @@ a1 capture https://example.com --press "Tab*4" --out focus-4.png</code></pre>
          <dt><code>sr batch [file]</code></dt>
          <dd>Run steps from a file or standard input, one JSON object per line. Without <code>--continue</code>, it stops at the first failed <code>expect</code> or action. An action fails when it reports an error, or when <code>goto</code>, <code>find</code>, or <code>wait</code> finds nothing. Exits 4 when an <code>expect</code> failed or one of those three found nothing, otherwise with the first failed action's code.</dd>
       </dl>
-      <p>
-         Every <code>sr</code> command takes <code>--timeout &lt;ms&gt;</code>.
-         <code>read</code>, <code>title</code>, <code>next</code>, <code>previous</code>,
-         <code>top</code>, <code>bottom</code>, <code>find</code>, <code>goto</code>,
-         <code>table</code>, <code>interact</code>, <code>stop-interacting</code>,
-         <code>activate</code>, <code>escape</code>, <code>press</code>, <code>type</code>,
-         and <code>tail</code> also take <code>--phrase</code>, to print the announcement
-         alone.
-         <code>press</code>, <code>type</code>, and <code>do</code> take <code>--sr</code>,
-         for the session they start when none is active, and <code>--ephemeral</code>, to
-         run one action in a session that stops afterwards.
-      </p>
+      <p>Options that several <code>sr</code> commands take:</p>
+      <dl class="defs">
+         <dt><code>--timeout &lt;ms&gt;</code></dt>
+         <dd>A time limit for the command. On every <code>sr</code> command except <code>list</code>.</dd>
+         <dt><code>--phrase</code></dt>
+         <dd>Print the announcement alone. On <code>read</code>, <code>title</code>, <code>next</code>, <code>previous</code>, <code>top</code>, <code>bottom</code>, <code>find</code>, <code>goto</code>, <code>table</code>, <code>interact</code>, <code>stop-interacting</code>, <code>activate</code>, <code>escape</code>, <code>press</code>, <code>type</code>, and <code>tail</code>.</dd>
+         <dt><code>--sr &lt;reader&gt;</code></dt>
+         <dd>The screen reader for a session that <code>press</code>, <code>type</code>, or <code>do</code> starts when none is active.</dd>
+         <dt><code>--ephemeral</code></dt>
+         <dd>Run one action in a session that stops afterwards. On <code>press</code>, <code>type</code>, and <code>do</code>.</dd>
+      </dl>
       <p>
          <code>walk</code>, <code>press</code>, <code>type</code>, and <code>do</code> start
          a session when none is active. <code>list</code> needs none, and
          <code>status</code> reports that there is none and exits 0. Every other command
-         needs a session. Without one it exits 2, except <code>expect</code>, which exits 3.
+         except <code>start</code> needs a session, and exits 2 without one.
       </p>
       <p>
          With <code>--json</code>, every result has <code>result.state</code>:
@@ -465,9 +467,9 @@ a1 search "focus order"</code></pre>
       <h2 id="pattern">a1 pattern</h2>
       <p>
          Looks up the W3C's
-         <a href="https://www.w3.org/WAI/ARIA/apg/">ARIA Authoring Practices Guide</a>, which
-         documents how widgets such as comboboxes and dialogs should behave, and checks a
-         live widget against it. For a worked example, see
+         <a href="https://www.w3.org/WAI/ARIA/apg/">ARIA Authoring Practices Guide</a> and
+         checks a live widget against it. The guide documents how widgets such as comboboxes
+         and dialogs should behave. For a worked example, see
          <a href="/guides/patterns">check a widget against its ARIA pattern</a>.
       </p>
       <dl class="defs">
@@ -494,9 +496,12 @@ a1 pattern check http://localhost:3000 --pattern dialog --selector '[role="dialo
          nothing, and an attribute that refers to an <code>id</code> the page does not have.
          It prints every other key beside the guide's description of what should happen, and
          a missing attribute as a row to judge. A row you record as <code>passed</code> or
-         <code>inapplicable</code> no longer counts toward the exit code. Judgments are kept in
-         <code>.a11ied/evidence.jsonl</code>. <code>--results &lt;path&gt;</code> on
-         <code>check</code>, <code>record</code>, and <code>pending</code> names another file.
+         <code>inapplicable</code> no longer counts toward the exit code.
+      </p>
+      <p>
+         Judgments are kept in <code>.a11ied/evidence.jsonl</code>.
+         <code>--results &lt;path&gt;</code> on <code>check</code>, <code>record</code>, and
+         <code>pending</code> sets another file.
       </p>
    </section>
 
@@ -550,8 +555,14 @@ a1 pattern check http://localhost:3000 --pattern dialog --selector '[role="dialo
          <dd>Serve a live progress page. <code>--port</code>, default 4173, or <code>--out &lt;file&gt;</code> for a snapshot.</dd>
          <dt><code>audit findings</code></dt>
          <dd>List findings. <code>--criterion</code>, <code>--page</code>, <code>--all</code>.</dd>
-         <dt><code>audit finding show|dismiss|merge|update</code></dt>
-         <dd>Inspect or correct one finding. <code>show</code> prints it with its occurrences. <code>dismiss</code> needs <code>--reason</code>, and <code>--page</code> dismisses it on one page only. <code>merge &lt;into&gt; &lt;from...&gt;</code> folds duplicates into one. <code>update</code> takes <code>--title</code>, <code>--severity</code>, <code>--description</code>, <code>--impact</code>, <code>--recommendation</code>, and <code>--reason &lt;criterion=text&gt;</code>.</dd>
+         <dt><code>audit finding show &lt;finding&gt;</code></dt>
+         <dd>Print one finding with its occurrences.</dd>
+         <dt><code>audit finding dismiss &lt;finding&gt;</code></dt>
+         <dd>Dismiss a finding. Needs <code>--reason</code>. <code>--page</code> dismisses it on one page only.</dd>
+         <dt><code>audit finding merge &lt;into&gt; &lt;from...&gt;</code></dt>
+         <dd>Merge duplicate findings into one.</dd>
+         <dt><code>audit finding update &lt;finding&gt;</code></dt>
+         <dd>Correct a finding. <code>--title</code>, <code>--severity</code>, <code>--description</code>, <code>--impact</code>, <code>--recommendation</code>, and <code>--reason &lt;criterion=text&gt;</code>.</dd>
          <dt><code>audit signals &lt;page&gt;</code></dt>
          <dd>The measurements the scan took for a page. <code>--kind</code> keeps one kind: <code>axe</code>, <code>structure</code>, <code>keyboard</code>, <code>layout</code>, <code>media</code>, <code>forms</code>, <code>pointer</code>, or <code>navigation</code>.</dd>
          <dt><code>audit report</code></dt>
@@ -562,8 +573,7 @@ a1 pattern check http://localhost:3000 --pattern dialog --selector '[role="dialo
    <section>
       <h2 id="doctor">a1 doctor</h2>
       <p>
-         <code>a1 doctor</code> checks this machine and lists the setup steps still needed,
-         each with its command.
+         Checks this machine and lists the setup steps still needed, each with its command.
       </p>
       <dl class="defs">
          <dt><code>--task &lt;task&gt;</code></dt>
@@ -610,10 +620,10 @@ a1 doctor --strict</code></pre>
          <dt><code>--skip-install</code></dt>
          <dd>Skip the download of the files a1 needs to drive VoiceOver or NVDA. On Windows this includes a portable copy of NVDA. It does not skip the install of the <code>a1</code> command.</dd>
       </dl>
+      <p><code>a1 setup</code> exits 3 when a step failed or one is still missing.</p>
       <p>
-         It exits 3 when a step failed or one is still missing. The agents are set up with
-         <a href="https://aix.a1st.dev/">aix</a>. To remove them, run
-         <code>npx -y @a1st/aix remove skill a11ied</code>,
+         The agents are set up with <a href="https://aix.a1st.dev/">aix</a>. To remove the
+         skills and the MCP server, run <code>npx -y @a1st/aix remove skill a11ied</code>,
          <code>npx -y @a1st/aix remove skill a11ied-audit</code>, and
          <code>npx -y @a1st/aix remove mcp a11ied</code>.
       </p>
@@ -624,8 +634,8 @@ a1 setup --yes --skip-setup</code></pre>
    <section>
       <h2 id="update">a1 update</h2>
       <p>
-         Asks the npm registry for the latest version of a11ied. If it is newer, it asks,
-         then runs <code>npm install --global a11ied@&lt;version&gt;</code>. When a11ied is a
+         Asks the npm registry for the latest version of a11ied. If that version is newer, a1
+         asks, then runs <code>npm install --global a11ied@&lt;version&gt;</code>. When a11ied is a
          dependency of a project, it changes nothing and prints the command to run in that
          project.
       </p>
@@ -676,7 +686,7 @@ a1 update --yes</code></pre>
       <h2 id="environment">Environment</h2>
       <dl class="defs">
          <dt><code>A11IED_STATE_DIR</code></dt>
-         <dd>Where the active session's state is kept. Default: <code>$XDG_STATE_HOME/a11ied</code>, then <code>~/.a11ied/state</code>. One folder has one active session, and a second <code>sr start</code> replaces it. To run two sessions at the same time, such as one for each of two agents, give each its own folder.</dd>
+         <dd>Where the active session's state is kept. Default: <code>$XDG_STATE_HOME/a11ied</code>, then <code>~/.a11ied/state</code>. One folder has one active session. To run two sessions at the same time, such as one for each agent, give each its own folder.</dd>
          <dt><code>A11IED_AUDIT</code></dt>
          <dd>The audit that <code>a1 audit</code> commands use when <code>--audit</code> is not given.</dd>
          <dt><code>A11IED_AUDITS_DIR</code></dt>

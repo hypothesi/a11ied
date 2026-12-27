@@ -81,12 +81,11 @@ const reportAlt =
                   <p class="kicker">For developers, auditors, and AI agents</p>
                   <h1>Automated screen reader and accessibility testing</h1>
                   <p class="lead">
-                     <strong>a11ied</strong> is a CLI, testing library, and MCP server for automated
-                     screen reader and accessibility testing.
+                     <strong>a11ied</strong> is a CLI, a testing library, and an MCP server.
                   </p>
                   <p class="lead">
                      Let AI coding agents verify their own fixes, catch WCAG violations in CI, and
-                     assert what your UI announces to a screen reader in your Vitest suite.
+                     assert in your Vitest suite what a screen reader announces.
                   </p>
                   <div class="actions">
                      <a class="button button--primary" href="/quickstart">Run the quickstart</a>
@@ -118,9 +117,9 @@ const reportAlt =
                         among its own subagents. a11ied tracks every check and writes the report.
                      </p>
                      <p class="section-lead">
-                        The report gives a verdict, each finding with a screenshot of the failing
-                        element and how to fix it, what to fix first, and what could not be
-                        verified.
+                        The report gives a verdict, what to fix first, and what could not be
+                        verified. Each finding has a screenshot of the failing element and how to
+                        fix it.
                      </p>
                      <div class="actions">
                         <a class="button button--primary" href="/example-audit/">Browse an example report</a>
@@ -139,14 +138,14 @@ const reportAlt =
                      <h3>Watch the audit while it runs</h3>
                      <p class="section-lead">
                         An audit of a whole site takes a while. Your agent offers a live dashboard
-                        when it starts one, or you can run <code>a1 audit dashboard</code> yourself.
-                        It shows how far the audit is, which worker is testing which page, each
-                        page by kind of test, and the findings so far.
+                        when it starts an audit, or you can run <code>a1 audit dashboard</code>
+                        yourself. The dashboard shows how far the audit is, which worker is testing
+                        which page, each page by kind of test, and the findings so far.
                      </p>
                      <p class="section-lead">
                         It also shows what is blocked and needs you, such as a missing test
                         account, and links to the report in progress. The page updates as the
-                        work is done, and you can pause it.
+                        work is done, and you can pause the updates.
                      </p>
                      <div class="actions">
                         <a class="button" href="/guides/audit#track">How to watch progress</a>
@@ -207,9 +206,9 @@ const reportAlt =
                         dialog, send a form.
                      </p>
                      <p>
-                        Everything the screen reader announces is logged in order, and you can save
-                        the log to a file. In this example a dialog opens: its name is announced,
-                        then focus moves to its first field.
+                        a11ied logs every announcement, in order, in a transcript that you can save
+                        to a file. In this example a dialog opens: its name is announced, then
+                        focus moves to its first field.
                      </p>
                      <p><a href="/guides/screen-reader">Test with a screen reader</a></p>
                   </div>
@@ -247,9 +246,9 @@ const reportAlt =
                      <h3>Give your AI coding agent accessibility tools</h3>
                      <p>
                         Add one block of configuration, and Claude Code, Cursor, or any other agent
-                        that supports MCP gets 37 tools: scan a page, drive a screen reader, check a
-                        widget against its ARIA pattern, look up a criterion. The agent can then
-                        test the interface it writes.
+                        that supports MCP gets 37 tools. The tools scan a page, drive a screen
+                        reader, check a widget against its ARIA pattern, and look up a criterion.
+                        The agent can then test the interface it writes.
                      </p>
                      <p>
                         In this example the agent asks whether a dialog is announced. a11ied answers
@@ -273,8 +272,8 @@ const reportAlt =
                         and a command that looks up the fix.
                      </p>
                      <p>
-                        It also gives you a checklist of the criteria on that page that need a
-                        manual test, so you know what to check next.
+                        It also lists the criteria on that page that need a manual test, so you
+                        know what to check next.
                      </p>
                      <p><a href="/guides/violations">Fix scan failures</a></p>
                   </div>
@@ -301,8 +300,8 @@ const reportAlt =
                      <p class="section-lead">
                         Look up an ARIA attribute, an ARIA role, or an HTML element and see what
                         VoiceOver, NVDA, JAWS, and TalkBack say for it, by browser and operating
-                        system. It covers 60 features, and most results come from W3C ARIA-AT
-                        reports.
+                        system. The tables cover 60 features, and most results come from W3C
+                        ARIA-AT reports.
                      </p>
                      <p><a class="button button--primary" href="/compatibility">Look up a feature</a></p>
                   </div>
@@ -322,7 +321,7 @@ const reportAlt =
                   </li>
                   <li class="card">
                      <h3>Check widgets against W3C ARIA patterns</h3>
-                     <p>For a widget such as a combobox or dialog, it presses every key the W3C's ARIA pattern documents and reports the keys that do nothing. It knows the 68 examples in the W3C's ARIA Authoring Practices Guide.</p>
+                     <p>For a widget such as a combobox or dialog, this command presses every key the W3C's ARIA pattern documents and reports the keys that do nothing. It knows the 68 examples in the W3C's ARIA Authoring Practices Guide.</p>
                      <p class="card-command"><code>a1 pattern check</code></p>
                      <p><a href="/guides/patterns">Check a widget against its ARIA pattern</a></p>
                   </li>
@@ -358,8 +357,8 @@ const reportAlt =
             <div class="wrap narrow">
                <h2 id="cta-heading">Run your first check in five minutes</h2>
                <p class="section-lead">
-                  Install it, scan a page, and capture what a screen reader announces on it. There
-                  is no account to create, and the simulated screen reader needs no setup.
+                  Install a11ied, scan a page, and capture what a screen reader announces on it.
+                  There is no account to create, and the simulated screen reader needs no setup.
                </p>
                <pre class="install"><code>npx a11ied setup</code></pre>
                <div class="actions">

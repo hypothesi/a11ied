@@ -7,7 +7,7 @@ const toc = [
    { id: 'prepare', label: 'Before you start' },
    { id: 'record', label: 'Record what TalkBack says' },
    { id: 'result', label: 'Read the result' },
-   { id: 'agents', label: 'Use it from an AI agent' },
+   { id: 'agents', label: 'Use TalkBack from an AI agent' },
    { id: 'audit', label: 'Audit a mobile app' },
    { id: 'problems', label: 'Troubleshooting' },
    { id: 'next', label: 'Next steps' },
@@ -35,7 +35,7 @@ const toc = [
          <dt>a1 does</dt>
          <dd>Turn TalkBack on and off over adb. Press a key on the device a set number of times, and print what TalkBack said after each press.</dd>
          <dt>a1 does not perform TalkBack gestures</dt>
-         <dd>A walk presses keys: Tab, Shift+Tab, Enter, and the up and down arrow keys. Tab moves keyboard focus, and TalkBack announces the item that receives it. a1 does not perform swipe gestures. An item that keyboard focus does not stop on is not part of the walk. Check those items with swipe gestures by hand.</dd>
+         <dd>A walk presses keys: Tab, Shift+Tab, Enter, and the up and down arrow keys. Tab moves keyboard focus, and TalkBack announces the item that receives it. An item that keyboard focus does not stop on is not part of the walk. Check those items with swipe gestures by hand.</dd>
          <dt>a1 does not open the app</dt>
          <dd>Install and open the app, or open the web page in the device's browser, before you start. a1 presses keys on whatever is on the screen.</dd>
          <dt>No iOS screen reader</dt>
@@ -114,7 +114,7 @@ a1 talkback off</code></pre>
          <dt>Number</dt>
          <dd>The press, counted from 1.</dd>
          <dt>Key</dt>
-         <dd>The key name you passed: <code>next</code>, <code>previous</code>, <code>activate</code>, <code>up</code>, or <code>down</code>.</dd>
+         <dd>The name of the key, such as <code>next</code>.</dd>
          <dt>Speech</dt>
          <dd>Every phrase TalkBack spoke after that press, in order, separated by <code>|</code>. <code>(silent)</code> when it spoke nothing.</dd>
       </dl>
@@ -127,8 +127,8 @@ a1 talkback off</code></pre>
       <p>
          Check each line against the item that has focus on the screen. A control should be
          announced with its name, state, and role. For example, TalkBack announces a switch as
-         "Airplane mode, OFF, Switch". A <code>(silent)</code> step means TalkBack spoke
-         nothing after that press. Look at the screen to see where focus went.
+         "Airplane mode, OFF, Switch". After a <code>(silent)</code> step, look at the screen
+         to see where focus went.
       </p>
       <p>
          Feedback with no text, such as TalkBack's sounds, is not in the output.
@@ -141,7 +141,7 @@ a1 talkback off</code></pre>
    </section>
 
    <section>
-      <h2 id="agents">Use it from an AI agent</h2>
+      <h2 id="agents">Use TalkBack from an AI agent</h2>
       <p>
          An agent that runs terminal commands uses the same <code>a1 talkback</code> commands.
          An agent connected to the <abbr title="Model Context Protocol">MCP</abbr> server
@@ -186,22 +186,25 @@ a1 audit page add "Search > result > Checkout" --kind flow --name "Checkout" --n
       </dl>
       <p>
          Each worker gets a work packet with a procedure written for apps. For the semantics
-         pass, it says to turn on the platform screen reader and move through the whole
-         screen, and on Android to use <code>a1 talkback on</code> and <code>a1 talkback
-         walk</code>. Other passes ask for a hardware keyboard or Switch Access, screenshots at
-         the largest text size and in both orientations, and touch target sizes. The packet
-         also says that <code>a1 wcag &lt;id&gt;</code> prints how a criterion applies to an
-         app, when the W3C's draft guidance on applying WCAG to mobile apps covers that
-         criterion.
+         pass, the procedure says to turn on the platform screen reader and move through the
+         whole screen. On Android, it says to use <code>a1 talkback on</code> and
+         <code>a1 talkback walk</code>. Other passes ask for a hardware keyboard or Switch
+         Access, screenshots at the largest text size and in both orientations, and touch
+         target sizes.
+      </p>
+      <p>
+         The packet also says that <code>a1 wcag &lt;id&gt;</code> prints how a criterion
+         applies to an app. The command prints this only for a criterion that the W3C's draft
+         guidance on applying WCAG to mobile apps covers.
       </p>
       <p>
          The <a href="/guides/agents#skills"><code>a11ied-audit</code> skill</a> tells a
-         worker how to operate the app. It uses a device automation tool or MCP server when
-         the agent has one. Otherwise it uses <code>xcrun simctl</code> for the iOS simulator,
-         or <code>adb</code> for Android, to launch the app and take screenshots, and reads the
-         list of elements from Accessibility Inspector or <code>adb shell uiautomator
-         dump</code>. When no tool can operate the app, the worker blocks the unit and says
-         what is missing.
+         worker how to operate the app. The worker uses a device automation tool or MCP
+         server when the agent has one. Otherwise the worker launches the app and takes
+         screenshots with <code>xcrun simctl</code> for the iOS simulator, or
+         <code>adb</code> for Android. It reads the list of elements from Accessibility
+         Inspector or <code>adb shell uiautomator dump</code>. When no tool can operate the
+         app, the worker blocks the unit and says what is missing.
       </p>
       <p>
          Give each worker its own simulator, emulator, or device, and say which one in
@@ -224,14 +227,12 @@ a1 audit page add "Search > result > Checkout" --kind flow --name "Checkout" --n
          errors in the options exit with code 2.
       </p>
       <dl class="defs defs--wide">
-         <dt><code>walk</code> prints nothing and does not finish</dt>
-         <dd>No device is attached. a1 waits for adb, and adb waits for a device. Press Ctrl+C, connect the phone or start the emulator, and check that <code>adb devices</code> lists it.</dd>
          <dt><code>adb-failed</code></dt>
-         <dd>An adb command failed. adb is not installed or not on your <code>PATH</code>, more than one device is attached and you did not pass <code>--serial</code>, or the serial is wrong. Run <code>adb devices</code>.</dd>
+         <dd>An adb command failed. The cause is one of these: adb is not installed or not on your <code>PATH</code>, no device is attached, more than one device is attached and you did not pass <code>--serial</code>, or the serial is wrong. Run <code>adb devices</code>. When it lists no device, connect the phone or start the emulator.</dd>
          <dt><code>talkback-missing</code></dt>
-         <dd><code>✗ Error (talkback-missing): TalkBack is not installed on this device.</code> TalkBack is not installed on the device. Google APIs emulator images do not include it. Use an emulator with a Google Play image, or a phone.</dd>
+         <dd><code>✗ Error (talkback-missing): TalkBack is not installed on this device.</code> Google APIs emulator images do not include it. Use an emulator with a Google Play image, or a phone.</dd>
          <dt><code>talkback-not-logging</code></dt>
-         <dd><code>✗ Error (talkback-not-logging): TalkBack did not log any speech.</code> TalkBack logged nothing during the walk. TalkBack is off, or its log output level is not VERBOSE. Run <code>a1 talkback on</code>, and set the level as described in <a href="#prepare">Before you start</a>.</dd>
+         <dd><code>✗ Error (talkback-not-logging): TalkBack did not log any speech.</code> TalkBack is off, or its log output level is not VERBOSE. Run <code>a1 talkback on</code>, and set the level as described in <a href="#prepare">Before you start</a>.</dd>
          <dt><code>invalid-key</code>, <code>invalid-count</code></dt>
          <dd><code>--key</code> is not one of the five names, or <code>--count</code> is not a whole number above 0.</dd>
       </dl>

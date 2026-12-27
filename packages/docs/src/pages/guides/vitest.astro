@@ -67,18 +67,19 @@ const toc = [
       <h2 id="install">Install</h2>
       <pre><code>npm install --save-dev a11ied vitest</code></pre>
       <p>
-         a11ied needs Node.js 24 or later. Tests that open a URL also need Chrome, Edge, Brave, or Chromium on the machine.
-         <code>npx playwright install chromium</code> adds one.
+         a11ied needs Node.js 24 or later. Tests that open a URL also need Chrome, Edge,
+         Brave, or Chromium on the machine. <code>npx playwright install chromium</code> adds
+         one.
       </p>
    </section>
 
    <section>
       <h2 id="example">A first test file</h2>
       <p>
-         These tests run against the docs' <a href="/guides/demo">practice page</a>, a demo
-         page with a working copy and a broken copy. They use the working copy. Copy the file,
-         raise Vitest's <code>testTimeout</code> as <a href="#timeouts">Timeouts</a> shows, and
-         run <code>npx vitest</code>.
+         These tests run against the fixed copy of the docs'
+         <a href="/guides/demo">practice page</a>, which also has a broken copy. Copy the
+         file, raise Vitest's <code>testTimeout</code> as <a href="#timeouts">Timeouts</a>
+         shows, and run <code>npx vitest</code>.
       </p>
       <pre data-label="invite.test.ts"><code>{withPracticeURL(vitestExample, practiceURL)}</code></pre>
       <p>The three tests show the three ways to write one.</p>
@@ -95,7 +96,8 @@ const toc = [
          Import <code>test</code> from <code>a11ied/vitest</code> in place of Vitest's own. It
          starts a screen reader before each test and stops it after, whether the test passed
          or failed. <code>srOptions</code> says what to read. Set it for a file with
-         <code>test.extend</code>, as in the first test file, or for a block with <code>test.scoped</code>.
+         <code>test.extend</code>, as in the first test file, or for a block with
+         <code>test.scoped</code>.
       </p>
       <pre data-label="checkout.test.ts"><code>{scopedSample}</code></pre>
       <dl class="defs">
@@ -104,7 +106,7 @@ const toc = [
          <dt><code>sr</code></dt>
          <dd><code>'virtual'</code> by default, or <code>'voiceover'</code> or <code>'nvda'</code>.</dd>
          <dt><code>timeoutMs</code></dt>
-         <dd>A limit in milliseconds for each command, such as <code>next()</code>. It is separate from the <code>timeoutMs</code> of a check, under <a href="#timeouts">timeouts</a>, which sets how long the check keeps looking for an announcement.</dd>
+         <dd>A limit in milliseconds for each command, such as <code>next()</code>. It is separate from the <code>timeoutMs</code> of a check, which sets how long the check keeps looking for an announcement. See <a href="#timeouts">timeouts</a>.</dd>
       </dl>
       <p>
          Each test gets its own reader inside the test process, so tests in parallel workers

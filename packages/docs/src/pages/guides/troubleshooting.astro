@@ -19,7 +19,7 @@ const toc = [
 
 <DocShell
    title="Troubleshooting"
-   summary="<p>Fixes for the errors a1 prints most often. Each entry starts with the text of the message, so you can search this page for your error.</p>"
+   summary="<p>Fixes for the errors a1 prints most often. Each entry starts with the symptom or the text of the error message, so you can search this page for your error.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -69,8 +69,10 @@ const toc = [
       </p>
       <p>
          When a page loads slowly and the command times out, raise the limit with
-         <code>--timeout &lt;ms&gt;</code>. The default is 10000 for <code>check</code>, <code>axe</code>, and <code>tree</code>, and 30000 for <code>capture</code>. For a page that draws itself
-         after loading, <code>--wait-for &lt;css&gt;</code> waits until an element appears.
+         <code>--timeout &lt;ms&gt;</code>. The default is 10000 for <code>check</code>,
+         <code>axe</code>, and <code>tree</code>, and 30000 for <code>capture</code>. For a
+         page that draws itself after loading, <code>--wait-for &lt;css&gt;</code> waits until
+         an element appears.
       </p>
       <p>
          For a page behind a sign-in, <code>a1 check</code> and <code>a1 capture</code> take
@@ -83,12 +85,14 @@ const toc = [
       <h2 id="browser">No browser was found</h2>
       <pre data-label="OUTPUT"><code>✗ Error (browser-unavailable): No usable Chromium-family browser is available for Playwright automation.</code></pre>
       <p>
-         Scans and the accessibility tree need Chrome, Edge, Brave, or Chromium. The
-         simulated screen reader uses one too, and without one it falls back to jsdom, where
-         page scripts do not run. a1 uses a browser that is installed on the system. On a
-         machine with none, such as a CI image, install one:
+         a1 uses a browser that is installed on the system: Chrome, Edge, Brave, or Chromium.
+         On a machine with none, such as a CI image, install one:
       </p>
       <pre><code>npx playwright install chromium</code></pre>
+      <p>
+         Scans and the accessibility tree need a browser. The simulated screen reader uses
+         one too, and without one it falls back to jsdom, where page scripts do not run.
+      </p>
    </section>
 
    <section>
@@ -99,10 +103,11 @@ const toc = [
       </p>
       <pre><code>a1 sr start --sr virtual http://localhost:3000/</code></pre>
       <p>
-         A session ends after 30 idle minutes, so this can appear when you come
-         back from a break. A session also ends when <code>a1 sr open</code> cannot load
-         the page, and its transcript is not kept. The error says so. To keep a transcript,
-         write it with <code>a1 sr transcript --out</code> before you open another page.
+         A session ends after 30 idle minutes, so this error can appear when you come back
+         from a break. A session also ends when <code>a1 sr open</code> cannot load the page,
+         and its transcript is not kept. The <code>sr open</code> error says that the session
+         ended. To keep a transcript, write it with <code>a1 sr transcript --out</code> before
+         you open another page.
       </p>
    </section>
 
@@ -111,7 +116,7 @@ const toc = [
       <pre><code>a1 doctor --task reader</code></pre>
       <p>
          The report lists each thing a real screen reader session needs, with a cross (✗)
-         on what is missing and the command that fixes it under
+         on what is missing. The command that fixes it is under
          <strong>Action items</strong>. Most of the time that command is
          <code>a1 setup</code>. See
          <a href="/guides/screen-reader#setup">set up VoiceOver or NVDA</a> for the checks
@@ -122,15 +127,17 @@ const toc = [
    <section>
       <h2 id="voiceover">VoiceOver started unexpectedly</h2>
       <p>
-         Without <code>--sr</code>, <code>sr start</code> and <code>sr walk</code> use
-         VoiceOver on a Mac that is set up for it. <code>sr press</code>,
-         <code>sr type</code>, and <code>sr do</code> do the same when no session is active.
-         Stop it, then say which screen reader you want. See
-         <a href="/screen-readers#default">which screen reader runs by default</a> for the
-         full rule.
+         Stop VoiceOver, then pass <code>--sr</code> to say which screen reader you want.
       </p>
       <pre><code>a1 sr stop
 a1 sr walk http://localhost:3000/ --sr virtual</code></pre>
+      <p>
+         Without <code>--sr</code>, <code>sr start</code> and <code>sr walk</code> use
+         VoiceOver on a Mac that is set up for it. <code>sr press</code>,
+         <code>sr type</code>, and <code>sr do</code> do the same when no session is active.
+         See <a href="/screen-readers#default">which screen reader runs by default</a> for
+         the full rule.
+      </p>
       <p>Put <code>--sr virtual</code> in every script and CI step.</p>
    </section>
 

@@ -30,10 +30,10 @@ const toc = [
    { id: 'example', label: 'A first test' },
    { id: 'runners', label: 'Jest, Mocha, and Playwright Test' },
    { id: 'start', label: 'Start and stop a reader' },
-   { id: 'queue', label: 'Queued or awaited' },
+   { id: 'queue', label: 'Choose queued or awaited calls' },
    { id: 'methods', label: 'Move, type, and read' },
    { id: 'assert', label: 'Assertions' },
-   { id: 'real', label: 'VoiceOver and NVDA' },
+   { id: 'real', label: 'Test with VoiceOver or NVDA' },
    { id: 'next', label: 'Next steps' },
 ];
 ---
@@ -54,7 +54,7 @@ const toc = [
          <dt><code>a11ied/vitest</code></dt>
          <dd>The same API as a Vitest fixture, plus matchers. See <a href="/guides/vitest">test with Vitest</a>.</dd>
          <dt><code>a11ied/browser</code></dt>
-         <dd>The same again for components mounted in Vitest browser mode.</dd>
+         <dd>The same API for components mounted in <a href="/guides/vitest#browser">Vitest browser mode</a>.</dd>
       </dl>
       <p>
          Tests use the simulated screen reader unless you ask for another. A test that opens
@@ -66,9 +66,9 @@ const toc = [
    <section>
       <h2 id="example">A first test</h2>
       <p>
-         This test runs against the docs' <a href="/guides/demo">practice page</a>, a demo
-         page with a working copy and a broken copy. It opens a dialog and checks that the
-         dialog announces its name and that focus moves into it.
+         This test runs against the docs' <a href="/guides/demo">practice page</a>, which
+         has a broken copy and a fixed copy. It opens a dialog and checks that the dialog
+         announces its name and that focus moves into it.
       </p>
       <pre data-label="invite.test.ts"><code>{withPracticeURL(testExample, practiceURL)}</code></pre>
       <p>
@@ -111,7 +111,7 @@ const toc = [
       <pre><code>npx playwright test invite.spec.mjs</code></pre>
       <dl class="defs defs--wide">
          <dt>Stopping the reader</dt>
-         <dd><code>await using</code> stops it when the test ends. Node.js 24 runs it in a plain JavaScript file, and TypeScript compiles it from version 5.2. The Jest file above does it another way, which works in every runner: it keeps the reader in a variable and calls <code>await sr.stop()</code> in the hook that runs after each test.</dd>
+         <dd><code>await using</code> stops it when the test ends. Node.js 24 runs it in a plain JavaScript file, and TypeScript compiles it from version 5.2. The Mocha and Jest files above do it another way, which works in every runner. They keep the reader in a variable and call <code>await sr.stop()</code> in the hook that runs after each test.</dd>
          <dt>The timeout</dt>
          <dd>Mocha: <code>this.timeout(30_000)</code>. Jest: <code>jest.setTimeout(30_000)</code>. Vitest: <code>testTimeout: 30_000</code> in the configuration. Playwright Test: no change.</dd>
       </dl>
@@ -127,13 +127,13 @@ const toc = [
          <dt><code>sr</code></dt>
          <dd><code>'virtual'</code> by default, or <code>'voiceover'</code> or <code>'nvda'</code>.</dd>
          <dt><code>mode</code></dt>
-         <dd><code>'in-process'</code> by default: the reader lives inside the test, so tests in parallel workers do not share one. <code>'broker'</code> starts the session <code>a1 sr</code> uses, so you can inspect it from a terminal.</dd>
+         <dd><code>'in-process'</code> by default: the reader runs inside the test process, so tests in parallel workers do not share one. <code>'broker'</code> starts the session <code>a1 sr</code> uses, so you can inspect it from a terminal.</dd>
          <dt><code>timeoutMs</code></dt>
          <dd>A limit for each command.</dd>
       </dl>
       <p>
          <code>await using</code> stops the reader when the block ends, whether the test
-         passed or threw. In a runner without <code>await using</code>, call
+         passed or threw. Without <code>await using</code>, call
          <code>await sr.stop()</code> in the cleanup hook.
       </p>
       <p>
@@ -144,7 +144,7 @@ const toc = [
    </section>
 
    <section>
-      <h2 id="queue">Queued or awaited</h2>
+      <h2 id="queue">Choose queued or awaited calls</h2>
       <p>There are two ways to call the same methods.</p>
       <dl class="defs">
          <dt><code>screenReader()</code></dt>
@@ -155,7 +155,8 @@ const toc = [
       <p>
          A queued reader keeps a test free of <code>await</code>. When the block ends,
          <code>await using</code> runs whatever is still queued, stops the reader, and
-         rethrows the first failure. <code>sr.drain()</code> runs the queue without stopping.
+         rethrows the first failure. <code>sr.drain()</code> runs the queue without stopping
+         the reader.
       </p>
    </section>
 
@@ -207,10 +208,9 @@ const toc = [
          <dd>Each match comes after the one before it. Other announcements may come between.</dd>
       </dl>
       <p>
-         An assertion waits. It checks again every 100 ms until it passes or 5000 ms have
-         gone by, so an announcement that arrives a moment after the key press still counts.
-         Change the limit with <code>timeoutMs</code>. An assertion with <code>not</code>
-         checks once.
+         An assertion checks again every 100 ms until it passes or 5000 ms have gone by, so
+         an announcement that arrives a moment after the key press still counts. Change the
+         limit with <code>timeoutMs</code>. An assertion with <code>not</code> checks once.
       </p>
       <p>
          A failure throws <code>ScreenReaderAssertionError</code>. Its message says what was
@@ -220,7 +220,7 @@ const toc = [
    </section>
 
    <section>
-      <h2 id="real">VoiceOver and NVDA</h2>
+      <h2 id="real">Test with VoiceOver or NVDA</h2>
       <p>
          <code>screenReader(&#123; sr: 'voiceover', url &#125;)</code> opens the URL in a browser
          and starts VoiceOver, as <code>a1 sr start</code> does. The machine needs

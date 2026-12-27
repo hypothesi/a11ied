@@ -42,22 +42,24 @@ const toc = [
    <section>
       <h2 id="virtual">What the simulated screen reader is</h2>
       <p>
-         The simulated screen reader is software that reads the page's accessibility tree,
-         the structure a browser gives to assistive technology, and works out what a screen
-         reader would announce for each element. It makes no sound and takes over nothing.
+         The simulated screen reader is software that reads the page's accessibility tree:
+         the structure a browser gives to assistive technology. From the tree it works out
+         what a screen reader would announce for each element. It makes no sound and takes
+         over nothing.
       </p>
       <p>It runs in one of two engines, and tells you which when a session starts.</p>
       <dl class="defs">
          <dt><code>browser</code></dt>
-         <dd>A headless Chromium page. Page scripts run, so dialogs open and live regions announce. This is what you get for a URL.</dd>
+         <dd>A headless Chromium page. Page scripts run, so dialogs open and live regions are announced. This is what you get for a URL.</dd>
          <dt><code>jsdom</code></dt>
          <dd>An in-memory document with no browser. Page scripts do not run, so only what is in the markup is announced. This is what you get for inline HTML in a test, or when no Chromium browser is installed.</dd>
       </dl>
       <p>
-         It is a model, and a real screen reader differs from it. VoiceOver and NVDA word
-         things differently from the model and from each other, and each has bugs and
-         shortcuts the model does not have. A transcript from the simulated screen reader
-         shows what the page exposes. It does not show what VoiceOver or NVDA says.
+         The simulated screen reader is a model, and a real screen reader differs from it.
+         VoiceOver and NVDA word things differently from the model and from each other, and
+         each has bugs and shortcuts the model does not have. A transcript from the simulated
+         screen reader shows what the page exposes. It does not show what VoiceOver or NVDA
+         says.
       </p>
    </section>
 
@@ -105,8 +107,8 @@ const toc = [
       <pre><code>a1 setup
 a1 doctor --task reader</code></pre>
       <p>
-         <code>a1 setup</code> runs Guidepup's setup. On macOS it lets VoiceOver be controlled
-         by scripts. On Windows it installs a copy of NVDA for automation. <code>a1 doctor</code>
+         <code>a1 setup</code> runs Guidepup's setup. On macOS it lets scripts control
+         VoiceOver. On Windows it installs a copy of NVDA for automation. <code>a1 doctor</code>
          then shows what is ready, with the command for anything that is not.
       </p>
       <p>

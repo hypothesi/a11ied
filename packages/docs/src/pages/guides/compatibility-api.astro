@@ -32,10 +32,10 @@ const toc = [
       <h2 id="install">Install</h2>
       <pre><code>npm install --save-dev @a11ied/compat</code></pre>
       <p>
-         The package needs Node.js 24 or later. The results ship inside the package, so a check reads no network and gives the same
-         answer every time. They are the same results the
-         <a href="/compatibility">screen reader compatibility</a> tables show:
-         W3C ARIA-AT reports, and test cases a11ied ran.
+         The package needs Node.js 24 or later. The results ship inside the package, so a
+         check makes no network request and gives the same answer every time. They are the
+         same results the <a href="/compatibility">screen reader compatibility</a> tables
+         show: W3C ARIA-AT reports, and test cases a11ied ran.
       </p>
    </section>
 
@@ -50,21 +50,20 @@ const toc = [
       <p>
          Each message gives the first screen reader, browser, and operating system that
          fails, and counts the rest. <code>RFC 2119 MUST</code> and <code>SHOULD</code> are
-         the priority of the check that failed, and
-         <a href="#diagnostics">read the diagnostics</a> explains them. The report has five
-         parts.
+         the priority of the check that failed. See
+         <a href="#diagnostics">read the diagnostics</a>. The report has five parts.
       </p>
       <dl class="defs">
          <dt><code>browserslistQuery</code></dt>
          <dd>The query the check used, such as <code>defaults</code> when it found no configuration.</dd>
          <dt><code>diagnostics</code></dt>
-         <dd>The problems found. This is the list to print in a build script, or to report from a lint rule you write. a11ied does not ship a lint rule.</dd>
+         <dd>The problems found. Print this list in a build script, or report it from a lint rule you write. a11ied does not ship a lint rule.</dd>
          <dt><code>results</code></dt>
          <dd>One entry per feature, with every matched test result. See <a href="#one">check one feature</a>.</dd>
          <dt><code>targets</code></dt>
          <dd>The browsers the query resolved to.</dd>
          <dt><code>summary</code></dt>
-         <dd><code>errors</code>, <code>warnings</code>, and <code>infos</code>: the number of diagnostics at each severity. <code>hasErrors</code> is true when there is at least one error, and <code>hasIssues</code> when there is an error or a warning.</dd>
+         <dd><code>usagesChecked</code>: the number of features checked. <code>errors</code>, <code>warnings</code>, and <code>infos</code>: the number of diagnostics at each severity. <code>hasErrors</code> is true when there is at least one error, and <code>hasIssues</code> when there is an error or a warning.</dd>
       </dl>
    </section>
 
@@ -78,8 +77,18 @@ const toc = [
          <dd>An ARIA role. Both forms mean the same feature.</dd>
          <dt><code>'@checked'</code>, <code>'html:@checked'</code></dt>
          <dd>An HTML attribute.</dd>
-         <dt><code>&#123; feature, element, location &#125;</code></dt>
-         <dd><code>feature</code> is one of the strings above. <code>element</code> is the markup, and <code>location</code> is a <code>file</code>, <code>line</code>, and <code>column</code>, with an optional <code>endLine</code> and <code>endColumn</code>. Both are copied onto the diagnostic unchanged. An optional <code>type</code>, <code>'aria'</code> or <code>'html'</code>, replaces the type the string implies.</dd>
+      </dl>
+      <p>
+         The object is <code>&#123; feature, element, location &#125;</code>, with an optional
+         <code>type</code>.
+      </p>
+      <dl class="defs">
+         <dt><code>feature</code></dt>
+         <dd>One of the strings above.</dd>
+         <dt><code>element</code>, <code>location</code></dt>
+         <dd>Optional. The markup, and where it is: any of <code>file</code>, <code>line</code>, <code>column</code>, <code>endLine</code>, and <code>endColumn</code>. Both are copied onto the diagnostic unchanged.</dd>
+         <dt><code>type</code></dt>
+         <dd><code>'aria'</code> or <code>'html'</code>. Replaces the type the string implies.</dd>
       </dl>
       <p>
          A feature string the data does not have gets the status <code>unknown-feature</code>. Pass
@@ -157,9 +166,9 @@ const toc = [
          </table>
       </div>
       <p>
-         <code>minPriority</code> sets how far down the list a check goes. The default,
-         <code>'SHOULD'</code>, reports errors and warnings. <code>'MUST'</code> reports
-         errors only.
+         <code>minPriority</code> sets the lowest priority that
+         <code>checkCompatibility</code> reports. The default, <code>'SHOULD'</code>, reports
+         errors and warnings. <code>'MUST'</code> reports errors only.
       </p>
       <p>Each diagnostic has these fields.</p>
       <dl class="defs">
@@ -198,7 +207,7 @@ const toc = [
 
    <section>
       <h2 id="query">Query the data</h2>
-      <p>These functions read the results without a Browserslist query.</p>
+      <p>These functions read the results without running a check.</p>
       <pre data-label="query.ts"><code>{queryExample.trimEnd()}</code></pre>
       <pre data-label="OUTPUT"><code>{queryOutput.trimEnd()}</code></pre>
       <dl class="defs">

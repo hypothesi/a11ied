@@ -35,8 +35,8 @@ const toc = [
       <p>
          Setup asks before each step. Say yes to the global install. It gives you one
          command under two names, <code>a1</code> and <code>a11ied</code>, and these docs use
-         <code>a1</code>. It also offers to add a11ied to your AI coding agents and to set up
-         VoiceOver or NVDA. This quickstart needs neither.
+         <code>a1</code>. Setup also offers to add a11ied to your AI coding agents and to set
+         up VoiceOver or NVDA. This quickstart needs neither.
       </p>
    </section>
 
@@ -100,7 +100,7 @@ const toc = [
       <pre data-label="OUTPUT"><code>{withPracticeURL(srStart, practiceURL)}</code></pre>
       <p>
          A session is a running screen reader. Every <code>a1 sr</code> command after this one
-         controls it. Now list the buttons as the screen reader announces them.
+         controls it. List the buttons as the screen reader announces them.
       </p>
       <pre><code>a1 sr elements button</code></pre>
       <pre data-label="OUTPUT"><code>{elementsButton.trimEnd()}</code></pre>
@@ -158,8 +158,8 @@ a1 sr expect dialog --since opened</code></pre>
          now apply. After a clean scan, that checklist is what to test next.
       </p>
       <p>
-         Now repeat the dialog check from step 5. Step 6 stopped the session, so start a
-         new one on the fixed page, and stop it at the end.
+         Repeat the dialog check from step 5. Step 6 stopped the session, so start a new one
+         on the fixed page, and stop it at the end.
       </p>
       <pre><code>a1 sr start --sr virtual {practiceURL}fixed/
 a1 sr goto --role button --name "Invite member"

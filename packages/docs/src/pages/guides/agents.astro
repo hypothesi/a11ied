@@ -60,13 +60,20 @@ const toc = [
    <section>
       <h2 id="setup">Set up everything at once</h2>
       <pre><code>npx a11ied setup</code></pre>
+      <ol>
+         <li>Setup offers to install <code>a1</code> globally.</li>
+         <li>
+            It finds the coding agents on your machine. Select the skills, the MCP server,
+            or both, and the agents that get them. They are installed for every project.
+         </li>
+         <li>
+            It offers to set up VoiceOver on macOS or NVDA on Windows, which changes system
+            settings. The simulated screen reader needs no setup.
+         </li>
+      </ol>
       <p>
-         Setup offers to install <code>a1</code> globally, then finds the coding agents on
-         your machine. Check the skills, the MCP server, or both, and the agents that get
-         them. They are installed for every project. Last, it offers to set up VoiceOver on
-         macOS or NVDA on Windows, which changes system settings. The simulated screen
-         reader needs no setup. Restart the agent so it loads the skills and the MCP server.
-         The sections below do the agent steps one at a time.
+         Restart the agent so it loads the skills and the MCP server. The sections below do
+         the agent steps one at a time.
       </p>
    </section>
 
@@ -89,10 +96,6 @@ copilot plugin install a11ied@a11ied</code></pre>
       <pre><code>gemini extensions install https://github.com/hypothesi/a11ied</code></pre>
       <h3>Antigravity</h3>
       <pre><code>agy plugin install https://github.com/hypothesi/a11ied/tree/master/packages/skills</code></pre>
-      <p>
-         For any other agent, install the skills and connect the MCP server as the next
-         two sections describe.
-      </p>
    </section>
 
    <section>
@@ -149,7 +152,7 @@ copilot plugin install a11ied@a11ied</code></pre>
       <pre data-label="AI AGENT PROMPT"><code>Run the a11ied doctor check and tell me what is ready on this machine.</code></pre>
       <p>
          <code>doctor</code> reports which browser a11ied will use and which screen readers
-         are set up. Now you and the agent both know what it can run here.
+         are set up. You and the agent then both know what a11ied can run on this machine.
       </p>
    </section>
 
@@ -178,7 +181,7 @@ copilot plugin install a11ied@a11ied</code></pre>
       </p>
       <dl class="defs">
          <dt><code>sr_session</code></dt>
-         <dd>Starts and stops the session. For the simulated screen reader it passes <code>target: "virtual"</code>. On a machine where VoiceOver or NVDA is the default, it must also pass <code>allowVirtual: true</code>, which is the agent stating that it knows the result is a simulation.</dd>
+         <dd>Starts and stops the session. For the simulated screen reader, the agent passes <code>target: "virtual"</code>. On a machine where VoiceOver or NVDA is the default, the agent must also pass <code>allowVirtual: true</code> to state that it knows the result is a simulation.</dd>
          <dt><code>sr_action</code></dt>
          <dd>One step: move, press a key, type, set a checkpoint.</dd>
          <dt><code>sr_expect</code></dt>

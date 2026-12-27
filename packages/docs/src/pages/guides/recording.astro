@@ -13,7 +13,7 @@ const toc = [
 
 <DocShell
    title="Record a screen reader session"
-   summary="<p>Record the screen while VoiceOver or NVDA reads a page. Attach the video and the log of announcements to a bug report, to show what happened on screen and what the screen reader said.</p>"
+   summary="<p>Record the screen while VoiceOver or NVDA reads a page. Attach the video and the transcript to a bug report, to show what happened on screen and what the screen reader said.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -33,7 +33,7 @@ a1 sr stop</code></pre>
          <dd>Records to a <code>.mov</code> file. Video only: a1 does not ask for the microphone, so the file has no sound.</dd>
          <dt>NVDA, Windows</dt>
          <dd>Records to an <code>.mp4</code> file.</dd>
-         <dt>Simulated</dt>
+         <dt>Simulated screen reader</dt>
          <dd>Cannot record. It has no window. Save its transcript in its place.</dd>
       </dl>
       <p>
@@ -68,7 +68,7 @@ a1 sr stop</code></pre>
    <section>
       <h2 id="problems">Troubleshooting</h2>
       <dl class="defs defs--wide">
-         <dt>It works in Terminal and fails in your editor</dt>
+         <dt>Recording works in Terminal and fails in your editor</dt>
          <dd>The editor does not have the permission. Grant it and restart the editor.</dd>
          <dt>The command fails before recording starts</dt>
          <dd>Install Chrome, Edge, Brave, or Chromium. VoiceOver and NVDA sessions open the page in a browser that is installed on the system.</dd>

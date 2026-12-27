@@ -15,7 +15,7 @@ const toc = [
 
 <DocShell
    title="Relevant criteria"
-   summary="<p><code>a1 check</code> looks at what a page is made of and lists the WCAG criteria worth checking on it. Not every criterion applies to every page: For example, a page with no form has no form errors to test.</p>"
+   summary="<p><code>a1 check</code> looks at what a page is made of and lists the WCAG criteria worth checking on it. Not every criterion applies to every page. For example, a page with no form has no form errors to test.</p>"
    links={docsLinks}
    toc={toc}
 >
@@ -101,10 +101,10 @@ const toc = [
       <pre data-label="OUTPUT"><code>{assessment.trimEnd()}</code></pre>
       <p>
          This example comes from the docs' <a href="/guides/demo">practice page</a>, a demo
-         page with a working copy and a broken copy. On the working copy, the confirmation message
-         is a <code>role="status"</code> element, which is a live region, so 4.1.3 Status
-         Messages is relevant. On the broken page there is no live region, and 4.1.3 is
-         <code>not-detected</code>. The broken page fails the criterion and a1 does not list
+         page with a fixed copy and a broken copy. On the fixed copy, the confirmation
+         message is a <code>role="status"</code> element, which is a live region, so 4.1.3
+         Status Messages is relevant. The broken copy has no live region, so 4.1.3 is
+         <code>not-detected</code>. The broken copy fails the criterion and a1 does not list
          it. That is the main limit.
       </p>
    </section>
