@@ -58,7 +58,9 @@ things described below.
 They keep the upstream directory depth, so each example's own `css/` and `js/` paths resolve
 unchanged. Two things are removed from each page's head: the stylesheet hosted on w3.org, so
 the tests need no network, and the four APG site scripts, which run the guide's own
-documentation chrome rather than the widget. `shared/css/core.css` is vendored because the
+documentation chrome rather than the widget. The disclosure example also has no
+"Assistive Technology Support" frame, which loads from aria-at.w3.org: when that site does
+not answer, the page never finishes loading. `shared/css/core.css` is vendored because the
 widget's rendering depends on it.
 
 | File | What it is for |
