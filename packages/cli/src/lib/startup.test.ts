@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shouldShowUpdateNotice, shouldSkipStartupMaintenance } from './startup.js';
+import { getUnsupportedNodeMessage, shouldShowUpdateNotice, shouldSkipStartupMaintenance } from './startup.js';
 
 describe('startup maintenance preflight', () => {
    it('keeps normal invocations on the full startup path', () => {
@@ -36,5 +36,22 @@ describe('update notice', () => {
          shouldShowUpdateNotice(['node', 'cli.js', 'axe', 'https://example.com']),
       ).toBe(false);
       expect(shouldShowUpdateNotice(['node', 'cli.js', 'update'])).toBe(false);
+   });
+});
+
+
+describe('node version guard', () => {
+   it('returns no message for supported versions', () => {
+      expect(getUnsupportedNodeMessage('v24.0.0')).toBeUndefined();
+      expect(getUnsupportedNodeMessage('v25.1.0')).toBeUndefined();
+   });
+
+   it('returns a friendly message for old versions', () => {
+      expect(getUnsupportedNodeMessage('v22.11.0')).toContain('Node.js 24 or newer');
+      expect(getUnsupportedNodeMessage('v22.11.0')).toContain('v22.11.0');
+   });
+
+   it('returns a message for invalid version strings', () => {
+      expect(getUnsupportedNodeMessage('not-a-version')).toContain('Node.js 24 or newer');
    });
 });

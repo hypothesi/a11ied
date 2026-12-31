@@ -5,6 +5,20 @@ const VERSION_FLAGS = new Set(['-V', '--version']);
 const UPDATE_NOTICE_COMMANDS = new Set(['doctor', 'help', 'help-all']);
 const USER_ARG_OFFSET = 2;
 
+export const MIN_NODE_MAJOR = 24;
+
+export function getUnsupportedNodeMessage(
+   currentVersion = process.version,
+   minMajor = MIN_NODE_MAJOR,
+): string | undefined {
+   const major = Number(currentVersion.replace(/^v/, '').split('.')[0]);
+   if (!Number.isNaN(major) && major >= minMajor) {
+      return undefined;
+   }
+
+   return `a1 requires Node.js ${minMajor} or newer. You are running ${currentVersion}. Please upgrade Node.js and try again.`;
+}
+
 function findCommandName(userArgs: readonly string[]): string | undefined {
    return userArgs.find((entry) => !entry.startsWith('-'));
 }
