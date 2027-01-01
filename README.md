@@ -9,6 +9,8 @@
 The [docs site](https://hypothesi.github.io/a11ied/) has the guides and reference, starting
 with the [quickstart](https://hypothesi.github.io/a11ied/quickstart/).
 
+[![Watch how a11ied works, a video with captions and a transcript](.github/assets/video.jpg)](https://hypothesi.github.io/a11ied/)
+
 ## try it in the browser
 
 - [Playground](https://hypothesi.github.io/a11ied/playground/): run the simulated screen reader on a test case or a practice page in your browser, and read the transcript of what it announced.
